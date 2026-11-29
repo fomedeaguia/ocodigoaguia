@@ -15,6 +15,81 @@ export type BlogPost = {
 
 const staticPosts: BlogPost[] = [
   {
+    id: "visao-de-aguia-como-o-tempo-esculpe-seu-futuro",
+    slug: "visao-de-aguia-como-o-tempo-esculpe-seu-futuro",
+    title: "Visão de Águia: Como o Tempo Esculpe seu Futuro",
+    excerpt: "Crescer exige desconforto. Aprenda a enxergar sua vida de uma altitude maior e transformar o tempo de hoje no futuro que você deseja.",
+    date: "2026-11-29",
+    readingTime: 8,
+    category: "Visão e Propósito",
+    coverImage: "https://images.unsplash.com/photo-1714424674988-9d728af58653?w=1200&q=85&fit=crop&auto=format",
+    tags: ["tempo", "visão de futuro", "disciplina"],
+    featured: false,
+    content: `## O Tempo que Escapa Entre os Dedos
+
+Há um tipo de cansaço que não vem do esforço, mas da repetição. Você acorda, cumpre o que precisa cumprir, encerra o dia e sente que nada mudou de verdade. As semanas se parecem umas com as outras, os meses se dissolvem, e de repente você percebe que um ano inteiro passou sem deixar marca. Não é preguiça. É a sensação silenciosa de estar gastando tempo em vez de construí-lo.
+
+O problema raramente aparece como um grande fracasso. Ele chega devagar, disfarçado de rotina. Você adia a conversa difícil, o projeto que importa, a decisão que mudaria tudo. Diz a si mesmo que ainda há tempo, que o momento certo virá. E o tempo, que deveria ser seu maior aliado, se transforma no adversário mais paciente que você já enfrentou.
+
+A maioria das pessoas não perde tempo por falta de horas. Perde por falta de visão. Sem um futuro claro para onde caminhar, cada hora vira apenas um meio de preencher o vazio entre um compromisso e outro. Você se torna eficiente em tarefas que não importam e ausente daquelas que definem quem você está se tornando.
+
+Talvez você reconheça isso. A agenda cheia e a vida vazia. A sensação de correr sem sair do lugar. O domingo à noite que aperta o peito porque a segunda chega igual à anterior. Se algo aqui soa familiar, o problema não é a sua capacidade. É a altitude de onde você está olhando para a própria existência.
+
+## O Voo que Exige Altura
+
+A águia não constrói sua vida no chão. Ela pertence às correntes de ar que a maioria das criaturas nunca alcança. Enquanto outros disputam migalhas na superfície, ela sobe, ganha distância e passa a enxergar o território inteiro de uma só vez. Não é força bruta que a leva até ali. É perspectiva.
+
+Pense no que significa ver de cima. Os caminhos que pareciam labirintos insolúveis lá embaixo revelam, do alto, uma lógica simples. As distâncias que assustavam se mostram curtas. O que era confusão vira mapa. A águia não tem uma visão melhor porque enxerga mais longe, mas porque enxerga de outro lugar. E é exatamente isso que falta a quem vive afogado no imediatismo.
+
+O tempo, para quem voa alto, deixa de ser um inimigo que escorre e passa a ser um material que se molda. A águia não corre atrás das horas. Ela escolhe o momento do mergulho, calcula a corrente, espera com precisão. Sua relação com o tempo nasce da clareza sobre o que realmente importa lá embaixo, no ninho, no futuro que ela está sustentando.
+
+Crescer, para essa ave, nunca foi confortável. Cada altitude nova exige abandonar o que era familiar, arriscar o vazio, confiar em correntes que não se veem. A águia que se recusa a subir permanece presa ao chão, cercada de predadores e de limites. Você também tem o seu chão, aquele lugar conhecido onde é fácil ficar, mesmo quando ele já não cabe mais.
+
+## O Desconforto de Mudar de Altitude
+
+Aqui está a verdade que quase ninguém quer encarar: crescimento e conforto não moram na mesma casa. Toda expansão real da sua vida começa com uma ruptura, com o incômodo de perceber que o jeito antigo já não serve. A águia sente esse chamado quando o ninho se torna pequeno demais, quando o conhecido deixa de proteger e passa a aprisionar.
+
+Mudar de comportamento é a parte que dói. Não basta desejar um futuro diferente; é preciso agir de um jeito que o presente não costuma recompensar de imediato. Acordar antes, dizer não, terminar o que ficou pela metade, encarar a tarefa que você vem evitando há semanas. Cada um desses gestos parece pequeno, quase invisível. Mas eles são as batidas de asa que, repetidas, elevam você a outra camada de ar.
+
+O desconforto não é sinal de que você está errando. Muitas vezes é a prova de que você finalmente saiu da inércia. A dor de abandonar um hábito, a angústia de recomeçar, a solidão de ainda não ter resultados para mostrar, tudo isso faz parte da subida. Quem interpreta o desconforto como ameaça recua. Quem o entende como parte do voo, avança.
+
+Há uma tentação constante de esperar que as circunstâncias melhorem antes de agir. É uma armadilha, porque as circunstâncias só mudam depois que você muda. A águia não espera o vento perfeito; ela aprende a usar o vento que tem. A diferença entre quem decola e quem adia não está nas condições externas, mas na disposição de sair do lugar seguro antes de se sentir pronto.
+
+E há algo ainda mais profundo nessa mudança. Quando você altera o modo como usa o tempo, você altera quem você é. A pessoa que investe uma hora por dia em algo que a constrói não é a mesma que desperdiça essa hora rolando a tela do celular. A transformação não acontece depois, como recompensa. Ela acontece agora, no gesto repetido, na escolha silenciosa que ninguém vê.
+
+## Ver o Futuro Antes de Construí-lo
+
+A águia enxerga a presa muito antes de agir. Essa antecipação não é sorte nem dom mágico. É a consequência de estar em uma posição onde o futuro se torna visível. Ela vê o que vem e, por isso, não reage ao mundo: ela o antecipa. Esse é o segredo silencioso de quem administra bem o próprio tempo. A pessoa não vive apagando incêndios, porque enxergou a floresta antes da primeira faísca.
+
+Você pode desenvolver essa mesma visão. Ela começa quando você para de perguntar apenas o que precisa fazer hoje e passa a perguntar que futuro essas ações estão construindo. Uma hora gasta hoje é um tijolo. A questão é: você sabe que parede está levantando? Sem essa imagem clara do amanhã, você coloca tijolos ao acaso e depois se espanta por não reconhecer a casa que ergueu.
+
+Ter visão de futuro não é sonhar acordado. É o oposto. É a disciplina de manter diante dos olhos uma imagem nítida de onde quer chegar e deixar que ela organize cada decisão do presente. Quando o destino fica claro, o tempo ganha direção. As escolhas triviais, aquelas que você faz sem pensar, começam a servir a um propósito maior em vez de sabotá-lo em silêncio.
+
+Escreva mentalmente a cena do seu futuro desejado com riqueza de detalhes. Onde você está, com quem, fazendo o quê, sentindo o quê. Quanto mais viva essa imagem, mais ela puxa você para frente. A águia não voa em círculos porque sabe exatamente onde quer pousar. A falta de destino é o que mantém tanta gente girando no mesmo ponto, gastando asas sem sair do lugar.
+
+Há uma diferença brutal entre estar ocupado e estar construindo. Ocupado é quem reage ao que a vida joga em cima. Construtor é quem age a partir de um futuro que já enxerga com clareza. A águia nunca está ocupada. Ela está sempre posicionada, sempre ciente, sempre um passo à frente do que os outros só percebem quando já é tarde.
+
+## O Voo que Começa Agora
+
+Você não precisa esperar o momento perfeito, porque ele não existe. O futuro que você deseja não será entregue por um calendário mais favorável nem por uma versão mais pronta de você mesmo. Ele começa na próxima hora, na próxima escolha, na decisão de olhar para a própria vida de um lugar mais alto do que o chão onde você está acostumado a viver.
+
+Imagine por um instante o território inteiro da sua vida visto de cima. Os anos que passaram, os que virão, as escolhas que trouxeram você até aqui e as que ainda estão em aberto. De repente, o que parecia um emaranhado ganha forma. Você percebe que sempre houve um caminho, e que o tempo nunca foi seu inimigo. Ele apenas esperava que você aprendesse a enxergar.
+
+Crescer vai doer em algum momento. Vai exigir que você largue o que conforta e abrace o que ainda não dá garantias. Vai pedir comportamento novo, paciência com a subida e coragem diante do vazio entre o salto e o pouso. Mas do outro lado desse desconforto existe uma vida com a metragem de um horizonte, uma existência que você desenha em vez de apenas atravessar.
+
+A águia não pede licença ao chão para voar. Ela simplesmente abre as asas e confia na corrente que sempre esteve ali, esperando. O seu tempo é essa corrente. O seu futuro é esse céu. Tudo o que falta é a decisão de subir, de trocar a repetição pela visão, de começar hoje a construir algo maior do que a pressa de um dia que se esvai. **A vida que você quer não está mais distante. Está apenas mais alta.** E agora você já sabe olhar para cima.
+
+
+---
+
+## O Ponto de Partida Está Aqui
+
+Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade — não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
+
+---`,
+  },
+
+  {
     id: "o-poder-do-silencio-por-que-a-aguia-nao-vive-no-ruido",
     slug: "o-poder-do-silencio-por-que-a-aguia-nao-vive-no-ruido",
     title: "O Poder do Silêncio: Por Que a Águia Não Vive no Ruído",
