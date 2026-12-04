@@ -15,6 +15,74 @@ export type BlogPost = {
 
 const staticPosts: BlogPost[] = [
   {
+    id: "aguia-e-atencao-a-vida-que-voce-nunca-questionou",
+    slug: "aguia-e-atencao-a-vida-que-voce-nunca-questionou",
+    title: "Águia e Atenção: a vida que você nunca questionou",
+    excerpt: "A atenção é seu território mais valioso. Entenda como a dependência de aprovação sequestra o seu olhar e te afasta de uma vida que seja de fato sua.",
+    date: "2026-12-04",
+    readingTime: 7,
+    category: "Filosofia",
+    coverImage: "https://images.unsplash.com/photo-1773034272052-ca0781b880cf?w=1200&q=85&fit=crop&auto=format",
+    tags: ["aprovação social", "autenticidade", "liberdade"],
+    featured: false,
+    content: `## O olhar que não te pertence
+
+Você acorda e, antes de abrir a janela, já abriu a tela. Antes de sentir o cheiro do dia, já conferiu o que os outros acharam, disseram, aprovaram ou criticaram nas últimas horas. O gesto parece pequeno. É quase automático, quase invisível. Mas ele decide uma coisa enorme: **para onde vai a sua atenção nos primeiros segundos da sua vida consciente.**
+
+A atenção é a matéria-prima da existência. Não o tempo — o tempo apenas passa, indiferente. A atenção é aquilo que transforma tempo em vida. O que você olha com presença real é o que você de fato vive. Todo o resto é cenário correndo diante de olhos que não estão realmente ali.
+
+Há uma ironia silenciosa nisso. A gente protege o celular com senha, o carro com alarme, a casa com fechadura. Mas a atenção, que é o bem mais caro que possuímos, fica escancarada, entregue a qualquer um que saiba fisgá-la. E poucas iscas funcionam melhor do que a promessa de aprovação.
+
+## A fome que nunca sacia
+
+A dependência de aprovação não se parece com fraqueza. Ela se parece com cuidado, com educação, com bom convívio. Você responde rápido para não parecer indiferente. Concorda para não parecer difícil. Posta algo e volta vinte vezes para checar se alguém gostou. Refaz a foto, apaga o comentário, mede o próprio valor pelo volume de reações que conseguiu reunir.
+
+O problema não é querer ser querido. Isso é humano, antigo, legítimo. O problema é quando o **olhar dos outros deixa de ser tempero e vira alimento principal**. Quando a opinião alheia não soma, mas sustenta. Nesse ponto, você já não escolhe o que pensa; você escolhe o que será aplaudido. E, sem perceber, começa a viver uma vida montada para ser vista, não para ser vivida.
+
+Essa fome tem uma crueldade particular: ela nunca sacia. Cada curtida enche por um instante e esvazia logo depois. O reconhecimento que ontem bastava hoje já é pouco. Você corre atrás de uma plateia que muda de humor, de algoritmo, de assunto. E quanto mais corre, menos tempo sobra para perguntar quem, afinal, está correndo.
+
+## O voo que não precisa de plateia
+
+Existe um animal que passa a maior parte da vida longe de qualquer olhar. A águia sobe sozinha. Não busca multidão nas alturas porque, lá em cima, quase ninguém chega. Ela alcança a altitude em que o vento é limpo e a visão se estende por quilômetros, e faz isso sem plateia, sem aplauso, sem confirmação de que o voo valeu a pena.
+
+Repare no que a torna imponente. Não é a força bruta — abutres e falcões também caçam. É a qualidade do olhar. A águia enxerga o que está longe com uma nitidez que os outros não alcançam, e essa visão tem um preço: exige distância. **Quem se aproxima demais da multidão embaça a própria visão.** Quem quer ser visto por todos perde a capacidade de ver com clareza.
+
+A atenção da águia é seletiva por natureza. Ela não reage a cada movimento do chão. Ignora o que é ruído e trava o foco no que importa, com uma economia que beira a indiferença ao resto. Não é arrogância. É sobrevivência. Gastar atenção com tudo é o mesmo que não ter atenção para nada.
+
+Aqui aparece o incômodo. Nós, que nos orgulhamos de estar sempre conectados, muitas vezes temos o olhar de quem vive no chão: disperso, reativo, escravo do próximo estímulo. Olhamos para todos os lados, menos para dentro. E chamamos isso de estar por dentro.
+
+## O que a dispersão esconde
+
+O mais perturbador não é a falta de foco. É o que a falta de foco esconde. Quando a atenção está inteiramente ocupada em agradar, monitorar reações e ajustar a imagem, sobra pouco espaço para a única pergunta que organiza uma vida: **isto que eu faço, eu escolhi?**
+
+Não é uma pergunta que a rotina permite. A rotina é feita para não pensarmos. Ela roda no piloto automático justamente para que a gente não precise olhar com atenção para o que está fazendo. E, ano após ano, muita gente constrói uma existência inteira — carreira, hábitos, ambições, até casamento e sonhos — sem nunca ter parado para conferir se aquilo era seu de verdade ou apenas o que restou depois de agradar todo mundo.
+
+A dependência de aprovação é o combustível silencioso desse piloto automático. Ela nos empurra a repetir o que já foi validado, a evitar o que geraria estranhamento, a permanecer no caminho que rende olhares favoráveis. E o caminho mais aplaudido raramente é o mais verdadeiro. É o mais visível.
+
+Talvez por isso tantas pessoas cheguem a uma certa idade com uma sensação difícil de nomear. Não é infelicidade escancarada. É uma distância. A impressão de estar assistindo à própria vida de camarote, sem nunca ter subido ao palco. Elas viveram cercadas de gente e, ainda assim, sozinhas do jeito mais raro: **sozinhas de si mesmas.**
+
+## Reconquistar o próprio olhar
+
+Recuperar a atenção não é abandonar o mundo nem virar ermitão. A águia caça, protege o ninho, volta ao território. A liberdade dela não é fuga; é escolha. E escolha é exatamente o que se perde quando a aprovação alheia comanda o olhar.
+
+O primeiro movimento é quase desconfortável de tão simples: notar. Repare em quantas vezes por dia você busca uma tela por reflexo, sem motivo real, apenas para ver se algo mudou lá fora enquanto você não olhava. Não se julgue. Apenas observe o gesto. **Toda transformação começa quando o automático se torna visível.** O que você consegue enxergar, você começa a poder escolher.
+
+O segundo movimento é tolerar o silêncio da ausência de plateia. Faça algo bem feito que ninguém vai ver. Caminhe sem registrar. Aprenda algo sem anunciar. Descanse sem postar. No começo, dá uma inquietação estranha, como se o feito não tivesse existido sem testemunha. Essa inquietação é o vício aparecendo. E cada vez que você a atravessa, recupera um pedaço do olhar que era seu.
+
+O terceiro movimento é mais longo e mais raro: subir. Subir significa escolher uma direção pelo que ela significa para você, não pelo retorno imediato em aprovação. Significa sustentar uma decisão que talvez não seja compreendida de imediato, do mesmo jeito que a águia sustenta a altitude que ninguém mais alcança. **Nem toda escolha verdadeira é popular. Quase nenhuma é confortável no começo.**
+
+## A altitude de quem já não pergunta se está sendo visto
+
+Existe uma espécie de paz que só chega quando a plateia perde o poder. Não a paz de ter conquistado aprovação, mas a paz de não depender mais dela. É a diferença entre ser aplaudido e ser livre — duas coisas que o mundo insiste em confundir.
+
+Quem alcança essa altitude não se torna frio nem indiferente às pessoas. Ao contrário. Fica mais generoso, porque não precisa mais extrair valor de cada interação. Ama sem cobrar retorno em forma de olhar. Escuta sem estar, no fundo, esperando a própria vez de brilhar. A atenção que antes gastava vigiando a reação dos outros agora se volta, inteira, para a vida que acontece diante dele.
+
+E é essa a ironia final que quase ninguém percebe a tempo. A vida não fica mais interessante quando mais gente está olhando. Ela fica mais interessante quando você está, enfim, olhando de verdade. A águia não sobe para ser vista de baixo. Sobe porque é lá, no ar rarefeito onde ninguém a observa, que a visão finalmente alcança o que sempre esteve ali o tempo todo.
+
+Talvez você esteja lendo isto e sentindo algo apertar discretamente no peito. Aquela pergunta adiada voltando à tona. Não a responda agora. Só deixe que ela fique. Porque uma vida inteira pode passar sem que ela seja feita, e outra vida, inteira também, começa no instante em que você finalmente a escuta — e para, pela primeira vez em muito tempo, para **questionar**.`,
+  },
+
+  {
     id: "a-aguia-que-vigia-a-mente",
     slug: "a-aguia-que-vigia-a-mente",
     title: "A Águia que Vigia a Mente",
