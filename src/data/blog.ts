@@ -15,6 +15,76 @@ export type BlogPost = {
 
 const staticPosts: BlogPost[] = [
   {
+    id: "a-atencao-e-o-recurso-mais-valioso-da-sua-vida",
+    slug: "a-atencao-e-o-recurso-mais-valioso-da-sua-vida",
+    title: "A Atenção É o Recurso Mais Valioso da Sua Vida",
+    excerpt: "Enquanto você entrega sua atenção ao que não escolheu, a vida que poderia ser sua passa sem ser vista.",
+    date: "2026-12-05",
+    readingTime: 7,
+    category: "Filosofia",
+    coverImage: "https://images.unsplash.com/photo-1654684401325-62af94e5bfe5?w=1200&q=85&fit=crop&auto=format",
+    tags: ["atenção", "foco", "presença"],
+    featured: false,
+    content: `## O recurso que você gasta sem contar
+
+Existe uma conta que quase ninguém faz. Você sabe quanto tem na conta bancária, sabe quantas horas tem o dia, sabe quantos anos já passaram. Mas nunca parou para calcular quanto da sua atenção foi entregue hoje a coisas que você não escolheu. E, no entanto, é essa soma silenciosa que decide a forma final da sua vida.
+
+Dinheiro perdido pode ser recuperado. Tempo perdido, não. Mas existe algo ainda mais escasso do que o tempo: a atenção que define a qualidade do tempo. Duas horas dispersas e duas horas inteiras duram exatamente o mesmo no relógio e duram mundos diferentes na memória. A vida não é feita de minutos acumulados. É feita do que você conseguiu habitar dentro deles.
+
+O mais estranho é que a atenção é o único recurso que você entrega de graça, todos os dias, sem conferir o troco. Você acorda com um estoque limitado e o distribui em pedaços por telas, conversas, preocupações e ruídos que não pediram licença para entrar. Ao final do dia, sente um cansaço que não corresponde a nada que tenha sido realmente vivido. Algo foi gasto. Mas o quê, exatamente?
+
+## A águia não olha para tudo
+
+Uma águia em voo não observa a paisagem inteira com a mesma intensidade. Ela não pousa os olhos em cada movimento do chão, não se distrai com cada som, não reage a cada estímulo. Seu olhar é seletivo porque sua sobrevivência depende de escolher bem o que merece ser visto. O resto é ruído, e ruído, para quem voa alto, é apenas peso.
+
+Nós fazemos o contrário. Vivemos com uma atenção panorâmica e rasa, tentando captar tudo ao mesmo tempo e não aprofundando nada. Olhamos o celular enquanto conversamos, ouvimos música enquanto trabalhamos, pensamos no amanhã enquanto deveríamos estar presentes. A sensação é de estar em todos os lugares. A realidade é que não estamos inteiros em nenhum.
+
+Foco não é um traço de personalidade que alguns receberam e outros não. É uma decisão repetida sobre o que merece ocupar o centro do seu campo de visão. A águia não é concentrada porque nasceu assim. Ela é concentrada porque descobriu, no alto, que dispersão custa caro. Quem tenta ver tudo acaba não enxergando nada que importe.
+
+## Crescer dói porque a vista muda
+
+Nenhuma águia aprende a voar permanecendo no ninho. O primeiro salto não é confortável, não é seguro e não vem acompanhado de garantia alguma. É um movimento contra o instinto de permanecer, e é justamente esse desconforto que separa o animal que fica do animal que voa. O crescimento nunca é a expansão do que já era confortável. É a ruptura com ele.
+
+Nós, porém, aprendemos a chamar de estabilidade aquilo que é apenas imobilidade disfarçada. Chamamos de segurança o hábito de repetir os mesmos caminhos, as mesmas conversas, as mesmas opiniões. E, aos poucos, a vida vai ficando pequena de um jeito que não dói o suficiente para incomodar, mas que também não alegra o suficiente para valer a pena.
+
+O desconforto, nesse contexto, não é sinal de que algo está errado. É sinal de que algo está se movendo. A mente que se expande passa por um período de estranhamento, como quem entra em uma altitude nova e precisa reaprender a respirar. Quem interpreta esse desconforto como perigo volta para o ninho. Quem interpreta como crescimento abre as asas.
+
+## O que a distração protege
+
+Existe uma ideia confortável de que nos distraímos por fraqueza ou falta de disciplina. Mas a distração raramente é apenas preguiça. Na maioria das vezes, ela é proteção. Você desvia o olhar porque olhar de frente para certas coisas exigiria uma decisão que você ainda não está pronto para tomar.
+
+É mais fácil rolar a tela do que perguntar se o trabalho atual ainda faz sentido. É mais fácil acompanhar a vida dos outros do que avaliar com honestidade a própria. É mais fácil consumir informação sem fim do que sentar em silêncio com uma pergunta que não tem resposta pronta. A atenção dispersa funciona como uma anestesia elegante.
+
+O problema é que a anestesia não cura nada. Ela só adia. E o que é adiado por tempo suficiente deixa de parecer urgente, até desaparecer da consciência. Você não decidiu abandonar seus projetos, seus sonhos, sua curiosidade. Você apenas deixou de olhar para eles com frequência suficiente para que continuassem vivos.
+
+## A vida que você nunca questionou
+
+Talvez você esteja vivendo uma vida que nunca parou para questionar. Não por covardia, mas por velocidade. As coisas foram acontecendo: a faculdade escolhida na pressão, o emprego aceito por necessidade, a rotina montada por conveniência, as opiniões herdadas sem exame. Cada decisão parecia pequena. Juntas, construíram uma estrutura inteira.
+
+A águia não voa por inércia. Ela sobe para ver o percurso inteiro, não apenas o próximo galho. Essa é a diferença entre existir e conduzir. Existe quem acorda, cumpre, responde, resolve e dorme, sem nunca ter olhado o mapa do próprio caminho. E existe quem, em algum momento, sobe o suficiente para perguntar: para onde isso tudo está me levando?
+
+Essa pergunta é desconfortável porque pode não ter uma resposta bonita. Pode revelar que você está em um caminho que não escolheu, mantendo hábitos que não te representam, perseguindo metas que nunca foram suas. Mas é exatamente esse tipo de desconforto que antecede qualquer mudança real. Não existe transformação sem uma dose honesta de incômodo.
+
+## Atenção é treino, não talento
+
+Ninguém recupera o controle da própria atenção apenas com força de vontade. Vontade é um recurso curto, que se esgota antes do fim do dia. O que funciona é arquitetura: modificar o ambiente para que o importante fique visível e o ruidoso fique distante. Você não vence a distração pela luta. Você a vence pela organização.
+
+Isso significa decidir, antes de começar o dia, o que merece o seu melhor olhar. Significa criar espaços de silêncio em uma rotina que foi desenhada para nunca deixar você sozinho com seus próprios pensamentos. O silêncio não é vazio. É onde as perguntas importantes finalmente conseguem ser ouvidas, depois de tanto tempo abafadas pelo barulho.
+
+Também significa aprender a subtrair. Cada "não" dito a uma distração é um "sim" dito a algo maior. Quem tenta proteger tudo acaba não protegendo nada. A águia não carrega o chão inteiro nas garras. Ela leva apenas o necessário para continuar voando alto.
+
+E, por fim, significa escolher com cuidado aquilo que você olha todos os dias. Porque o olhar repetido molda o caráter. Quem passa os anos olhando para o que desperta inveja, medo e comparação se transforma nisso. Quem passa os anos olhando para o que desperta curiosidade, construção e sentido se transforma naquilo também. A atenção não é apenas o que você vê. É o que você se torna ao ver.
+
+## A altitude é uma escolha diária
+
+Voar alto não é um estado permanente, é uma prática. Todo dia o chão puxa de volta. Toda dia o ruído tenta ocupar o lugar da visão. A diferença entre quem conduz a própria vida e quem apenas a atravessa está na frequência com que sobe o suficiente para olhar o conjunto, em vez de apenas reagir ao próximo estímulo.
+
+Talvez a pergunta mais valiosa que você possa fazer hoje não seja sobre o que falta na sua vida, mas sobre onde sua atenção esteve nas últimas semanas. Ali, nesse registro silencioso, está o mapa real das suas prioridades. Não o que você diz valorizar. O que você de fato alimentou com o seu olhar.
+
+Se a resposta não te agradar, isso não é um veredito. É um convite. A vista muda quando você decide subir, e subir quase sempre começa com um desconforto pequeno e honesto: o de admitir que talvez você esteja vivendo uma vida que nunca parou para questionar. A partir dessa admissão, algo se move. E o que se move pode, enfim, voar.`,
+  },
+
+  {
     id: "a-abundancia-pertence-a-quem-aprende-a-esperar-la-do-alto",
     slug: "a-abundancia-pertence-a-quem-aprende-a-esperar-la-do-alto",
     title: "A abundância pertence a quem aprende a esperar lá do alto",
