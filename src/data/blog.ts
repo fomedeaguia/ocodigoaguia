@@ -15,6 +15,84 @@ export type BlogPost = {
 
 const staticPosts: BlogPost[] = [
   {
+    id: "aguia-e-galinha-quem-protege-a-sua-mente",
+    slug: "aguia-e-galinha-quem-protege-a-sua-mente",
+    title: "Águia e Galinha: quem protege a sua mente?",
+    excerpt: "A atenção é o único território realmente seu. Veja como a mentalidade da galinha o entrega e a da águia aprende a defendê-lo.",
+    date: "2026-12-06",
+    readingTime: 7,
+    category: "Liberdade e Identidade",
+    coverImage: "https://images.unsplash.com/photo-1602011688494-ec63b895ed97?w=1200&q=85&fit=crop&auto=format",
+    tags: ["mentalidade de águia", "alto desempenho", "crescimento pessoal"],
+    featured: false,
+    content: `## O cansaço que não vem do trabalho
+
+Há um cansaço que não aparece depois de uma jornada pesada. Ele chega no meio de uma terça-feira qualquer, sem motivo aparente, e se instala como uma névoa: a sensação de estar ocupado o tempo todo sem ter avançado em nada que seja verdadeiramente seu.
+
+Quem vive assim quase nunca identifica a origem. A explicação é sempre externa — o trabalho, o trânsito, o mercado, os boletos, o tempo que passou rápido demais. Mas a causa costuma ser mais silenciosa e mais íntima. A mente passou o dia inteiro **aberta**, sem portas, sem critério, recebendo tudo o que chegava.
+
+Cada notificação foi uma visita não convidada. Cada conversa alheia deixou um resíduo. Cada opinião consumida antes das sete da manhã já desenhava, discretamente, o formato do seu humor nas horas seguintes.
+
+No fim do dia, a pergunta honesta não é o que você fez. É esta: **de quem foi o pensamento que você teve hoje?**
+
+## O terreiro e a cerca
+
+A galinha não é infeliz. Essa é a parte que costuma passar despercebida. Ela tem o que precisa: água, grão, companhia, uma rotina que não exige nenhuma decisão difícil. O terreiro é quente, previsível e movimentado. Há sempre alguma coisa acontecendo, e sempre alguém para acompanhar.
+
+O que a galinha não tem é distância. Seu mundo é horizontal, medido em palmos, organizado ao redor da cerca. A cerca não foi erguida por ela, mas ela nunca a questionou. Passa a vida raspando o bico no mesmo chão, disputando o mesmo grão, respondendo ao mesmo alarme que dispara quando uma sombra atravessa o céu.
+
+Não há crueldade nessa vida. Há apenas uma limitação que ninguém anuncia, porque ninguém no terreiro tem altitude suficiente para enxergá-la. **Todos ali são especialistas em uma coisa: cuidar do galinheiro.** Ninguém cuida de si.
+
+Quando traduzimos isso para a nossa vida, o retrato fica incômodo. Nós também temos o nosso terreiro. É feito de telas, de reclamações recicladas, de discussões que não mudam nada, de metas que outra pessoa escolheu e nós apenas herdamos. E também temos a nossa cerca: aquilo que consideramos possível, o limite invisível que aceitamos sem nunca ter subido alto o bastante para verificar se ele realmente existe.
+
+## Quem de fato está cuidando da sua cabeça
+
+Ninguém nos ensina que a atenção é propriedade privada. Crescemos tratando a mente como um espaço público, uma praça aberta onde qualquer um pode montar uma banca, gritar uma oferta, colocar um cartaz. Depois estranhamos o cansaço.
+
+A mentalidade da galinha se reconhece por um detalhe específico: **a ausência de curadoria.** Não há filtro entre o estímulo e o pensamento. A manchete entra e vira opinião. O comentário de um colega entra e vira dúvida sobre o próprio valor. A foto de uma viagem alheia entra e vira uma insatisfação que não existia dez segundos antes.
+
+É assim que se vive por contaminação. Você não escolhe suas convicções; você as contrai, como quem se resfria num ambiente fechado. E o mais estranho é que essa vida parece intensa. Há estímulo o tempo todo, conversa o tempo todo, novidade o tempo todo. **O ruído se disfarça de vida.**
+
+A águia faz o oposto com a mesma matéria-prima. Ela também vê tudo o que se passa lá embaixo, e talvez veja melhor, porque enxerga de longe e com nitidez. A diferença não é de força nem de fúria. É de critério. Diante do que aparece no horizonte, ela pergunta apenas o que interessa: isso tem relação com o que eu vim fazer aqui?
+
+O resto não é inimigo. É apenas paisagem.
+
+## A altitude como forma de defesa
+
+Existe uma confusão comum a respeito da liberdade. Muita gente imagina que ser livre é poder reagir a tudo, responder a todos, estar presente em cada discussão. É o contrário. **A liberdade começa no que você decide não deixar entrar.**
+
+A águia não passa a vida brigando com a cerca. Ela não gasta energia empurrando o arame, não discute com as galinhas, não tenta provar nada a ninguém. Ela simplesmente sobe. E, ao subir, o problema que parecia enorme revela sua verdadeira dimensão: um ponto no chão, entre milhares.
+
+Essa é a proteção mais eficiente que existe para a mente, e ela não depende de força de vontade. Depende de perspectiva. Grande parte do que nos machuca não é pesada por natureza; é pesada porque está perto demais dos olhos. A mesma frase que destrói seu dia quando você a recebe às onze da noite perde quase todo o poder quando é vista na manhã seguinte, com distância.
+
+Proteger a mente, então, é menos uma questão de blindagem e mais uma questão de manejo. Significa saber o que entra em você antes de dormir, quem tem acesso ao seu silêncio, quais conversas você deve interromper por respeito a si mesmo, que assuntos você se recusa a discutir com quem já decidiu que você não vai conseguir.
+
+Significa também aceitar uma solidão administrativa: **nem todos os seus planos precisam de plateia.** A águia não anuncia a rota. Contar o objetivo antes de executá-lo é entregar aos outros a chave de um território que ainda é seu.
+
+## Proteger não é fugir
+
+Há quem confunda vigilância com arrogância, e é importante não cair nesse erro. Fechar a mente não é se isolar num castelo de certezas. Águia não é a ave que despreza o mundo; é a que se recusa a ser administrada por ele.
+
+A diferença aparece no uso do tempo. Quem vive no terreiro reage. Alguém cutuca, alguém responde. O dia inteiro é feito de reações encadeadas, e ao anoitecer não sobra nada que tenha nascido de dentro. Quem aprende a subir não deixa de agir — passa a **agir na hora que escolhe**, não na hora que o alarme toca.
+
+Isso muda relações, trabalho, dinheiro e afeto. Muda a forma como você escuta: em vez de esperar a vez de falar, você entende. Muda a forma como você recebe críticas: algumas viram informação, outras viram o que são, ruído de quem fala de si. Muda até a forma como você lida com a tempestade. A galinha corre para o galinheiro quando o céu escurece; a águia entende que aquele mesmo vento que assusta lá embaixo é o que a sustenta lá em cima.
+
+E há o detalhe que quase ninguém comenta: **a águia também cuida do próprio ninho.** Ela não vive apenas de altura. Volta, repara, reorganiza, revisa o que está sustentando a família e a próxima tentativa. Altitude sem cuidado vira fuga. As duas coisas precisam andar juntas.
+
+## A vida que você nunca examinou
+
+Todo esse movimento tem uma consequência prática, e ela chega devagar. Depois de alguns meses protegendo a própria atenção, o mundo não fica mais silencioso. O barulho continua exatamente igual. O que muda é o seu interesse por ele. Você percebe que parou de comentar certos assuntos, não por disciplina, mas porque eles perderam o sabor.
+
+Também aparece uma firmeza nova, discreta. Você começa a decidir sem consultar a opinião de cinco pessoas. Assume o erro sem transformá-lo em identidade. E percebe, com um susto leve, que ninguém vai conferir se você está vivendo de acordo com o que acredita. Esse trabalho é só seu.
+
+É aí que a comparação entre os dois modos de existir deixa de ser uma metáfora bonita e passa a ser uma pergunta pessoal. A galinha não escolheu o terreiro. Nasceu dentro dele, aprendeu o caminho do grão com quem já o conhecia e nunca teve motivo para supor que existisse outra coisa. **A vida dela não foi decidida; foi herdada.**
+
+A questão é quando foi a última vez que você parou para examinar a sua. Não ajustar, não reclamar, não se distrair com uma meta nova — examinar. Perguntar de onde veio cada coisa que você considera normal, quem escolheu o tamanho da sua cerca, quais ambições são realmente suas e quais chegaram de fora, um dia, e ficaram.
+
+Talvez você esteja vivendo uma vida que nunca parou para questionar. Talvez ela tenha chegado pronta, montada peça por peça por pessoas que nem sabem que participaram da construção. E talvez a única coisa que a diferencie da vida de quem vive no terreiro seja esta: você ainda pode subir.`,
+  },
+
+  {
     id: "voce-nao-precisa-de-mais-tempo-precisa-de-outra-identidade",
     slug: "voce-nao-precisa-de-mais-tempo-precisa-de-outra-identidade",
     title: "Você não precisa de mais tempo, precisa de outra identidade",
