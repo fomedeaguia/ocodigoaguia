@@ -1,14 +1,32 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { Nav } from "@/components/landing/Nav";
 import { Footer } from "@/components/landing/Footer";
 import { getPostBySlug, formatDate } from "@/data/blog";
+import {
+  SITE_URL,
+  SITE_NAME,
+  absoluteUrl,
+  canonicalSlug,
+  postUrl,
+  getRelatedPosts,
+} from "@/lib/seo";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-const BASE_URL = "https://ocodigoaguia.com.br";
+function ogImage(coverImage?: string): string {
+  const url = absoluteUrl(coverImage);
+  return url.includes("images.unsplash.com")
+    ? url + (url.includes("?") ? "&" : "?") + "w=1200&h=630&fit=crop"
+    : url;
+}
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
+    // Slug antigo com "agua" no lugar de "aguia": 301 permanente para o slug corrigido.
+    const canonical = canonicalSlug(params.slug);
+    if (canonical !== params.slug) {
+      throw redirect({ to: "/blog/$slug", params: { slug: canonical }, statusCode: 301 });
+    }
     const post = getPostBySlug(params.slug);
     if (!post) throw notFound();
     return { post };
@@ -16,21 +34,67 @@ export const Route = createFileRoute("/blog/$slug")({
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Artigo não encontrado — O Código Águia" }] };
     const { post } = loaderData;
-    const canonicalUrl = `${BASE_URL}/blog/${post.slug}`;
+    const canonicalUrl = postUrl(post.slug);
+    const image = ogImage(post.coverImage);
+    const published = post.date;
+    const modified = post.updatedAt || post.date;
+    const organization = { "@type": "Organization", name: SITE_NAME, url: SITE_URL + "/" };
     return {
       meta: [
         { title: `${post.title} — Blog O Código Águia` },
         { name: "description", content: post.excerpt },
+        { name: "author", content: SITE_NAME },
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
-        { property: "og:image", content: post.coverImage ?? "" },
         { property: "og:type", content: "article" },
         { property: "og:url", content: canonicalUrl },
+        { property: "og:site_name", content: SITE_NAME },
+        { property: "og:locale", content: "pt_BR" },
+        { property: "og:image", content: image },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: post.title },
+        { property: "article:published_time", content: published },
+        { property: "article:modified_time", content: modified },
+        ...(post.category ? [{ property: "article:section", content: post.category }] : []),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: post.title },
         { name: "twitter:description", content: post.excerpt },
-        { name: "twitter:image", content: post.coverImage ?? "" },
-        { tagName: "link", rel: "canonical", href: canonicalUrl },
+        { name: "twitter:image", content: image },
+      ],
+      links: [{ rel: "canonical", href: canonicalUrl }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: post.title,
+            description: post.excerpt,
+            image: { "@type": "ImageObject", url: image, width: 1200, height: 630 },
+            author: organization,
+            publisher: organization,
+            datePublished: published,
+            dateModified: modified,
+            mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+            url: canonicalUrl,
+            inLanguage: "pt-BR",
+            articleSection: post.category,
+            keywords: (post.tags ?? []).join(", "),
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Início", item: SITE_URL + "/" },
+              { "@type": "ListItem", position: 2, name: "Blog", item: SITE_URL + "/blog" },
+              { "@type": "ListItem", position: 3, name: post.title, item: canonicalUrl },
+            ],
+          }),
+        },
       ],
     };
   },
@@ -38,175 +102,118 @@ export const Route = createFileRoute("/blog/$slug")({
 });
 
 function BlogPostPage() {
-  const { post } = Route.useLoaderData();
-  const canonicalUrl = `${BASE_URL}/blog/${post.slug}`;
-
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    image: post.coverImage ?? "",
-    datePublished: post.date,
-    url: canonicalUrl,
-    author: {
-      "@type": "Organization",
-      name: "O Código Águia",
-      url: BASE_URL,
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "O Código Águia",
-      url: BASE_URL,
-    },
-  };
-
+  const { post } = Route.useLoaderData(); const related = getRelatedPosts(post, 4);
+  const paragraphs = post.content.split(/\n\s*\n/);
+  const splitAt = Math.max(2, Math.floor(paragraphs.length / 3));
+  const firstPart = paragraphs.slice(0, splitAt).join("\n\n");
+  const restPart = paragraphs.slice(splitAt).join("\n\n");
+  const contextual = related.slice(0, 2);
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Nav />
-      <main className="flex-1 max-w-3xl mx-auto px-6 pt-32 pb-24">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        {/* Breadcrumb */}
-        <nav aria-label="Navegação" className="flex items-center gap-2 text-xs uppercase tracking-[0.25em]">
-          <Link to="/" className="text-muted-foreground hover:text-gold transition-colors">Início</Link>
-          <span className="text-muted-foreground/40">›</span>
-          <Link to="/blog" className="text-muted-foreground hover:text-gold transition-colors">Blog</Link>
-          <span className="text-muted-foreground/40">›</span>
-          <span className="text-gold truncate max-w-[200px]">{post.category}</span>
+      <main className="flex-1 max-w-3xl mx-auto px-6 pt-32 pb-24 w-full">
+        <nav aria-label="breadcrumb" className="text-xs text-muted-foreground mb-8">
+          <Link to="/" className="hover:text-gold">Início</Link>
+          <span className="mx-2">›</span>
+          <Link to="/blog" className="hover:text-gold">Blog</Link>
+          {post.category && (
+            <>
+              <span className="mx-2">›</span>
+              <Link to="/blog" search={{ categoria: post.category }} className="hover:text-gold">
+                {post.category}
+              </Link>
+            </>
+          )}
         </nav>
-
+        <p className="text-xs uppercase tracking-[0.35em] text-gold">{post.category}</p>
+        <h1 className="mt-4 font-display text-4xl md:text-5xl text-foreground leading-tight">
+          {post.title}
+        </h1>
+        <p className="mt-5 text-lg text-muted-foreground">{post.excerpt}</p>
+        <div className="mt-6 flex items-center gap-4 text-xs uppercase tracking-[0.25em] text-muted-foreground">
+          <span>{SITE_NAME}</span>
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+          <span>{post.readingTime} min de leitura</span>
+        </div>
         {post.coverImage && (
           <img
             src={post.coverImage}
             alt={post.title}
-            className="mt-8 w-full rounded-xl object-cover max-h-72"
+            width={1200}
+            height={630}
+            className="mt-10 w-full rounded-xl object-cover max-h-[420px]"
           />
         )}
-
-        <div className="mt-8 flex items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-gold">
-          <span>{post.category}</span>
-          <span className="text-muted-foreground">·</span>
-          <span className="text-muted-foreground">{post.readingTime} min de leitura</span>
-          <span className="text-muted-foreground">·</span>
-          <span className="text-muted-foreground">{formatDate(post.date)}</span>
-        </div>
-
-        <h1 className="mt-4 font-display text-3xl md:text-4xl leading-tight text-foreground">
-          {post.title}
-        </h1>
-
-        <p className="mt-4 text-base text-muted-foreground leading-relaxed border-l-2 border-gold/40 pl-4 italic">
-          {post.excerpt}
-        </p>
-
-        {/* Conteúdo do artigo com estilos explícitos — sem depender do plugin @tailwindcss/typography */}
-        <article className="mt-10 space-y-0">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              h2: ({ children }) => (
-                <h2 className="font-display text-2xl text-foreground mt-12 mb-4 leading-snug">
-                  {children}
-                </h2>
-              ),
-              h3: ({ children }) => (
-                <h3 className="font-display text-xl text-foreground mt-8 mb-3 leading-snug">
-                  {children}
-                </h3>
-              ),
-              p: ({ children }) => (
-                <p className="text-base leading-[1.85] text-muted-foreground mb-6">
-                  {children}
-                </p>
-              ),
-              strong: ({ children }) => (
-                <strong className="text-foreground font-semibold">{children}</strong>
-              ),
-              em: ({ children }) => (
-                <em className="text-foreground/80 italic">{children}</em>
-              ),
-              a: ({ href, children }) => (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gold underline underline-offset-2 hover:opacity-80 transition-opacity"
-                >
-                  {children}
-                </a>
-              ),
-              hr: () => (
-                <hr className="border-border/40 my-10" />
-              ),
-              ul: ({ children }) => (
-                <ul className="space-y-2 mb-6 pl-5 list-disc marker:text-gold">
-                  {children}
-                </ul>
-              ),
-              ol: ({ children }) => (
-                <ol className="space-y-2 mb-6 pl-5 list-decimal marker:text-gold">
-                  {children}
-                </ol>
-              ),
-              li: ({ children }) => (
-                <li className="text-base leading-relaxed text-muted-foreground">
-                  {children}
-                </li>
-              ),
-              blockquote: ({ children }) => (
-                <blockquote className="border-l-2 border-gold/60 pl-5 my-6 italic text-foreground/80">
-                  {children}
-                </blockquote>
-              ),
-              // Bloco de código cercado por ``` — renderiza o texto interno como parágrafo normal
-              // evitando que conteúdo acidentalmente envolvido em backticks apareça desformatado
-              pre: ({ children }) => (
-                <div className="text-base leading-[1.85] text-muted-foreground mb-6">
-                  {children}
-                </div>
-              ),
-              code: ({ inline, children }: { inline?: boolean; children?: React.ReactNode }) =>
-                inline ? (
-                  <code className="bg-card/60 text-gold text-sm px-1.5 py-0.5 rounded font-mono">
-                    {children}
-                  </code>
-                ) : (
-                  // Bloco de código (triple backtick): exibe o conteúdo como texto normal
-                  // para não quebrar posts de blog que usam backticks por engano
-                  <span className="text-base leading-[1.85] text-muted-foreground whitespace-pre-wrap">
-                    {children}
-                  </span>
-                ),
-            }}
-          >
-            {post.content}
-          </ReactMarkdown>
+        <article className="prose prose-invert prose-lg mt-12 max-w-none prose-headings:font-display prose-a:text-gold">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{firstPart}</ReactMarkdown>
+          {contextual.length > 0 && (
+            <aside className="not-prose my-10 rounded-xl border border-gold/30 bg-card/40 p-6">
+              <p className="text-xs uppercase tracking-[0.3em] text-gold">Continue lendo</p>
+              <ul className="mt-4 space-y-3">
+                {contextual.map((rel) => (
+                  <li key={rel.slug}>
+                    <Link
+                      to="/blog/$slug"
+                      params={{ slug: canonicalSlug(rel.slug) }}
+                      className="text-foreground hover:text-gold font-display text-lg"
+                    >
+                      {rel.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{restPart}</ReactMarkdown>
         </article>
-
-        {/* CTA ao final do artigo */}
-        <div className="mt-14 rounded-xl border border-gold/40 bg-card/40 p-8 text-center">
-          <h2 className="font-display text-2xl text-foreground">Quer o sistema completo?</h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            O eBook O Código Águia reúne mentalidade, disciplina e estratégia em um único método.
+        <div className="mt-16 rounded-2xl border border-gold/40 bg-card/60 p-8 text-center">
+          <p className="text-xs uppercase tracking-[0.35em] text-gold">O Código Águia</p>
+          <h2 className="mt-3 font-display text-3xl text-foreground">
+            Pronto para aplicar isso na sua vida?
+          </h2>
+          <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+            O e-book completo com o método de mentalidade, disciplina e riqueza na era digital.
           </p>
-          <a
-            href="https://pay.kiwify.com.br/cYxU5fc"
-            className="mt-6 inline-flex text-xs uppercase tracking-widest font-semibold px-6 py-3 rounded-md bg-gradient-gold text-ink hover:opacity-90 transition"
-          >
-            Garantir meu acesso
-          </a>
-        </div>
-
-        {/* Voltar ao blog */}
-        <div className="mt-10 text-center">
           <Link
-            to="/blog"
-            className="text-xs uppercase tracking-[0.25em] text-muted-foreground hover:text-gold transition-colors"
+            to="/"
+            className="mt-6 inline-block rounded-full bg-gold px-8 py-3 text-sm font-semibold text-background hover:opacity-90 transition"
           >
-            ← Voltar ao blog
+            Quero o Código Águia — R$ 29,90
+          </Link>
+        </div>
+        {related.length > 0 && (
+          <section className="mt-16" aria-label="Artigos relacionados">
+            <h2 className="font-display text-3xl text-foreground">Artigos relacionados</h2>
+            <div className="mt-6 grid gap-6 md:grid-cols-2">
+              {related.map((rel) => (
+                <Link
+                  key={rel.slug}
+                  to="/blog/$slug"
+                  params={{ slug: canonicalSlug(rel.slug) }}
+                  className="group rounded-xl border border-border/60 bg-card/40 p-6 transition hover:border-gold/60"
+                >
+                  {rel.coverImage && (
+                    <img
+                      src={rel.coverImage}
+                      alt={rel.title}
+                      loading="lazy"
+                      className="w-full rounded-lg object-cover max-h-40 mb-4"
+                    />
+                  )}
+                  <p className="text-[10px] uppercase tracking-[0.25em] text-gold">{rel.category}</p>
+                  <h3 className="mt-3 font-display text-xl text-foreground group-hover:text-gold transition-colors">
+                    {rel.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{rel.excerpt}</p>
+                  <p className="mt-4 text-xs text-muted-foreground">{formatDate(rel.date)}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        <div className="mt-12">
+          <Link to="/blog" className="text-sm text-gold hover:underline">
+            ← Voltar para o blog
           </Link>
         </div>
       </main>

@@ -33,7 +33,7 @@ def slugify(text):
     text = text.lower()
     text = re.sub(r"[^a-z0-9\s-]", "", text)
     text = re.sub(r"[\s-]+", "-", text).strip("-")
-    return text[:80]
+    return text[:80].replace("agua", "aguia")  # SEO: slug nunca com agua no lugar de aguia
 
 
 EBOOK_CTA_FINAL = """
