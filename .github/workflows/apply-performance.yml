@@ -16,6 +16,7 @@ jobs:
           python3 - <<'PY'
           import re
           from pathlib import Path
+          NL = chr(10)
 
           def sub_once(text, pattern, repl, label, flags=0):
               new, n = re.subn(pattern, repl, text, count=1, flags=flags)
@@ -24,8 +25,8 @@ jobs:
 
           p = Path('src/components/landing/CodigoAguiaLanding.tsx')
           s = p.read_text()
-          old_imports = 'import cover from "@/assets/codigo-aguia-cover.png";\nimport eagle from "@/assets/eagle-flight.jpg";'
-          new_imports = 'import cover480 from "@/assets/codigo-aguia-cover-480.webp";\nimport cover720 from "@/assets/codigo-aguia-cover-720.webp";\nimport cover960 from "@/assets/codigo-aguia-cover-960.webp";\nimport eagle from "@/assets/eagle-flight-1280.webp";'
+          old_imports = NL.join(['import cover from "@/assets/codigo-aguia-cover.png";', 'import eagle from "@/assets/eagle-flight.jpg";'])
+          new_imports = NL.join(['import cover480 from "@/assets/codigo-aguia-cover-480.webp";', 'import cover720 from "@/assets/codigo-aguia-cover-720.webp";', 'import cover960 from "@/assets/codigo-aguia-cover-960.webp";', 'import eagle from "@/assets/eagle-flight-1280.webp";'])
           assert old_imports in s, 'imports'
           s = s.replace(old_imports, new_imports, 1)
 
@@ -40,39 +41,27 @@ jobs:
           s = fix_cover_img(s, 'src={cover720} ' + srcset + ' sizes="(max-width: 640px) 90vw, 520px" fetchPriority="high" decoding="async"')
           s = fix_cover_img(s, 'src={cover480} ' + srcset + ' sizes="(max-width: 640px) 90vw, 384px" loading="lazy" decoding="async"')
           assert 'src={cover}' not in s
-
-          s = sub_once(s, r'export function CodigoAguiaLanding\(\) \{\n  return \(', 'export function CodigoAguiaLanding() {\n  const [videoStarted, setVideoStarted] = useState(false);\n  return (', 'video state')
-          facade = '''{videoStarted ? (
-                <iframe
-                  src="https://www.youtube-nocookie.com/embed/yMt2ycMRAQE?rel=0&autoplay=1"
-                  title="Video de apresentacao de O Codigo Aguia"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full"
-                />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setVideoStarted(true)}
-                  aria-label="Assistir ao video de apresentacao"
-                  className="group absolute inset-0 h-full w-full cursor-pointer"
-                >
-                  <img
-                    src="https://i.ytimg.com/vi/yMt2ycMRAQE/hqdefault.jpg"
-                    alt=""
-                    width={480}
-                    height={360}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/35 transition group-hover:bg-black/25">
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gold text-black shadow-lg">
-                      <Play className="h-7 w-7 fill-current" />
-                    </span>
-                  </span>
-                </button>
-              )}'''
+          state = NL.join(['export function CodigoAguiaLanding() {', '  const [videoStarted, setVideoStarted] = useState(false);', '  return ('])
+          s = sub_once(s, r'export function CodigoAguiaLanding\(\) \{\s+return \(', lambda m: state, 'video state')
+          facade = NL.join([
+              '{videoStarted ? (',
+              '  <iframe',
+              '    src="https://www.youtube-nocookie.com/embed/yMt2ycMRAQE?rel=0&autoplay=1"',
+              '    title="Video de apresentacao de O Codigo Aguia"',
+              '    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"',
+              '    allowFullScreen',
+              '    className="absolute inset-0 h-full w-full"',
+              '  />',
+              ') : (',
+              '  <button type="button" onClick={() => setVideoStarted(true)} aria-label="Assistir ao video de apresentacao" className="group absolute inset-0 h-full w-full cursor-pointer">',
+              '    <img src="https://i.ytimg.com/vi/yMt2ycMRAQE/hqdefault.jpg" alt="" width={480} height={360} loading="lazy" decoding="async" className="h-full w-full object-cover" />',
+              '    <span className="absolute inset-0 flex items-center justify-center bg-black/35 transition group-hover:bg-black/25">',
+              '      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gold text-black shadow-lg">',
+              '        <Play className="h-7 w-7 fill-current" />',
+              '      </span>',
+              '    </span>',
+              '  </button>',
+              ')}'])
           s = sub_once(s, r'<iframe\b[^>]*youtube-nocookie\.com/embed/yMt2ycMRAQE[^>]*?(?:/>|></iframe>)', lambda m: facade, 'youtube iframe', re.S)
           assert '29,90' in s and 'yMt2ycMRAQE' in s
           p.write_text(s)
@@ -80,21 +69,22 @@ jobs:
           p = Path('src/routes/__root.tsx')
           s = p.read_text()
           loader = "(function(){var loaded=false;function load(){if(loaded)return;loaded=true;var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3852156013923150';document.head.appendChild(s);}window.addEventListener('load',function(){setTimeout(load,2500);});['pointerdown','keydown','scroll'].forEach(function(e){window.addEventListener(e,load,{once:true,passive:true});});})();"
-          repl = '<link rel="preconnect" href="https://i.ytimg.com" />\n        <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />\n        <script dangerouslySetInnerHTML={{ __html: "' + loader + '" }} />'
+          repl = NL.join(['<link rel="preconnect" href="https://i.ytimg.com" />', '        <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />', '        <script dangerouslySetInnerHTML={{ __html: "' + loader + '" }} />'])
           s = sub_once(s, r'<script\s+async\s+src="https://pagead2\.googlesyndication\.com/pagead/js/adsbygoogle\.js\?client=ca-pub-3852156013923150"[^>]*?/>', lambda m: repl, 'adsense', re.S)
           p.write_text(s)
 
           p = Path('vite.config.ts')
           s = p.read_text()
-          assert 'target: "es2022"' not in s
-          s = sub_once(s, r'  resolve: \{', '  build: {\n    target: "es2022",\n    cssMinify: "esbuild",\n    modulePreload: { polyfill: false },\n    reportCompressedSize: false,\n  },\n  resolve: {', 'vite build')
+          assert 'es2022' not in s
+          build = NL.join(['  build: {', '    target: "es2022",', '    cssMinify: "esbuild",', '    modulePreload: { polyfill: false },', '    reportCompressedSize: false,', '  },', '  resolve: {'])
+          s = sub_once(s, r'  resolve: \{', lambda m: build, 'vite build')
           p.write_text(s)
 
           headers = Path('public/_headers')
-          content = '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n'
+          content = NL.join(['/assets/*', '  Cache-Control: public, max-age=31536000, immutable', ''])
           if headers.exists():
               assert '/assets/*' not in headers.read_text()
-              headers.write_text(headers.read_text().rstrip() + '\n\n' + content)
+              headers.write_text(headers.read_text().rstrip() + NL + NL + content)
           else:
               headers.write_text(content)
           print('changes applied')
