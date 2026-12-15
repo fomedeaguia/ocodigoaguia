@@ -6,7 +6,7 @@ import eagle from "@/assets/eagle-flight-1280.webp";
 import { Nav } from "@/components/landing/Nav";
 import {
   Brain, Target, Flame, Eye, Crown, TrendingUp, Shield, Compass,
-  Zap, Mountain, Lock, Sparkles, ChevronDown, Check, X, Quote,
+  Zap, Mountain, Lock, Sparkles, ChevronDown, Check, X, Quote, Play,
 } from "lucide-react";
 import { useState } from "react";
 
