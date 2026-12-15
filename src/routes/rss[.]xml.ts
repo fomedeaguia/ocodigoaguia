@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getAllPosts } from "@/data/blog";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { blogPosts } from "@/data/blog";
+import { canonicalSlug, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 // Feed RSS 2.0 dinâmico do blog, no mesmo padrão da rota do sitemap:
 // gerado a partir de src/data/blog.ts a cada requisição, então um post
@@ -69,8 +69,15 @@ export const Route = createFileRoute("/rss.xml")({
   server: {
     handlers: {
       GET: () => {
-        const posts = [...getAllPosts()]
+        const seen = new Set<string>();
+        const posts = [...blogPosts]
           .sort((a, b) => b.date.localeCompare(a.date))
+          .filter((post) => {
+            const slug = canonicalSlug(post.slug);
+            if (seen.has(slug)) return false;
+            seen.add(slug);
+            return true;
+          })
           .slice(0, MAX_ITEMS);
         const lastBuildDate = posts[0]
           ? pubDate(posts[0].date)
@@ -78,7 +85,7 @@ export const Route = createFileRoute("/rss.xml")({
 
         const items = posts
           .map((post) => {
-            const link = `${SITE_URL}/blog/${post.slug}`;
+            const link = `${SITE_URL}/blog/${canonicalSlug(post.slug)}`;
             const description = shortDescription(post.excerpt);
             const image = pinterestImage(post.coverImage);
             const categories = [post.category, ...(post.tags ?? [])]
