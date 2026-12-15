@@ -1,11 +1,10 @@
 import { GoldButton } from "@/components/ui/gold-button";
 import cover from "@/assets/codigo-aguia-cover.png";
 import eagle from "@/assets/eagle-flight.jpg";
-import author from "@/assets/author.jpg";
 import { Nav } from "@/components/landing/Nav";
 import {
   Brain, Target, Flame, Eye, Crown, TrendingUp, Shield, Compass,
-  Zap, Mountain, Lock, Sparkles, ChevronDown, Check, X, Quote, Star,
+  Zap, Mountain, Lock, Sparkles, ChevronDown, Check, X, Quote,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -46,13 +45,12 @@ const quotes = [
 ];
 
 const faqs = [
-  { q: "O eBook é para iniciantes?", a: "Sim. O Código Águia foi estruturado para guiar tanto quem está começando quanto quem já empreende e quer subir de nível." },
-  { q: "Como recebo o acesso?", a: "Imediatamente após a confirmação do pagamento, no seu e-mail e na área de membros." },
-  { q: "O conteúdo é digital?", a: "Sim. 100% digital, em PDF de alta qualidade, otimizado para leitura no celular, tablet e computador." },
-  { q: "Posso ler pelo celular?", a: "Sim. O eBook foi desenhado mobile first, com tipografia confortável em qualquer tela." },
-  { q: "Quanto tempo tenho acesso?", a: "Acesso vitalício. Compre uma vez, releia para sempre." },
-  { q: "Existe garantia?", a: "Sim. 7 dias de garantia incondicional. Se não enxergar valor, devolvemos seu investimento." },
-  { q: "Serve para quem ainda não empreende?", a: "Especialmente. O Código Águia constrói a base mental antes da execução." },
+  { q: "Quanto custa?", a: "R$29,90 à vista. O valor final aparece no checkout antes de você confirmar o pagamento." },
+  { q: "Posso pagar no Pix?", a: "Sim. O checkout aceita Pix, cartão e boleto. Você escolhe a forma de pagamento na tela final." },
+  { q: "Como recebo o eBook?", a: "A entrega é digital. Após a confirmação do pagamento, o acesso chega no seu e-mail e na área de membros." },
+  { q: "Posso ler pelo celular?", a: "Sim. O eBook é digital e pode ser lido no celular, no tablet e no computador." },
+  { q: "Existe garantia?", a: "Sim. Você tem 7 dias de garantia. Se não enxergar valor no conteúdo, pode pedir o reembolso dentro desse prazo." },
+  { q: "Serve para quem está começando?", a: "Sim. O conteúdo parte da base: mentalidade, foco, disciplina e execução diária." },
 ];
 
 function FAQItem({ q, a }: { q: string; a: string }) {
@@ -77,7 +75,7 @@ export function CodigoAguiaLanding() {
       <Nav />
 
       {/* HERO */}
-      <header className="relative pt-32 pb-20 lg:pt-44 lg:pb-32 overflow-hidden noise">
+      <header className="relative pt-24 pb-16 lg:pt-36 lg:pb-24 overflow-hidden noise">
         <div className="absolute inset-0 bg-radial-gold opacity-60" />
         <div
           className="absolute inset-0 opacity-20 bg-cover bg-center"
@@ -91,22 +89,26 @@ export function CodigoAguiaLanding() {
               <Sparkles className="w-3.5 h-3.5 text-gold" />
               <span className="text-[10px] tracking-[0.3em] text-gold uppercase">Disciplina · Foco · Resiliência · Propósito</span>
             </div>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-7xl leading-[1.05] mb-6">
-              Você não nasceu para viver{" "}
-              <span className="shimmer-gold">preso no cercado.</span>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mb-5">
+              Você sabe o que precisa fazer.{" "}
+              <span className="shimmer-gold">Mas continua adiando.</span>
             </h1>
-            <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-10 leading-relaxed">
-              Desenvolva mentalidade, foco e disciplina para sair do
+            <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-6 leading-relaxed">
+              O Código Águia é um eBook direto para organizar a mente, criar
+              disciplina e sair do
               <span className="text-gold"> piloto automático </span>
-              e executar com constância.
+              com execução diária.
+            </p>
+            <p className="mb-5 text-base text-foreground/90">
+              eBook completo por <span className="font-display text-3xl text-gold-gradient align-middle">R$29,90</span> à vista
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
-                <GoldButton size="lg">Quero Desbloquear o Código Águia</GoldButton>
+                <GoldButton size="lg">Quero o Código Águia por R$29,90</GoldButton>
               </a>
             </div>
-            <p className="mt-6 text-xs tracking-widest text-muted-foreground uppercase">
-              Acesso imediato · Garantia de 7 dias
+            <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
+              Pix, cartão ou boleto · Entrega digital · Garantia de 7 dias
             </p>
           </div>
 
@@ -269,18 +271,7 @@ export function CodigoAguiaLanding() {
 
       {/* AUTOR */}
       <section className="relative py-24 lg:py-32 bg-gradient-dark border-y border-border/40">
-        <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-[300px_1fr] gap-12 items-center">
-          <div className="relative justify-self-center">
-            <div className="absolute -inset-4 bg-radial-gold blur-2xl opacity-70" />
-            <img
-              src={author}
-              alt="Autor de O Código Águia"
-              loading="lazy"
-              width={300}
-              height={300}
-              className="relative w-64 h-64 object-cover rounded-full ring-gold border border-gold/30"
-            />
-          </div>
+        <div className="max-w-3xl mx-auto px-6 text-center">
           <div>
             <p className="text-xs tracking-[0.4em] text-gold uppercase mb-4">Sobre o autor</p>
             <h2 className="font-display text-3xl sm:text-4xl mb-6">
@@ -291,7 +282,7 @@ export function CodigoAguiaLanding() {
               O Código Águia para quem quer sair do piloto automático com foco,
               silêncio e constância.
             </p>
-            <p className="text-foreground/90 italic border-l-2 border-gold pl-4">
+            <p className="text-foreground/90 italic max-w-2xl mx-auto">
               "Escrevi este livro para quem está pronto para abandonar a vida
               comum. Se você chegou até aqui, você é um dos poucos."
             </p>
@@ -314,12 +305,9 @@ export function CodigoAguiaLanding() {
             <div className="grid md:grid-cols-[260px_1fr] gap-10 items-center">
               <img src={cover} alt="" loading="lazy" className="w-full max-w-[240px] mx-auto rounded-md shadow-deep ring-gold" />
               <div>
-                <div className="flex items-center gap-2 mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-gold text-gold" />
-                  ))}
-                  <span className="text-xs text-muted-foreground ml-2">Leitura direta, sem promessa de renda</span>
-                </div>
+                <p className="text-xs tracking-widest text-muted-foreground uppercase mb-3">
+                  Leitura direta, sem promessa de renda
+                </p>
                 <h3 className="font-display text-2xl sm:text-3xl mb-4">
                   eBook Completo
                 </h3>
@@ -376,6 +364,12 @@ export function CodigoAguiaLanding() {
             Leia o eBook, aplique os ensinamentos e, se sentir que o conteúdo
             não agrega valor à sua evolução, devolvemos 100% do seu investimento.
             Sem perguntas. Sem burocracia.
+          </p>
+          <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="inline-block mt-8">
+            <GoldButton size="lg">Garantir meu acesso por R$29,90</GoldButton>
+          </a>
+          <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
+            Garantia de 7 dias · Pix, cartão ou boleto
           </p>
         </div>
       </section>
