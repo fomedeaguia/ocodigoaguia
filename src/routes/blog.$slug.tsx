@@ -29,7 +29,7 @@ export const Route = createFileRoute("/blog/$slug")({
     }
     const post = getPostBySlug(params.slug);
     if (!post) throw notFound();
-    return { post, related: getRelatedPosts(post, 4) };
+    return { post };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Artigo não encontrado — O Código Águia" }] };
@@ -102,7 +102,7 @@ export const Route = createFileRoute("/blog/$slug")({
 });
 
 function BlogPostPage() {
-  const { post, related } = Route.useLoaderData();
+  const { post } = Route.useLoaderData(); const related = getRelatedPosts(post, 4);
   const paragraphs = post.content.split(/\n\s*\n/);
   const splitAt = Math.max(2, Math.floor(paragraphs.length / 3));
   const firstPart = paragraphs.slice(0, splitAt).join("\n\n");
