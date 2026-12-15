@@ -73,7 +73,7 @@ Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um d
 
   {
     id: "a-mentalidade-de-agua-atencao-como-chave-da-prosperidade",
-    slug: "a-mentalidade-de-agua-atencao-como-chave-da-prosperidade",
+    slug: "a-mentalidade-de-aguia-atencao-como-chave-da-prosperidade",
     title: "A Mentalidade de Água: Atenção como Chave da Prosperidade",
     excerpt: "Descubra como a atenção, representada pela água, molda a prosperidade financeira e a mentalidade de prosperidade.",
     date: "2026-12-15",
@@ -371,7 +371,7 @@ Linha 2: RESUMO: A motivação acende o fogo, mas é a disciplina que sustenta o
 
   {
     id: "o-poder-da-agua-como-proteger-sua-atencao",
-    slug: "o-poder-da-agua-como-proteger-sua-atencao",
+    slug: "o-poder-da-aguia-como-proteger-sua-atencao",
     title: "O Poder da Água: Como Proteger sua Atenção",
     excerpt: "A mente águia não busca aprovação, ela domina sua atenção. Descubra como a independência da validação externa liberta decisões autênticas e constrói uma vida maior.",
     date: "2026-12-11",
@@ -426,7 +426,7 @@ Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um d
 
   {
     id: "a-agua-que-nunca-bate-pela-praia",
-    slug: "a-agua-que-nunca-bate-pela-praia",
+    slug: "a-aguia-que-nunca-bate-pela-praia",
     title: "A Água que Nunca Bate Pela Praia",
     excerpt: "A excesso de informação gera confusão; a Mentalidade de Água ensina a altitude mental, foco e visão de futuro para transformar dados em conhecimento e propósito.",
     date: "2026-12-11",
@@ -474,7 +474,7 @@ A Água que nunca corre para a praia nos ensina que a vida não é feita de quan
 
   {
     id: "mentalidade-de-agua-prosperidade-na-adversidade",
-    slug: "mentalidade-de-agua-prosperidade-na-adversidade",
+    slug: "mentalidade-de-aguia-prosperidade-na-adversidade",
     title: "Mentalidade de Água: prosperidade na adversidade",
     excerpt: "Como a adversidade pode transformar a visão sobre prosperidade e finanças, usando a metáfora da água para fortalecer decisões e construir uma nova mentalidade.",
     date: "2026-12-11",
@@ -680,7 +680,7 @@ Ao final, a liberdade da águia nos ensina que o céu não é reservado a poucos
 
   {
     id: "a-agua-e-o-silencio-das-dificuldades",
-    slug: "a-agua-e-o-silencio-das-dificuldades",
+    slug: "a-aguia-e-o-silencio-das-dificuldades",
     title: "A Água e o Silêncio das Dificuldades",
     excerpt: "A água, símbolo do arquétipo, revela como a adversidade pode redefinir a visão e fortalecer decisões, convidando uma vida que nunca parou para questionar.",
     date: "2026-12-08",
@@ -775,7 +775,7 @@ Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um d
 
   {
     id: "a-agua-da-vida-liberdade-com-direcao",
-    slug: "a-agua-da-vida-liberdade-com-direcao",
+    slug: "a-aguia-da-vida-liberdade-com-direcao",
     title: "A Água da Vida: Liberdade com Direção",
     excerpt: "Descubra como a liberdade verdadeira se constrói com propósito, direção e responsabilidade, usando a metáfora da água para transformar a vida.",
     date: "2026-12-08",
@@ -838,7 +838,7 @@ Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um d
 
   {
     id: "a-mentalidade-de-agua-o-poder-do-silencio-na-busca-do-foco",
-    slug: "a-mentalidade-de-agua-o-poder-do-silencio-na-busca-do-foco",
+    slug: "a-mentalidade-de-aguia-o-poder-do-silencio-na-busca-do-foco",
     title: "A Mentalidade de Água: O Poder do Silêncio na Busca do Foco",
     excerpt: "A Mentalidade de Água ensina que o silêncio não é ausência de ação, mas o primeiro passo para proteger a atenção e construir uma vida com clareza e propósito.",
     date: "2026-12-08",
@@ -886,7 +886,7 @@ A Mentalidade de Água nos convida a olhar para além do imediato, para enxergar
 
   {
     id: "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-agua",
-    slug: "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-agua",
+    slug: "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-aguia",
     title: "Visão de Longo Prazo: A Proteção da Mente na Mentalidade de Água",
     excerpt: "A Mentalidade de Água ensina a proteger a mente contra influências externas, construindo clareza, foco e objetivos de longo prazo que transformam a vida.",
     date: "2026-12-07",
@@ -14773,7 +14773,7 @@ A adversidade fez essa pergunta para você. A águia não responde: ela age. O r
 export const blogPosts: BlogPost[] = staticPosts;
 
 export function getPostBySlug(slug: string): BlogPost | undefined {
-  return blogPosts.find((p) => p.slug === slug);
+  return blogPosts.find((p) => p.slug === slug) ?? blogPosts.find((p) => p.slug === slug.replace(/aguia/g, "agua"));
 }
 
 export function formatDate(iso: string): string {
