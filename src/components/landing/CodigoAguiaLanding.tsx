@@ -1,6 +1,8 @@
 import { GoldButton } from "@/components/ui/gold-button";
-import cover from "@/assets/codigo-aguia-cover.png";
-import eagle from "@/assets/eagle-flight.jpg";
+import cover480 from "@/assets/codigo-aguia-cover-480.webp";
+import cover720 from "@/assets/codigo-aguia-cover-720.webp";
+import cover960 from "@/assets/codigo-aguia-cover-960.webp";
+import eagle from "@/assets/eagle-flight-1280.webp";
 import { Nav } from "@/components/landing/Nav";
 import {
   Brain, Target, Flame, Eye, Crown, TrendingUp, Shield, Compass,
@@ -70,6 +72,7 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 export function CodigoAguiaLanding() {
+  const [videoStarted, setVideoStarted] = useState(false);
   return (
     <div id="top" className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <Nav />
@@ -115,7 +118,7 @@ export function CodigoAguiaLanding() {
           <div className="relative flex justify-center">
             <div className="absolute -inset-10 bg-radial-gold blur-3xl opacity-70" />
             <img
-              src={cover}
+              src={cover720} srcSet={`${cover480} 480w, ${cover720} 720w, ${cover960} 960w`} sizes="(max-width: 640px) 90vw, 520px" fetchPriority="high" decoding="async"
               alt="Capa do eBook O Código Águia"
               width={520}
               height={780}
@@ -134,14 +137,24 @@ export function CodigoAguiaLanding() {
             Veja o que é o <span className="text-gold-gradient">Código Águia</span>
           </h2>
           <div className="relative w-full overflow-hidden rounded-lg border border-border/60 shadow-deep" style={{ aspectRatio: "16 / 9" }}>
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/yMt2ycMRAQE?rel=0"
-              title="O Código Águia, vídeo de vendas"
-              className="absolute inset-0 h-full w-full"
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
+            {videoStarted ? (
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/yMt2ycMRAQE?rel=0&autoplay=1"
+    title="Video de apresentacao de O Codigo Aguia"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowFullScreen
+    className="absolute inset-0 h-full w-full"
+  />
+) : (
+  <button type="button" onClick={() => setVideoStarted(true)} aria-label="Assistir ao video de apresentacao" className="group absolute inset-0 h-full w-full cursor-pointer">
+    <img src="https://i.ytimg.com/vi/yMt2ycMRAQE/hqdefault.jpg" alt="" width={480} height={360} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+    <span className="absolute inset-0 flex items-center justify-center bg-black/35 transition group-hover:bg-black/25">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-gold text-black shadow-lg">
+        <Play className="h-7 w-7 fill-current" />
+      </span>
+    </span>
+  </button>
+)}
           </div>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
             <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
@@ -186,9 +199,8 @@ export function CodigoAguiaLanding() {
           <div className="relative flex justify-center order-2 lg:order-1">
             <div className="absolute -inset-8 bg-radial-gold blur-3xl opacity-60" />
             <img
-              src={cover}
+              src={cover480} srcSet={`${cover480} 480w, ${cover720} 720w, ${cover960} 960w`} sizes="(max-width: 640px) 90vw, 384px" loading="lazy" decoding="async"
               alt="O Código Águia"
-              loading="lazy"
               className="relative w-[260px] sm:w-[340px] rounded-md shadow-deep ring-gold"
             />
           </div>
@@ -331,7 +343,7 @@ export function CodigoAguiaLanding() {
 
           <div className="relative border border-gold/40 rounded-2xl bg-card/70 backdrop-blur p-8 sm:p-12 shadow-deep glow-gold">
             <div className="grid md:grid-cols-[260px_1fr] gap-10 items-center">
-              <img src={cover} alt="" loading="lazy" className="w-full max-w-[240px] mx-auto rounded-md shadow-deep ring-gold" />
+              <img src={cover480} srcSet={`${cover480} 480w, ${cover720} 720w, ${cover960} 960w`} sizes="(max-width: 640px) 90vw, 384px" loading="lazy" decoding="async" alt="" className="w-full max-w-[240px] mx-auto rounded-md shadow-deep ring-gold" />
               <div>
                 <p className="text-xs tracking-widest text-muted-foreground uppercase mb-3">
                   Leitura direta, sem promessa de renda

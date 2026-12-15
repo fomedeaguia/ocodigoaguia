@@ -22,6 +22,12 @@ export default defineConfig({
     }),
     viteReact(),
   ],
+  build: {
+    target: "es2022",
+    cssMinify: "esbuild",
+    modulePreload: { polyfill: false },
+    reportCompressedSize: false,
+  },
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },
