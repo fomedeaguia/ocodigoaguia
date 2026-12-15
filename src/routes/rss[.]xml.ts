@@ -9,12 +9,15 @@ import { canonicalSlug, SITE_NAME, SITE_URL } from "@/lib/seo";
 // traz título, descrição curta, link canônico absoluto (sem www), data
 // RFC 822 e imagem grande vertical (1000x1500, proporção 2:3) em
 // media:content, media:thumbnail, enclosure e no content:encoded.
+// Capas que não respondem (ex.: foto removida do Unsplash) são trocadas
+// pela imagem reserva, para o Pinterest não descartar o item.
 
 const FEED_URL = `${SITE_URL}/rss.xml`;
 const BLOG_URL = `${SITE_URL}/blog`;
 const MAX_ITEMS = 30;
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1499750310107-5fef28a66643";
+const FALLBACK_URL = `${FALLBACK_IMAGE}?auto=format&fit=crop&w=1000&h=1500&q=80`;
 
 function escapeXml(value: string): string {
   return value
@@ -46,7 +49,18 @@ function pinterestImage(coverImage?: string): string {
     }
     return url.toString();
   } catch {
-    return `${FALLBACK_IMAGE}?auto=format&fit=crop&w=1000&h=1500&q=80`;
+    return FALLBACK_URL;
+  }
+}
+
+async function resolveImage(coverImage?: string): Promise<string> {
+  const image = pinterestImage(coverImage);
+  if (image === FALLBACK_URL) return image;
+  try {
+    const response = await fetch(image, { method: "HEAD" });
+    return response.ok ? image : FALLBACK_URL;
+  } catch {
+    return FALLBACK_URL;
   }
 }
 
@@ -68,7 +82,7 @@ function pubDate(date: string): string {
 export const Route = createFileRoute("/rss.xml")({
   server: {
     handlers: {
-      GET: () => {
+      GET: async () => {
         const seen = new Set<string>();
         const posts = [...blogPosts]
           .sort((a, b) => b.date.localeCompare(a.date))
@@ -79,15 +93,18 @@ export const Route = createFileRoute("/rss.xml")({
             return true;
           })
           .slice(0, MAX_ITEMS);
+        const images = await Promise.all(
+          posts.map((post) => resolveImage(post.coverImage)),
+        );
         const lastBuildDate = posts[0]
           ? pubDate(posts[0].date)
           : new Date().toUTCString();
 
         const items = posts
-          .map((post) => {
+          .map((post, index) => {
             const link = `${SITE_URL}/blog/${canonicalSlug(post.slug)}`;
             const description = shortDescription(post.excerpt);
-            const image = pinterestImage(post.coverImage);
+            const image = images[index];
             const categories = [post.category, ...(post.tags ?? [])]
               .filter(Boolean)
               .map((category) => `      <category>${escapeXml(category)}</category>`)
