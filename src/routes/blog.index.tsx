@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Nav } from "@/components/landing/Nav";
 import { Footer } from "@/components/landing/Footer";
 import { blogPosts, formatDate } from "@/data/blog";
-import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, canonicalSlug, blogCategories, postUrl } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, canonicalSlug, blogCategories } from "@/lib/seo";
 
 const PAGE_SIZE = 24;
 
