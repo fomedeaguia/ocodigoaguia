@@ -39,8 +39,8 @@ jobs:
 
           srcset = 'srcSet={`${cover480} 480w, ${cover720} 720w, ${cover960} 960w`}'
           s = fix_cover_img(s, 'src={cover720} ' + srcset + ' sizes="(max-width: 640px) 90vw, 520px" fetchPriority="high" decoding="async"')
-          s = fix_cover_img(s, 'src={cover480} ' + srcset + ' sizes="(max-width: 640px) 90vw, 384px" loading="lazy" decoding="async"')
-          assert 'src={cover}' not in s
+          while 'src={cover}' in s:
+              s = fix_cover_img(s, 'src={cover480} ' + srcset + ' sizes="(max-width: 640px) 90vw, 384px" loading="lazy" decoding="async"')
           state = NL.join(['export function CodigoAguiaLanding() {', '  const [videoStarted, setVideoStarted] = useState(false);', '  return ('])
           s = sub_once(s, r'export function CodigoAguiaLanding\(\) \{\s+return \(', lambda m: state, 'video state')
           facade = NL.join([
