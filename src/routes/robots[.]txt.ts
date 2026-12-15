@@ -1,15 +1,15 @@
 import { createAPIFileRoute } from "@tanstack/react-start/api";
-
-const BASE_URL = "https://ocodigoaguia.pages.dev";
+import { SITE_URL } from "@/lib/seo";
 
 export const APIRoute = createAPIFileRoute("/robots.txt")({
   GET: () => {
-    const content = `User-agent: *
-Allow: /
-
-Sitemap: ${BASE_URL}/sitemap.xml
-`;
-
+    const content = [
+      "User-agent: *",
+      "Allow: /",
+      "",
+      `Sitemap: ${SITE_URL}/sitemap.xml`,
+      "",
+    ].join("\n");
     return new Response(content, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
