@@ -126,6 +126,34 @@ export function CodigoAguiaLanding() {
         </div>
       </header>
 
+      {/* VÍDEO DE VENDAS */}
+      <section className="relative py-16 lg:py-24 border-t border-border/40">
+        <div className="max-w-4xl mx-auto px-6 text-center">
+          <p className="text-xs tracking-[0.4em] text-gold uppercase mb-4">Antes de decidir</p>
+          <h2 className="font-display text-3xl sm:text-4xl leading-tight mb-8">
+            Veja o que é o <span className="text-gold-gradient">Código Águia</span>
+          </h2>
+          <div className="relative w-full overflow-hidden rounded-lg border border-border/60 shadow-deep" style={{ aspectRatio: "16 / 9" }}>
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/yMt2ycMRAQE?rel=0"
+              title="O Código Águia, vídeo de vendas"
+              className="absolute inset-0 h-full w-full"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
+          </div>
+          <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
+              <GoldButton size="lg">Quero o Código Águia por R$29,90</GoldButton>
+            </a>
+          </div>
+          <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
+            Pix, cartão ou boleto · Entrega digital · Garantia de 7 dias
+          </p>
+        </div>
+      </section>
+
       {/* REFLEXÃO */}
       <section className="relative py-24 lg:py-36 border-t border-border/40">
         <div className="max-w-4xl mx-auto px-6 text-center">
