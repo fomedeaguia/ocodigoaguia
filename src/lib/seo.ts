@@ -12,10 +12,14 @@ export function absoluteUrl(pathOrUrl?: string | null): string {
   return SITE_URL + (pathOrUrl.startsWith("/") ? pathOrUrl : "/" + pathOrUrl);
 }
 
-// Slugs antigos com "agua" no lugar de "aguia": a rota do artigo responde 301 para o slug corrigido.
+// Slugs antigos renomeados e com "agua" no lugar de "aguia": a rota do artigo responde 301 para o slug corrigido.
 export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "a-mentalidade-de-agua-atencao-como-chave-da-prosperidade":
     "a-mentalidade-de-aguia-atencao-como-chave-da-prosperidade",
+  "discipline-the-foundation-of-the-eagle-mindset":
+    "disciplina-a-base-da-transformacao-que-eleva-sua-visao",
+  "a-liberdade-da-aguia-como-soltar-o-peso-do-passado":
+    "visao-de-longo-prazo-a-liberdade-da-aguia",
   "o-poder-da-agua-como-proteger-sua-atencao": "o-poder-da-aguia-como-proteger-sua-atencao",
   "a-agua-que-nunca-bate-pela-praia": "a-aguia-que-nunca-bate-pela-praia",
   "mentalidade-de-agua-prosperidade-na-adversidade":
