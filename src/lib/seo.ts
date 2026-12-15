@@ -14,19 +14,18 @@ export function absoluteUrl(pathOrUrl?: string | null): string {
 
 // Slugs antigos com "agua" no lugar de "aguia": a rota do artigo responde 301 para o slug corrigido.
 export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
-  "a-mentalidade-de-agua-atencao-plena-e-proposito":
-    "a-mentalidade-de-aguia-atencao-plena-e-proposito",
-  "o-poder-da-agua-e-a-riqueza-que-vem-de-dentro": "o-poder-da-aguia-e-a-riqueza-que-vem-de-dentro",
-  "a-agua-que-nunca-vacila-uma-licao-de-constancia": "a-aguia-que-nunca-vacila-uma-licao-de-constancia",
-  "mentalidade-de-agua-prosperidade-comeca-na-mente":
-    "mentalidade-de-aguia-prosperidade-comeca-na-mente",
-  "a-agua-e-o-silencio-o-poder-de-esperar": "a-aguia-e-o-silencio-o-poder-de-esperar",
-  "a-agua-da-vida-como-superar-os-obstaculos-com-graca":
-    "a-aguia-da-vida-como-superar-os-obstaculos-com-graca",
-  "a-mentalidade-de-agua-o-poder-de-ver-alem-do-horizonte":
-    "a-mentalidade-de-aguia-o-poder-de-ver-alem-do-horizonte",
-  "visao-de-aguia-a-mentalidade-de-agua-que-transforma":
-    "visao-de-aguia-a-mentalidade-de-aguia-que-transforma",
+  "a-mentalidade-de-agua-atencao-como-chave-da-prosperidade":
+    "a-mentalidade-de-aguia-atencao-como-chave-da-prosperidade",
+  "o-poder-da-agua-como-proteger-sua-atencao": "o-poder-da-aguia-como-proteger-sua-atencao",
+  "a-agua-que-nunca-bate-pela-praia": "a-aguia-que-nunca-bate-pela-praia",
+  "mentalidade-de-agua-prosperidade-na-adversidade":
+    "mentalidade-de-aguia-prosperidade-na-adversidade",
+  "a-agua-e-o-silencio-das-dificuldades": "a-aguia-e-o-silencio-das-dificuldades",
+  "a-agua-da-vida-liberdade-com-direcao": "a-aguia-da-vida-liberdade-com-direcao",
+  "a-mentalidade-de-agua-o-poder-do-silencio-na-busca-do-foco":
+    "a-mentalidade-de-aguia-o-poder-do-silencio-na-busca-do-foco",
+  "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-agua":
+    "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-aguia",
 };
 
 export function canonicalSlug(slug: string): string {
