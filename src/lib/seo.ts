@@ -43,41 +43,36 @@ const STOPWORDS = new Set([
   "os", "as", "um", "e", "o", "a",
 ]);
 
-function titleWords(title: string): Set<string> {
-  return new Set(
-    title
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length > 3 && !STOPWORDS.has(w)),
-  );
+function titleWords(title: string): string[] {
+  return title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 3 && !STOPWORDS.has(w));
 }
 
+const relatedCache = new Map<string, BlogPost[]>();
+
 // Posts relacionados por categoria, tags e palavras do título: 3 a 5 links internos por artigo.
+// Candidatos limitados à mesma categoria (SSR leve no Worker) e resultado memoizado por slug.
 export function getRelatedPosts(post: BlogPost, limit = 4): BlogPost[] {
-  const words = titleWords(post.title);
+  const cached = relatedCache.get(post.slug);
+  if (cached) return cached.slice(0, limit);
+  const words = new Set(titleWords(post.title));
   const tags = new Set((post.tags ?? []).map((t) => t.toLowerCase()));
-  const scored = blogPosts
-    .filter((p) => p.slug !== post.slug)
+  const sameCategory = blogPosts.filter((p) => p.slug !== post.slug && p.category === post.category);
+  const pool = sameCategory.length >= limit ? sameCategory : blogPosts.filter((p) => p.slug !== post.slug);
+  const scored = pool
     .map((p) => {
-      let score = 0;
-      if (p.category && post.category && p.category === post.category) score += 3;
+      let score = p.category === post.category ? 3 : 0;
       for (const t of p.tags ?? []) if (tags.has(t.toLowerCase())) score += 2;
       for (const w of titleWords(p.title)) if (words.has(w)) score += 1;
       return { p, score };
     })
     .sort((a, b) => b.score - a.score || (b.p.date || "").localeCompare(a.p.date || ""));
-  const related = scored
-    .filter((s) => s.score > 0)
-    .slice(0, limit)
-    .map((s) => s.p);
-  if (related.length < 3) {
-    for (const s of scored) {
-      if (related.length >= Math.min(limit, 3)) break;
-      if (!related.includes(s.p)) related.push(s.p);
-    }
-  }
+  const related = scored.slice(0, Math.max(limit, 4)).map((s) => s.p);
+  relatedCache.set(post.slug, related);
   return related.slice(0, limit);
 }
 
