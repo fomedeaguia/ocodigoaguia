@@ -10,15 +10,15 @@ import {
 import { useState } from "react";
 
 const learnings = [
-  { icon: Brain, title: "Mentalidade de Abundância", desc: "Reprograme crenças que travam sua riqueza." },
+  { icon: Brain, title: "Mentalidade Forte", desc: "Identifique crenças que travam sua ação e troque por decisão." },
   { icon: Flame, title: "Disciplina de Alta Performance", desc: "Construa rotinas que separam águias de galinhas." },
   { icon: Target, title: "Foco Extremo", desc: "Mire onde poucos olham. Acerte o que poucos atingem." },
-  { icon: TrendingUp, title: "Riqueza Digital", desc: "Métodos para construir renda na nova economia." },
-  { icon: Crown, title: "Posicionamento Premium", desc: "Seja visto como autoridade desde o primeiro dia." },
+  { icon: TrendingUp, title: "Execução no Digital", desc: "Organize ideias e transforme plano em ação diária." },
+  { icon: Crown, title: "Posicionamento", desc: "Construa presença com consistência, sem depender de aprovação." },
   { icon: Compass, title: "Visão Estratégica", desc: "Pense em décadas, age em minutos." },
   { icon: Shield, title: "Resiliência Mental", desc: "Aja mesmo quando o medo gritar mais alto." },
   { icon: Zap, title: "Execução Implacável", desc: "Transforme intenção em resultado mensurável." },
-  { icon: Mountain, title: "Construção de Autoridade", desc: "Edifique uma marca pessoal inabalável." },
+  { icon: Mountain, title: "Constância", desc: "Repita o básico bem feito até virar identidade." },
 ];
 
 const before = [
@@ -35,14 +35,14 @@ const after = [
   "Clareza absoluta sobre seu próximo passo",
   "Vida intencional e desenhada",
   "Foco laser em alavancagem",
-  "Identidade de quem constrói riqueza",
+  "Identidade de quem executa",
 ];
 
 const quotes = [
   "A águia não voa com a multidão.",
   "O céu não é o limite. É apenas o começo.",
   "Quem domina a mente domina o destino.",
-  "Riqueza começa na identidade.",
+  "Disciplina começa na identidade.",
 ];
 
 const faqs = [
@@ -96,12 +96,12 @@ export function CodigoAguiaLanding() {
               <span className="shimmer-gold">preso no cercado.</span>
             </h1>
             <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-10 leading-relaxed">
-              Desenvolva a mentalidade, disciplina e visão estratégica para construir
-              <span className="text-gold"> riqueza e liberdade </span>
-              na era digital.
+              Desenvolva mentalidade, foco e disciplina para sair do
+              <span className="text-gold"> piloto automático </span>
+              e executar com constância.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <a href="https://pay.kiwify.com.br/cYxU5fc" target="_blank" rel="noopener noreferrer">
+              <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
                 <GoldButton size="lg">Quero Desbloquear o Código Águia</GoldButton>
               </a>
             </div>
@@ -134,7 +134,7 @@ export function CodigoAguiaLanding() {
           </h2>
           <div className="grid sm:grid-cols-3 gap-6 text-left">
             {[
-              "Você sente que merece mais — mas não sabe exatamente o que mudar.",
+              "Você sente que merece mais, mas não sabe exatamente o que mudar.",
               "Tenta ser disciplinado, mas o medo e a procrastinação vencem.",
               "Vê outros decolando enquanto você ainda gira em círculos.",
             ].map((t, i) => (
@@ -165,19 +165,19 @@ export function CodigoAguiaLanding() {
           <div className="order-1 lg:order-2">
             <p className="text-xs tracking-[0.4em] text-gold uppercase mb-4">O que é</p>
             <h2 className="font-display text-3xl sm:text-5xl mb-6 leading-tight">
-              Um sistema para construir <span className="text-gold-gradient">liberdade e prosperidade</span> na era digital.
+              Um guia direto para organizar a mente e <span className="text-gold-gradient">executar com disciplina</span>.
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6 text-lg">
-              O Código Águia não é mais um livro motivacional. É um manual estratégico
-              para reprogramar sua mentalidade, instalar disciplina de elite e construir
-              riqueza real através do empreendedorismo digital.
+              O Código Águia não é mais um livro motivacional. É um manual direto
+              para organizar sua mentalidade, criar disciplina e transformar intenção
+              em execução diária.
             </p>
             <ul className="space-y-3">
               {[
                 "Sistema de transformação mental em 12 capítulos",
                 "Estratégias práticas de execução diária",
-                "Frameworks de posicionamento e autoridade",
-                "Visão estratégica para construir patrimônio",
+                "Princípios de posicionamento com consistência",
+                "Visão de longo prazo para as decisões de hoje",
               ].map((it) => (
                 <li key={it} className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-gold mt-0.5 shrink-0" />
@@ -287,9 +287,9 @@ export function CodigoAguiaLanding() {
               Para quem decidiu <span className="text-gold-gradient">parar de ser média.</span>
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4 text-lg">
-              Empreendedor digital, estrategista de mentalidade e estudioso da
-              alta performance. Construiu sistemas que transformaram a vida de
-              milhares de pessoas que decidiram romper o ciclo da escassez.
+              Escreve sobre mentalidade, disciplina e execução. Criou
+              O Código Águia para quem quer sair do piloto automático com foco,
+              silêncio e constância.
             </p>
             <p className="text-foreground/90 italic border-l-2 border-gold pl-4">
               "Escrevi este livro para quem está pronto para abandonar a vida
@@ -318,17 +318,16 @@ export function CodigoAguiaLanding() {
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="w-4 h-4 fill-gold text-gold" />
                   ))}
-                  <span className="text-xs text-muted-foreground ml-2">Leitores transformados</span>
+                  <span className="text-xs text-muted-foreground ml-2">Leitura direta, sem promessa de renda</span>
                 </div>
                 <h3 className="font-display text-2xl sm:text-3xl mb-4">
-                  eBook Completo + Bônus Exclusivos
+                  eBook Completo
                 </h3>
                 <ul className="space-y-2 mb-8">
                   {[
                     "eBook digital em PDF premium",
                     "Acesso vitalício e atualizações",
-                    "Bônus: Protocolo de Disciplina 30 dias",
-                    "Bônus: Frameworks de Posicionamento",
+                    "Garantia de 7 dias",
                   ].map((b) => (
                     <li key={b} className="flex items-center gap-2 text-foreground/90">
                       <Check className="w-4 h-4 text-gold" /> {b}
@@ -341,11 +340,11 @@ export function CodigoAguiaLanding() {
                 </div>
                 <div className="flex items-baseline gap-2 mb-6">
                   <span className="text-gold text-2xl">R$</span>
-                  <span className="font-display text-6xl text-gold-gradient">37</span>
-                  <span className="text-muted-foreground">,00 à vista</span>
+                  <span className="font-display text-6xl text-gold-gradient">29</span>
+                  <span className="text-muted-foreground">,90 à vista</span>
                 </div>
 
-                <a href="https://pay.kiwify.com.br/cYxU5fc" target="_blank" rel="noopener noreferrer" className="block">
+                <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="block">
                   <GoldButton size="lg" className="w-full">
                     Quero Acessar o Código Águia Agora
                   </GoldButton>
@@ -359,7 +358,7 @@ export function CodigoAguiaLanding() {
           </div>
 
           <p className="text-center mt-10 font-display text-xl sm:text-2xl text-foreground/80">
-            Quanto mais você adia, <span className="text-gold">mais distante fica da liberdade.</span>
+            Quanto mais você adia, <span className="text-gold">mais tempo passa no piloto automático.</span>
           </p>
         </div>
       </section>
@@ -411,7 +410,7 @@ export function CodigoAguiaLanding() {
           <p className="text-xl text-muted-foreground mb-12">
             O próximo nível da sua vida começa com uma decisão.
           </p>
-          <a href="https://pay.kiwify.com.br/cYxU5fc" target="_blank" rel="noopener noreferrer">
+          <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
             <GoldButton size="lg" className="text-base px-12 py-6">
               Quero Voar Mais Alto
             </GoldButton>
