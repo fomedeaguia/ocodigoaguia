@@ -401,7 +401,7 @@ export function CodigoAguiaLanding() {
             <p className="mt-4 font-display text-2xl leading-snug text-foreground sm:text-3xl">
               Sem promessa mágica. Sem frase vazia. Um código para usar no dia comum.
             </p>
-            <a href={checkout} target="_blank" rel="noopener noreferrer" className="mt-8 block sm:inline-flex">
+            <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="mt-8 block sm:inline-flex">
               <GoldButton size="lg" className="w-full px-10 py-7 text-base font-bold uppercase tracking-wider sm:w-auto sm:text-lg">
                 Quero começar hoje
               </GoldButton>
