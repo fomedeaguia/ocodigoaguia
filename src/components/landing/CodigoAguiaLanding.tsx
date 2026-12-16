@@ -97,7 +97,7 @@ export function CodigoAguiaLanding() {
               <span className="shimmer-gold">ter começado hoje.</span>
             </h1>
             <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-6 leading-relaxed">
-              O Código Águia é um ebook direto para sair do piloto automático com decisão, foco e execução.
+              Comece hoje a montar seu código de decisão, foco e execução para parar de negociar consigo na hora que importa. O Código Águia é um ebook direto para sair do piloto automático com decisão, foco e execução.
               Sem motivação vazia.
               <span className="text-gold"> Sem promessa mágica. </span>
               153 páginas, 12 capítulos e acesso digital imediato após a confirmação do pagamento.
@@ -432,13 +432,13 @@ export function CodigoAguiaLanding() {
                   Leitura direta, sem promessa de renda
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl mb-4">
-                  eBook Completo
+                  Ebook O Código Águia
                 </h3>
                 <ul className="space-y-2 mb-8">
                   {[
-                    "153 páginas e 12 capítulos",
+                    "Ebook O Código Águia, 153 páginas", "12 capítulos",
                     "Acesso digital imediato após a confirmação do pagamento",
-                    "Garantia de 7 dias",
+                    "Pagamento único de R$29,90", "Pix, cartão ou boleto", "Garantia de 7 dias",
                   ].map((b) => (
                     <li key={b} className="flex items-center gap-2 text-foreground/90">
                       <Check className="w-4 h-4 text-gold" /> {b}
@@ -460,8 +460,8 @@ export function CodigoAguiaLanding() {
                     Quero começar hoje
                   </GoldButton>
                 </a>
-                <div className="mt-4 flex items-center justify-center gap-4 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1"><Lock className="w-3 h-3" /> Compra 100% segura</span>
+                <div className="mt-4 flex flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
+                  <span>Bônus de uso incluído: checklist do dia de 1 página e plano se, então para executar sem negociar consigo.</span><span>R$29,90, pagamento único. Pix, cartão ou boleto. Garantia de 7 dias.</span><span>Leia por 7 dias. Se não fizer sentido para você, peça reembolso dentro do prazo.</span><span className="flex items-center gap-1"><Lock className="w-3 h-3" /> Compra 100% segura</span>
                   <span className="flex items-center gap-1"><Shield className="w-3 h-3" /> Garantia de 7 dias</span>
                 </div>
               </div>
@@ -469,7 +469,7 @@ export function CodigoAguiaLanding() {
           </div>
 
           <p className="text-center mt-10 font-display text-xl sm:text-2xl text-foreground/80">
-            Quanto mais você adia, <span className="text-gold">mais tempo passa no piloto automático.</span>
+            Amanhã pode começar igual: você negocia consigo toda manhã, perde a hora livre no celular <span className="text-gold">e o dia anda sem a decisão que importa.</span>
           </p>
         </div>
       </section>
