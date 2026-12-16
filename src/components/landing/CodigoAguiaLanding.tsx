@@ -319,7 +319,7 @@ export function CodigoAguiaLanding() {
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4 text-lg">
               Escreve sobre mentalidade, disciplina e execução. Criou
-              O Código Águia para quem quer sair do Sem promessa mágica. com foco,
+              O Código Águia para quem quer sair do piloto automático com foco,
               silêncio e constância.
             </p>
             <p className="text-foreground/90 italic max-w-2xl mx-auto">
