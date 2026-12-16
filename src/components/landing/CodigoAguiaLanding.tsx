@@ -330,32 +330,86 @@ export function CodigoAguiaLanding() {
         </div>
       </section>
 
-      {/* PROVA HONESTA */}
-      <section className="relative py-24 lg:py-32">
-        <div className="max-w-3xl mx-auto px-6">
-          <h2 className="font-display text-3xl sm:text-5xl leading-tight text-center mb-10">
-            Por que decisão, foco e execução?
+      {/* PROVA */}
+      <section id="prova" className="relative overflow-hidden border-y border-border bg-gradient-dark py-20 lg:py-28">
+        <div className="absolute inset-0 bg-radial-gold opacity-40" />
+        <div className="relative mx-auto max-w-6xl px-6">
+          <p className="mb-5 text-center text-xs font-semibold uppercase tracking-[0.4em] text-gold">
+            Prova, não promessa
+          </p>
+          <h2 className="mx-auto max-w-4xl text-center font-display text-4xl leading-tight sm:text-5xl lg:text-6xl">
+            Você não é burro.{" "}
+            <span className="text-gold-gradient">Você está sem código.</span>
           </h2>
-          <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
-            <p className="text-xl text-foreground/90">
-              Porque motivação oscila e comportamento repetido decide.
-            </p>
-            <p>
-              Você sabe o que precisa fazer. O problema é negociar consigo todos os dias, perder a hora livre no celular e chamar isso de cansaço.
-            </p>
-            <p>
-              A pesquisa aponta na mesma direção. Em estudo longitudinal, autodisciplina previu desempenho mais que QI. Em acompanhamento de mais de mil pessoas até os 32 anos, autocontrole apareceu ligado a saúde, dinheiro e escolhas, e podia melhorar com o tempo. Meta específica e desafiadora vence a ordem vaga de fazer o melhor. Plano concreto do tipo se, então aumenta a chance de executar. Hábito não nasce em três semanas para todo mundo. Ele pede repetição no mesmo contexto, por tempo suficiente.
-            </p>
-            <p>
+          <p className="mx-auto mt-6 max-w-3xl text-center text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            A ciência não promete milagre. Ela mostra onde a vida trava: autodisciplina fraca, meta vaga, plano aberto e hábito que nunca repetiu tempo suficiente.
+          </p>
+
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+            {[
+              {
+                numero: "Mais que QI",
+                texto: "Autodisciplina previu desempenho mais que QI em estudo longitudinal com adolescentes.",
+                fonte: "Fonte: Duckworth e Seligman, 2005.",
+              },
+              {
+                numero: "1.037 pessoas até os 32 anos",
+                texto: "Autocontrole apareceu ligado a saúde, dinheiro e escolhas. E podia melhorar com o tempo.",
+                fonte: "Fonte: Moffitt e equipe, PNAS, 2011.",
+              },
+              {
+                numero: "94 testes, 8.461 pessoas",
+                texto: "Plano se, então aumentou a chance de executar. Decidir antes vence negociar na hora.",
+                fonte: "Fonte: Gollwitzer e Sheeran, 2006.",
+              },
+              {
+                numero: "90% dos estudos",
+                texto: "Meta específica e desafiadora venceu a ordem vaga de fazer o melhor.",
+                fonte: "Fonte: Locke e Latham, definição de metas.",
+              },
+              {
+                numero: "66 dias em média",
+                texto: "Hábito não nasce em três semanas para todo mundo. Repetição no mesmo contexto constrói automaticidade.",
+                fonte: "Fonte: Lally e equipe, 2010.",
+              },
+            ].map((item, i) => (
+              <article
+                key={item.numero}
+                className={
+                  "rounded-3xl border border-gold/30 bg-card/70 p-6 shadow-[0_0_40px_rgba(0,0,0,0.25)] sm:p-8 " +
+                  (i < 3 ? "lg:col-span-2" : "lg:col-span-3") +
+                  (i === 4 ? " md:col-span-2" : "")
+                }
+              >
+                <p className="pb-1 font-display text-4xl leading-[1.05] text-gold-gradient sm:text-5xl">
+                  {item.numero}
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-foreground/90 sm:text-lg">
+                  {item.texto}
+                </p>
+                <p className="mt-5 text-xs uppercase tracking-[0.18em] text-muted-foreground/70">
+                  {item.fonte}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <div className="mx-auto mt-12 max-w-3xl text-center">
+            <p className="text-lg leading-relaxed text-muted-foreground sm:text-xl">
               O Código Águia junta essas peças num caminho simples: decidir o que não se negocia, cortar o que rouba foco e executar hoje, mesmo sem vontade.
             </p>
-            <p className="text-foreground/90">
+            <p className="mt-4 font-display text-2xl leading-snug text-foreground sm:text-3xl">
               Sem promessa mágica. Sem frase vazia. Um código para usar no dia comum.
             </p>
+            <a href={checkout} target="_blank" rel="noopener noreferrer" className="mt-8 block sm:inline-flex">
+              <GoldButton size="lg" className="w-full px-10 py-7 text-base font-bold uppercase tracking-wider sm:w-auto sm:text-lg">
+                Quero começar hoje
+              </GoldButton>
+            </a>
+            <p className="mt-4 text-sm text-muted-foreground">
+              R$29,90, pagamento único. Pix, cartão ou boleto. Garantia de 7 dias.
+            </p>
           </div>
-          <p className="mt-8 text-xs leading-relaxed text-muted-foreground/70">
-            Fontes: Duckworth e Seligman, 2005. Moffitt e equipe, PNAS, 2011. Locke e Latham, definição de metas. Gollwitzer e Sheeran, 2006. Lally e equipe, 2010.
-          </p>
         </div>
       </section>
 
