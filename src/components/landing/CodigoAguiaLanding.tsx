@@ -47,11 +47,11 @@ const quotes = [
 ];
 
 const faqs = [
-  { q: "Quanto custa?", a: "R$29,90 à vista. O valor final aparece no checkout antes de você confirmar o pagamento." },
+  { q: "Isso é só mais um ebook motivacional?", a: "Não. A proposta é trocar frase bonita por decisão prática. Você lê, escolhe a frente que está travando sua vida e aplica no mesmo dia." },
   { q: "Posso pagar no Pix?", a: "Sim. O checkout aceita Pix, cartão e boleto. Você escolhe a forma de pagamento na tela final." },
   { q: "Como recebo o eBook?", a: "A entrega é digital. Após a confirmação do pagamento, o acesso chega no seu e-mail e na área de membros." },
-  { q: "Posso ler pelo celular?", a: "Sim. O eBook é digital e pode ser lido no celular, no tablet e no computador." },
-  { q: "Existe garantia?", a: "Sim. Você tem 7 dias de garantia. Se não enxergar valor no conteúdo, pode pedir o reembolso dentro desse prazo." },
+  { q: "E se eu não tiver tempo?", a: "Você não precisa terminar tudo de uma vez. Comece pelo capítulo da dor que mais pesa hoje e avance em blocos curtos. Leitura no celular, tablet ou computador." },
+  { q: "E se eu não gostar?", a: "Você tem 7 dias de garantia. Leia com calma. Se não fizer sentido para você, peça o reembolso dentro do prazo." },
   { q: "Serve para quem está começando?", a: "Sim. O conteúdo parte da base: mentalidade, foco, disciplina e execução diária." },
 ];
 
@@ -93,25 +93,25 @@ export function CodigoAguiaLanding() {
               <span className="text-[10px] tracking-[0.3em] text-gold uppercase">Disciplina · Foco · Resiliência · Propósito</span>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mb-5">
-              Você sabe o que precisa fazer.{" "}
-              <span className="shimmer-gold">Mas continua adiando.</span>
+              Daqui a um ano, você vai desejar{" "}
+              <span className="shimmer-gold">ter começado hoje.</span>
             </h1>
             <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-6 leading-relaxed">
-              O Código Águia é um eBook direto para organizar a mente, criar
-              disciplina e sair do
-              <span className="text-gold"> piloto automático </span>
-              com execução diária.
+              O Código Águia é um ebook direto para sair do piloto automático com decisão, foco e execução.
+              Sem motivação vazia.
+              <span className="text-gold"> Sem promessa mágica. </span>
+              153 páginas, 12 capítulos e acesso digital imediato após a confirmação do pagamento.
             </p>
             <p className="mb-5 text-base text-foreground/90">
-              eBook completo por <span className="font-display text-3xl text-gold-gradient align-middle">R$29,90</span> à vista
+              Pagamento único. Pix, cartão ou boleto. Preço final <span className="font-display text-3xl text-gold-gradient align-middle">R$29,90</span> à vista
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
-                <GoldButton size="lg">Quero o Código Águia por R$29,90</GoldButton>
+                <GoldButton size="lg">Quero começar hoje</GoldButton>
               </a>
             </div>
             <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
-              Pix, cartão ou boleto · Entrega digital · Garantia de 7 dias
+              Leitura no celular, tablet ou computador · Você tem 7 dias de garantia para ler e decidir com calma
             </p>
           </div>
 
@@ -158,11 +158,11 @@ export function CodigoAguiaLanding() {
           </div>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
             <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
-              <GoldButton size="lg">Quero o Código Águia por R$29,90</GoldButton>
+              <GoldButton size="lg">Quero começar hoje</GoldButton>
             </a>
           </div>
           <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
-            Pix, cartão ou boleto · Entrega digital · Garantia de 7 dias
+            Leitura no celular, tablet ou computador · Você tem 7 dias de garantia para ler e decidir com calma
           </p>
         </div>
       </section>
@@ -207,19 +207,19 @@ export function CodigoAguiaLanding() {
           <div className="order-1 lg:order-2">
             <p className="text-xs tracking-[0.4em] text-gold uppercase mb-4">O que é</p>
             <h2 className="font-display text-3xl sm:text-5xl mb-6 leading-tight">
-              Um guia direto para organizar a mente e <span className="text-gold-gradient">executar com disciplina</span>.
+              Motivação acaba. <span className="text-gold-gradient">Código fica</span>.
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6 text-lg">
-              O Código Águia não é mais um livro motivacional. É um manual direto
-              para organizar sua mentalidade, criar disciplina e transformar intenção
-              em execução diária.
+              Você não precisa de mais motivação. Precisa de um código simples para decidir, focar e executar todos os dias.
+              O Código Águia organiza a mudança em três frentes:
+              
             </p>
             <ul className="space-y-3">
               {[
-                "Sistema de transformação mental em 12 capítulos",
-                "Estratégias práticas de execução diária",
-                "Princípios de posicionamento com consistência",
-                "Visão de longo prazo para as decisões de hoje",
+                "Decisão: o que você para de negociar consigo mesmo",
+                "Foco: o que sai da rotina para a prioridade caber",
+                "Execução: o que você faz hoje, mesmo sem vontade",
+                "153 páginas, 12 capítulos e acesso digital imediato",
               ].map((it) => (
                 <li key={it} className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-gold mt-0.5 shrink-0" />
@@ -319,7 +319,7 @@ export function CodigoAguiaLanding() {
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4 text-lg">
               Escreve sobre mentalidade, disciplina e execução. Criou
-              O Código Águia para quem quer sair do piloto automático com foco,
+              O Código Águia para quem quer sair do Sem promessa mágica. com foco,
               silêncio e constância.
             </p>
             <p className="text-foreground/90 italic max-w-2xl mx-auto">
@@ -353,8 +353,8 @@ export function CodigoAguiaLanding() {
                 </h3>
                 <ul className="space-y-2 mb-8">
                   {[
-                    "eBook digital em PDF premium",
-                    "Acesso vitalício e atualizações",
+                    "153 páginas e 12 capítulos",
+                    "Acesso digital imediato após a confirmação do pagamento",
                     "Garantia de 7 dias",
                   ].map((b) => (
                     <li key={b} className="flex items-center gap-2 text-foreground/90">
@@ -364,7 +364,7 @@ export function CodigoAguiaLanding() {
                 </ul>
 
                 <div className="flex items-baseline gap-3 mb-2">
-                  <span className="text-muted-foreground line-through">De R$ 97,00 por</span>
+                  <span className="text-muted-foreground">Pagamento único. Pix, cartão ou boleto. Preço final</span>
                 </div>
                 <div className="flex items-baseline gap-2 mb-6">
                   <span className="text-gold text-2xl">R$</span>
@@ -374,7 +374,7 @@ export function CodigoAguiaLanding() {
 
                 <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="block">
                   <GoldButton size="lg" className="w-full">
-                    Quero Acessar o Código Águia Agora
+                    Quero começar hoje
                   </GoldButton>
                 </a>
                 <div className="mt-4 flex items-center justify-center gap-4 text-xs text-muted-foreground">
@@ -401,12 +401,12 @@ export function CodigoAguiaLanding() {
             Garantia incondicional de <span className="text-gold-gradient">7 dias</span>
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            Leia o eBook, aplique os ensinamentos e, se sentir que o conteúdo
-            não agrega valor à sua evolução, devolvemos 100% do seu investimento.
-            Sem perguntas. Sem burocracia.
+            Você tem 7 dias de garantia para ler e decidir com calma.
+            Se não fizer sentido para você, peça o reembolso dentro do prazo.
+            R$29,90, pagamento único. Pix, cartão ou boleto.
           </p>
           <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="inline-block mt-8">
-            <GoldButton size="lg">Garantir meu acesso por R$29,90</GoldButton>
+            <GoldButton size="lg">Quero começar hoje</GoldButton>
           </a>
           <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
             Garantia de 7 dias · Pix, cartão ou boleto
