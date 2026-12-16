@@ -330,6 +330,35 @@ export function CodigoAguiaLanding() {
         </div>
       </section>
 
+      {/* PROVA HONESTA */}
+      <section className="relative py-24 lg:py-32">
+        <div className="max-w-3xl mx-auto px-6">
+          <h2 className="font-display text-3xl sm:text-5xl leading-tight text-center mb-10">
+            Por que decisão, foco e execução?
+          </h2>
+          <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
+            <p className="text-xl text-foreground/90">
+              Porque motivação oscila e comportamento repetido decide.
+            </p>
+            <p>
+              Você sabe o que precisa fazer. O problema é negociar consigo todos os dias, perder a hora livre no celular e chamar isso de cansaço.
+            </p>
+            <p>
+              A pesquisa aponta na mesma direção. Em estudo longitudinal, autodisciplina previu desempenho mais que QI. Em acompanhamento de mais de mil pessoas até os 32 anos, autocontrole apareceu ligado a saúde, dinheiro e escolhas, e podia melhorar com o tempo. Meta específica e desafiadora vence a ordem vaga de fazer o melhor. Plano concreto do tipo se, então aumenta a chance de executar. Hábito não nasce em três semanas para todo mundo. Ele pede repetição no mesmo contexto, por tempo suficiente.
+            </p>
+            <p>
+              O Código Águia junta essas peças num caminho simples: decidir o que não se negocia, cortar o que rouba foco e executar hoje, mesmo sem vontade.
+            </p>
+            <p className="text-foreground/90">
+              Sem promessa mágica. Sem frase vazia. Um código para usar no dia comum.
+            </p>
+          </div>
+          <p className="mt-8 text-xs leading-relaxed text-muted-foreground/70">
+            Fontes: Duckworth e Seligman, 2005. Moffitt e equipe, PNAS, 2011. Locke e Latham, definição de metas. Gollwitzer e Sheeran, 2006. Lally e equipe, 2010.
+          </p>
+        </div>
+      </section>
+
       {/* OFERTA */}
       <section id="oferta" className="relative py-24 lg:py-32 overflow-hidden">
         <div className="absolute inset-0 bg-radial-gold opacity-50" />
