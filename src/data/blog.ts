@@ -15,6 +15,51 @@ export type BlogPost = {
 
 const staticPosts: BlogPost[] = [
   {
+    id: "a-aguia-e-a-arte-de-escolher-a-abundancia",
+    slug: "a-aguia-e-a-arte-de-escolher-a-abundancia",
+    title: "A Águia e a Arte de Escolher a Abundância",
+    excerpt: "Descubra como cada escolha aproxima ou afasta da vida que você deseja, sob a visão da mentalidade de águia.",
+    date: "2026-12-17",
+    readingTime: 6,
+    category: "Prosperidade",
+    coverImage: "https://images.unsplash.com/photo-1586224501686-e0c14d9ef9d6?w=1200&q=85&fit=crop&auto=format",
+    tags: ["abundância", "consciência financeira", "prosperidade"],
+    featured: false,
+    content: `## O Voo que Começa no Chão
+
+A maioria das pessoas espera que a abundância caia do céu como uma chuva generosa, mas a águia sabe que o céu não dá nada a quem não bate as asas. Ela não nasce no topo da montanha; nasce em um ninho exposto ao vento, aos predadores, à fome. O primeiro voo não é um presente da sorte — é uma decisão. A ave jovem olha para o abismo, sente o medo gelado nas garras e, ainda assim, se lança. Não há garantia de sustentação, apenas a certeza de que ficar no ninho é morrer devagar. A consciência de abundância começa exatamente nesse instante: a percepção de que **a vida que você quer não está no conforto que você tem, mas na coragem que você decide exercer agora**. Cada escolha, por menor que pareça, é um batimento de asa. Você pode bater na direção do vento que o eleva ou na direção da corrente que o arrasta para baixo. Não existe neutralidade. O ar que você respira hoje foi escolhido ontem.
+
+## O Peso das Escolhas Invisíveis
+
+Há escolhas que gritam — mudar de carreira, terminar um relacionamento, investir o último recurso em um sonho. Outras sussurram: o pensamento que você alimenta ao acordar, a conversa que evita ter, o livro que deixa de ler, a hora que decide dormir. A águia não escolhe apenas o voo; ela escolhe o que carrega. Penhascos não suportam peso morto. Se a ave traz consigo pedras de ressentimento, medos não resolvidos, a necessidade de aprovação alheia, ela não sobe. A **consciência de abundância** é, antes de tudo, uma auditoria implacável do que você carrega. Muitas vezes, o que nos mantém rastejando não é a falta de oportunidades, mas o excesso de bagagem que insistimos em chamar de "história". Você não é seu passado. Você é a escolha que faz neste segundo sobre o que deixa para trás. A leveza não é ausência de responsabilidade; é a recusa em transportar o que não serve mais ao seu destino.
+
+## A Visão de Quem Enxerga Longe
+
+A águia possui uma visão oito vezes mais aguçada que a humana. Ela enxerga a presa a quilômetros de distância, mas também enxerga a tempestade antes que ela chegue. A maioria das pessoas vive com a cabeça baixa, focada no buraco à frente, no problema imediato, na conta que vence amanhã. Isso não é falta de inteligência; é falta de altitude. Quando você eleva sua perspectiva, o que parecia um muro intransponível revela-se apenas uma curva do caminho. A **mentalidade de abundância** não ignora a escassez — ela a contextualiza. Ela entende que a falta momentânea de recursos não define a totalidade da vida, assim como uma nuvem não apaga o sol. Escolher a abundância é treinar o olhar para ver padrões onde outros veem caos, para ver sementes onde outros veem terra seca. É perguntar: "O que isso está me ensinando?" em vez de "Por que isso está acontecendo comigo?". A pergunta muda a altitude. A altitude muda a visão. A visão muda a escolha.
+
+## A Disciplina de Selecionar o Ar que Respira
+
+A águia não voa em bandos. Ela não perde tempo em discussões de galinheiro, não se deixa levar pelo vento da opinião alheia, não busca validação no chão. Ela seleciona o ar rarefeito das alturas porque sabe que **o ambiente determina a envergadura do voo**. Se você passa o dia cercado de pessoas que reclamam, que veem vítimas em todo canto, que celebram a mediocridade como "realismo", seus pulmões se enchem de um ar que não sustenta altitude. A consciência de abundância exige uma higiene social radical. Não por arrogância, mas por sobrevivência. Cada conversa que você permite, cada conteúdo que consome, cada silêncio que aceita é uma escolha de atmosfera. Você não pode construir um império mental respirando o ar poluído da vitimização. Às vezes, a escolha mais abundante que você fará hoje é fechar a porta, calar o ruído e ouvir apenas o som do seu próprio coração batendo no ritmo da disciplina. O silêncio não é vazio; é o espaço onde a clareza nasce.
+
+## Construindo o Ninho no Topo da Montanha
+
+O ninho da águia não é feito de palha macia. É construído com galhos grossos, pedras, espinhos — materiais que parecem hostis, mas que resistem às tempestades. A abundância verdadeira não é a facilidade; é a **capacidade de sustentar o que você construiu quando o vento sopra contra**. Muitos desejam a vista do topo, mas poucos estão dispostos a carregar pedra por pedra, dia após dia, sob sol escaldante e chuva gelada. A escolha pela abundância é a escolha pela dificuldade nobre. É acordar antes do alarme para estudar enquanto o mundo dorme. É dizer "não" ao prazer imediato para dizer "sim" à liberdade futura. É perdoar quem não pediu desculpas porque você se recusa a carregar o veneno do outro. Cada galho colocado no ninho é uma microescolha que, somada, cria uma estrutura inabalável. Não existe "grande escolha" que não seja a soma de mil pequenas renúncias diárias. O ninho não aparece pronto. Ele surge na consistência de quem entende que **a vida que você sonha é construída na vida que você vive hoje**.
+
+## A Última Corrente Ascensional
+
+Quando a águia atinge a grande altitude, ela para de bater as asas. Ela planar. Não por preguiça, mas porque aprendeu a ler as correntes térmicas invisíveis que a sustentam sem esforço aparente. A **consciência de abundância madura** chega nesse ponto: você para de lutar contra a vida e começa a dançar com ela. As escolhas deixam de ser batalhas e viram navegação. Você sabe onde o vento sopra a seu favor porque passou anos estudando o céu. Sabe quando mergulhar e quando planar. Sabe que a abundância não é um destino final, mas a qualidade do voo. O medo ainda aparece — ele faz parte da atmosfera —, mas não comanda mais o leme. Você comanda. E o mais bonito: lá do alto, você enxerga outros ninhos, outras águias, outros caminhos. Não há competição no céu infinito. Há apenas espaço. A escolha que você faz agora — ler esta última linha, respirar fundo, decidir que merece voar — já o tirou do chão. O resto é altitude.
+
+
+---
+
+## O Ponto de Partida Está Aqui
+
+Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade — não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
+
+---`,
+  },
+
+  {
     id: "a-mentalidade-de-aguia-e-a-busca-pela-direcao-interior",
     slug: "a-mentalidade-de-aguia-e-a-busca-pela-direcao-interior",
     title: "A Mentalidade de Águia e a Busca pela Direção Interior",
