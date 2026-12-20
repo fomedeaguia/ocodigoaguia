@@ -91,9 +91,32 @@ Correcao 20/dez/2026: app_events pre-existente no D1 com colunas
 divergentes fazia todo insert do webhook lancar excecao, resposta 500,
 nenhum evento gravado nem invalid_signature, mesmo com token certo.
 O Worker agora detecta a divergencia via PRAGMA e reconstrói a tabela
-preservando linhas. Reteste na previa estavel apos o build novo:
-Testar Webhook compra aprovada, depois reembolso e chargeback, token
-do formulario identico ao segredo da base de previas. Esperado:
-app_events ganha order_approved, order_refunded e chargeback, aluno
-de teste criado na aprovada e revogado nos outros dois.
+preservando linhas.
+
+Correcao 20/dez/2026, assinatura: contrato oficial conferido na
+documentacao atual da Kiwify, HMAC-SHA1 do corpo cru, signature na
+query, token do formulario no Testar Webhook, e o vetor oficial bate
+com a implementacao. Mesmo assim o teste na previa caiu em
+invalid_signature com token identico, entao o emissor de teste assina
+serializacao ou algoritmo diferente do corpo enviado. A validacao
+agora le os bytes crus e aceita somente variantes assinadas com o
+token: HMAC-SHA1 ou HMAC-SHA256 sobre bytes crus, texto sem espacos
+nas pontas, JSON compacto re-serializado ou JSON formatado, signature
+na query ou em header x-kiwify-signature. Assinatura ausente ou vazia
+nunca passa e token errado recusa em qualquer formato. Falha grava
+sigfail com o tamanho da assinatura recebida: s0 ausente, s40 SHA1
+que nao bateu, s64 SHA256 que nao bateu.
+
+Reteste exato na previa estavel, depois do build novo desta branch:
+1. Na Kiwify, Testar Webhook, evento compra aprovada, campo token
+   identico ao segredo KIWIFY_WEBHOOK_TOKEN da base de previas, sem
+   aspas e sem espacos. Enviar uma vez.
+2. Conferir app_events: order_approved novo e aluno de teste criado.
+   Se cair sigfail novo, anotar o sufixo s0, s40 ou s64.
+3. Testar Webhook compra reembolsada e depois chargeback, mesmo token.
+   Conferir order_refunded e chargeback em app_events. Os dados de
+   teste sao ficticios com ids aleatorios: se o order_id dos tres
+   envios for diferente, revoked vem falso e isso nao e falha de
+   assinatura, o evento gravado e a prova. Revogacao do mesmo pedido
+   esta provada no teste local, 30 de 30.
 Token do webhook reguardado na base de previas em 20/dez/2026 para reteste.

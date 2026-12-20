@@ -35,6 +35,49 @@ async function webhook(payload) {
   return { status: res.status, data: await res.json().catch(() => ({})) };
 }
 
+// Envio cru para provar os formatos que o botão Testar Webhook pode
+// assinar: corpo formatado assinado como compacto, quebra de linha no
+// fim, HMAC-SHA256, assinatura em header e payload realista completo.
+async function webhookRaw(body, { signBody = body, algo = "sha1", header = false, signToken = token } = {}) {
+  const signature = createHmac(algo, signToken).update(signBody).digest("hex");
+  const res = await fetch(
+    header ? `${base}/api/kiwify-webhook` : `${base}/api/kiwify-webhook?signature=${signature}`,
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(header ? { "x-kiwify-signature": signature } : {}),
+      },
+      body,
+    },
+  );
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+function realisticPayload(suffix, eventType, status) {
+  return {
+    order_id: `${orderId}-${suffix}`,
+    order_ref: "REFTESTE",
+    order_status: status,
+    webhook_event_type: eventType,
+    product_type: "membership",
+    payment_method: "pix",
+    store_id: "loja-teste",
+    created_at: "2026-12-20T10:28:00.000Z",
+    updated_at: "2026-12-20T10:28:00.000Z",
+    approved_date: "2026-12-20T10:28:00.000Z",
+    Product: { product_id: "produto-teste", product_name: "O Código Águia" },
+    Customer: {
+      full_name: "John Doe",
+      email: `${suffix}@example.com`,
+      mobile: "+5511999999999",
+      CPF: "00000000000",
+    },
+    Commissions: { charge_amount: 2990, product_base_price: 2990, kiwify_fee: 0, commissioned_stores: [] },
+    TrackingParameters: { src: null, sck: null, utm_source: null, utm_medium: null, utm_campaign: null },
+  };
+}
+
 const appPage = await fetch(`${base}/app`);
 const appHtml = await appPage.text();
 check(
@@ -155,6 +198,60 @@ const nestedRefund = await webhook({
   webhook_event_type: "chargeback",
 });
 check("chargeback revoga aluno do payload aninhado", nestedRefund.status === 200 && nestedRefund.data.revoked === true);
+
+// Formatos de assinatura do emissor de teste, todos exigindo o token.
+const prettyPayload = realisticPayload("formatado", "order_approved", "paid");
+const pretty = await webhookRaw(JSON.stringify(prettyPayload, null, 2), {
+  signBody: JSON.stringify(prettyPayload),
+});
+check(
+  "payload realista formatado assinado como compacto cria aluno",
+  pretty.status === 200 && pretty.data.created === true,
+);
+
+const newlinePayload = realisticPayload("quebra", "order_approved", "paid");
+const newline = await webhookRaw(`${JSON.stringify(newlinePayload)}\n`, {
+  signBody: JSON.stringify(newlinePayload),
+});
+check("corpo com quebra de linha assinado sem ela cria aluno", newline.status === 200 && newline.data.created === true);
+
+const sha256Payload = realisticPayload("sha256", "order_approved", "paid");
+const sha256 = await webhookRaw(JSON.stringify(sha256Payload), { algo: "sha256" });
+check("HMAC-SHA256 com o token cria aluno", sha256.status === 200 && sha256.data.created === true);
+
+const headerPayload = realisticPayload("header", "order_approved", "paid");
+const headerSig = await webhookRaw(JSON.stringify(headerPayload), { header: true });
+check("assinatura em header cria aluno", headerSig.status === 200 && headerSig.data.created === true);
+
+const accentPayload = realisticPayload("acentos", "order_approved", "paid");
+accentPayload.Customer.full_name = "João Águia https://example.com/a";
+const accentBody = JSON.stringify(accentPayload).replaceAll("/", "\\/");
+const accent = await webhookRaw(accentBody, { signBody: JSON.stringify(accentPayload) });
+check(
+  "corpo com barra escapada assinado re-serializado cria aluno",
+  accent.status === 200 && accent.data.created === true,
+);
+
+const noSig = await fetch(`${base}/api/kiwify-webhook`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(realisticPayload("semsig", "order_approved", "paid")),
+});
+check("assinatura ausente recusa", noSig.status === 401);
+
+const wrongTokenPayload = realisticPayload("tokerrado", "order_approved", "paid");
+const wrongToken = await webhookRaw(JSON.stringify(wrongTokenPayload, null, 2), {
+  signBody: JSON.stringify(wrongTokenPayload),
+  signToken: "token-errado",
+});
+check("token errado recusa em qualquer formato", wrongToken.status === 401);
+
+// Reembolso e chargeback realistas sobre o mesmo pedido da aprovada.
+const prettyRefund = await webhook(realisticPayload("formatado", "order_refunded", "refunded"));
+check("reembolso realista revoga", prettyRefund.status === 200 && prettyRefund.data.revoked === true);
+
+const sha256Chargeback = await webhook(realisticPayload("sha256", "chargeback", "chargedback"));
+check("chargeback realista revoga", sha256Chargeback.status === 200 && sha256Chargeback.data.revoked === true);
 
 const home = await fetch(`${base}/`);
 const homeText = await home.text();

@@ -113,16 +113,68 @@ async function sha256(text: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function hmacSha1Hex(key: string, body: string): Promise<string> {
+async function hmacHex(
+  hash: "SHA-1" | "SHA-256",
+  key: string,
+  body: string | Uint8Array,
+): Promise<string> {
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(key),
-    { name: "HMAC", hash: "SHA-1" },
+    { name: "HMAC", hash },
     false,
     ["sign"],
   );
-  const sig = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(body));
+  const bytes = typeof body === "string" ? new TextEncoder().encode(body) : new Uint8Array(body);
+  const sig = await crypto.subtle.sign("HMAC", cryptoKey, bytes);
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Validação do webhook da Kiwify. Contrato oficial (docs.kiwify.com.br,
+// atualizado em 14/dez/2026): POST JSON, query signature com HMAC-SHA1
+// hexadecimal do corpo cru, chave igual ao token do webhook, e o botão
+// Testar Webhook segue o mesmo contrato com o token do formulário.
+// Na prévia, mesmo com token idêntico, o teste caiu em invalid_signature,
+// então a divergência está no que o emissor de teste assina de fato:
+// serialização diferente do corpo enviado ou algoritmo diferente.
+// Aceitar somente variantes que continuam exigindo o token: HMAC-SHA1 ou
+// HMAC-SHA256, sobre os bytes crus, o texto sem espaços nas pontas, o JSON
+// compacto re-serializado ou o JSON formatado. Sem token, ninguém forja
+// nenhuma delas. Assinatura ausente ou vazia nunca passa.
+async function validKiwifySignature(
+  envToken: string,
+  rawBytes: Uint8Array,
+  rawText: string,
+  signatures: string[],
+): Promise<boolean> {
+  const received = signatures
+    .map((s) => s.trim().toLowerCase().replace(/^sha(1|256)=/, ""))
+    .filter((s) => s.length > 0);
+  if (received.length === 0) return false;
+  const tokens = [...new Set([envToken, envToken.trim()])].filter((t) => t.length > 0);
+  const messages: Array<string | Uint8Array> = [rawBytes];
+  const trimmed = rawText.trim();
+  if (trimmed !== rawText) messages.push(trimmed);
+  try {
+    const parsed = JSON.parse(rawText);
+    messages.push(JSON.stringify(parsed));
+    messages.push(JSON.stringify(parsed, null, 2));
+  } catch {
+    // Corpo não JSON: só os bytes crus podem validar, e o parse depois
+    // recusa com 400 mesmo com assinatura certa.
+  }
+  const uniqueMessages = [
+    ...new Map(messages.map((m) => [typeof m === "string" ? `s:${m}` : "bytes", m])).values(),
+  ];
+  for (const token of tokens) {
+    for (const message of uniqueMessages) {
+      for (const hash of ["SHA-1", "SHA-256"] as const) {
+        const expected = await hmacHex(hash, token, message);
+        if (received.some((sig) => timingSafeEqual(sig, expected))) return true;
+      }
+    }
+  }
+  return false;
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -468,22 +520,27 @@ async function recordEvent(env: AppEnv, id: string, type: string): Promise<void>
 }
 
 async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
-  // Trim: token colado no painel pode vir com espaço ou quebra de linha,
-  // e aí a assinatura da Kiwify nunca bate.
-  const token = (env.KIWIFY_WEBHOOK_TOKEN ?? "").trim();
-  if (!token) return json({ error: "Webhook ainda não configurado." }, 503);
-  const raw = await request.text();
-  const signature = (
-    new URL(request.url).searchParams.get("signature") ??
-    request.headers.get("x-kiwify-signature") ??
-    ""
-  ).trim();
-  const expected = await hmacSha1Hex(token, raw);
-  if (!timingSafeEqual(signature.toLowerCase(), expected)) {
-    // Diagnóstico sem criar aluno: sem este registro, teste com token
-    // divergente some sem deixar rastro em app_events. O id é o hash do
-    // corpo, então reenvio do mesmo corpo não enche a tabela.
-    await recordEvent(env, `sigfail:${(await sha256(raw)).slice(0, 32)}`, "invalid_signature");
+  const token = env.KIWIFY_WEBHOOK_TOKEN ?? "";
+  if (!token.trim()) return json({ error: "Webhook ainda não configurado." }, 503);
+  // Bytes crus exatamente como chegaram, antes de qualquer parse ou
+  // decodificação que possa alterar o corpo assinado.
+  const rawBytes = new Uint8Array(await request.arrayBuffer());
+  const raw = new TextDecoder().decode(rawBytes);
+  const signatures = [
+    new URL(request.url).searchParams.get("signature") ?? "",
+    request.headers.get("x-kiwify-signature") ?? "",
+  ];
+  if (!(await validKiwifySignature(token, rawBytes, raw, signatures))) {
+    // Diagnóstico sem criar aluno e sem expor segredo: o tamanho da
+    // assinatura recebida separa os casos no reteste. 0 é assinatura
+    // ausente, 40 é HMAC-SHA1 que não bateu, 64 é HMAC-SHA256 que não
+    // bateu. O id leva o hash do corpo, reenvio igual não enche a tabela.
+    const sigLen = Math.max(...signatures.map((s) => s.trim().length), 0);
+    await recordEvent(
+      env,
+      `sigfail:${(await sha256(raw)).slice(0, 32)}:s${sigLen}`,
+      sigLen === 0 ? "missing_signature" : "invalid_signature",
+    );
     return json({ error: "Assinatura inválida." }, 401);
   }
   let parsed: Record<string, any>;
@@ -511,35 +568,37 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
     await ensureSchema(env);
     const seen = await env.DB.prepare("SELECT id FROM app_events WHERE id = ?").bind(eventId).first();
     if (seen) return json({ ok: true, duplicated: true });
-    await env.DB.prepare("INSERT INTO app_events (id, type, processed_at) VALUES (?, ?, ?)")
-      .bind(eventId, type, new Date().toISOString())
-      .run();
-  } else {
-    if (mem.events.has(eventId)) return json({ ok: true, duplicated: true });
-    mem.events.add(eventId);
+  } else if (mem.events.has(eventId)) {
+    return json({ ok: true, duplicated: true });
   }
 
-  if (APPROVED_EVENTS.includes(type) || payload.order_status === "paid") {
+  // Revogação primeiro: evento de reembolso, chargeback ou cancelamento
+  // nunca pode cair no ramo de compra paga pelo order_status.
+  let result: Record<string, unknown>;
+  if (REVOKED_EVENTS.includes(type) || ["refunded", "chargedback"].includes(payload.order_status)) {
+    result = { ok: true, revoked: await setStatusByOrder(env, orderId, "revoked") };
+  } else if (APPROVED_EVENTS.includes(type) || payload.order_status === "paid") {
     const existing = await studentByOrder(env, orderId);
     if (existing) {
       if (existing.status !== "active") await setStatusByOrder(env, orderId, "active");
-      return json({ ok: true, created: false, duplicated: true });
+      result = { ok: true, created: false, duplicated: true };
+    } else {
+      const customer = payload.Customer ?? payload.customer ?? {};
+      await createStudent(env, {
+        email: customer.email ?? payload.customer_email ?? payload.email ?? null,
+        name: customer.full_name ?? customer.name ?? payload.customer_name ?? null,
+        orderId,
+      });
+      result = { ok: true, created: true };
     }
-    const customer = payload.Customer ?? payload.customer ?? {};
-    await createStudent(env, {
-      email: customer.email ?? payload.customer_email ?? payload.email ?? null,
-      name: customer.full_name ?? customer.name ?? payload.customer_name ?? null,
-      orderId,
-    });
-    return json({ ok: true, created: true });
+  } else {
+    result = { ok: true, ignored: type || "sem tipo" };
   }
 
-  if (REVOKED_EVENTS.includes(type) || ["refunded", "chargedback"].includes(payload.order_status)) {
-    const revoked = await setStatusByOrder(env, orderId, "revoked");
-    return json({ ok: true, revoked });
-  }
-
-  return json({ ok: true, ignored: type || "sem tipo" });
+  // Gravar só depois de processar: se criar ou revogar falhar, o reenvio
+  // da Kiwify ainda consegue concluir, sem ficar marcado como duplicado.
+  await recordEvent(env, eventId, type);
+  return json(result);
 }
 
 async function handleApi(env: AppEnv, request: Request, path: string): Promise<Response> {
