@@ -401,24 +401,69 @@ function fraseDoDia(day: string): string {
   return FRASES[n % FRASES.length];
 }
 
+// Eventos da Kiwify: o gatilho no painel tem nome em português
+// (compra_aprovada) e o payload traz webhook_event_type em inglês
+// (order_approved). Aceitar os dois nomes, e o status como reserva.
+const APPROVED_EVENTS = ["order_approved", "compra_aprovada"];
+const REVOKED_EVENTS = [
+  "order_refunded",
+  "compra_reembolsada",
+  "chargeback",
+  "subscription_canceled",
+  "assinatura_cancelada",
+];
+
+async function recordEvent(env: AppEnv, id: string, type: string): Promise<void> {
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO app_events (id, type, processed_at) VALUES (?, ?, ?)",
+    )
+      .bind(id, type, new Date().toISOString())
+      .run();
+  } else {
+    mem.events.add(id);
+  }
+}
+
 async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
-  const token = env.KIWIFY_WEBHOOK_TOKEN;
+  // Trim: token colado no painel pode vir com espaço ou quebra de linha,
+  // e aí a assinatura da Kiwify nunca bate.
+  const token = (env.KIWIFY_WEBHOOK_TOKEN ?? "").trim();
   if (!token) return json({ error: "Webhook ainda não configurado." }, 503);
   const raw = await request.text();
-  const signature = new URL(request.url).searchParams.get("signature") ?? "";
+  const signature = (
+    new URL(request.url).searchParams.get("signature") ??
+    request.headers.get("x-kiwify-signature") ??
+    ""
+  ).trim();
   const expected = await hmacSha1Hex(token, raw);
   if (!timingSafeEqual(signature.toLowerCase(), expected)) {
+    // Diagnóstico sem criar aluno: sem este registro, teste com token
+    // divergente some sem deixar rastro em app_events. O id é o hash do
+    // corpo, então reenvio do mesmo corpo não enche a tabela.
+    await recordEvent(env, `sigfail:${(await sha256(raw)).slice(0, 32)}`, "invalid_signature");
     return json({ error: "Assinatura inválida." }, 401);
   }
-  let payload: Record<string, any>;
+  let parsed: Record<string, any>;
   try {
-    payload = JSON.parse(raw);
+    parsed = JSON.parse(raw);
   } catch {
     return json({ error: "JSON inválido." }, 400);
   }
-  const type = String(payload.webhook_event_type ?? "");
-  const orderId = String(payload.order_id ?? payload.subscription_id ?? "");
-  if (!orderId) return json({ ok: true, ignored: "sem order_id" });
+  // Payload oficial é plano. Alguns envios de teste vêm aninhados em
+  // data/order; desembrulhar sem perder os campos do nível de cima.
+  const payload: Record<string, any> = {
+    ...parsed,
+    ...(parsed.data ?? {}),
+    ...(parsed.order ?? {}),
+  };
+  const type = String(payload.webhook_event_type ?? payload.event ?? payload.type ?? "");
+  const orderId = String(payload.order_id ?? payload.subscription_id ?? payload.id ?? "");
+  if (!orderId) {
+    await recordEvent(env, `noorder:${(await sha256(raw)).slice(0, 32)}`, type || "sem_tipo");
+    return json({ ok: true, ignored: "sem order_id" });
+  }
   const eventId = `${orderId}:${type}`;
 
   if (env.DB) {
@@ -433,7 +478,7 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
     mem.events.add(eventId);
   }
 
-  if (type === "order_approved" || payload.order_status === "paid") {
+  if (APPROVED_EVENTS.includes(type) || payload.order_status === "paid") {
     const existing = await studentByOrder(env, orderId);
     if (existing) {
       if (existing.status !== "active") await setStatusByOrder(env, orderId, "active");
@@ -441,14 +486,14 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
     }
     const customer = payload.Customer ?? payload.customer ?? {};
     await createStudent(env, {
-      email: customer.email ?? null,
-      name: customer.full_name ?? customer.name ?? null,
+      email: customer.email ?? payload.customer_email ?? payload.email ?? null,
+      name: customer.full_name ?? customer.name ?? payload.customer_name ?? null,
       orderId,
     });
     return json({ ok: true, created: true });
   }
 
-  if (["order_refunded", "chargeback", "subscription_canceled"].includes(type)) {
+  if (REVOKED_EVENTS.includes(type) || ["refunded", "chargedback"].includes(payload.order_status)) {
     const revoked = await setStatusByOrder(env, orderId, "revoked");
     return json({ ok: true, revoked });
   }

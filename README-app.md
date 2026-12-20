@@ -78,4 +78,11 @@ node scripts/test-app.mjs
 
 Status 20/dez/2026: D1 codigo-aguia-app ligado na previa, dominio verificado no Resend, segredos guardados no ambiente de previas e compradores pagos importados. Producao intocada.
 
+Reteste do webhook na previa: no Testar Webhook da Kiwify, o campo token do
+formulario precisa ser identico ao segredo KIWIFY_WEBHOOK_TOKEN do Worker,
+porque o teste assina com o token preenchido no formulario. Token vazio ou
+diferente gera assinatura que nao bate, resposta 401 e nenhum aluno criado.
+Falha de assinatura agora fica registrada em app_events como
+invalid_signature, sem criar aluno, para o diagnostico nao ficar invisivel.
+
 Webhook de teste na previa estavel da branch, token alinhado ao painel da Kiwify.

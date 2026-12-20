@@ -136,6 +136,26 @@ check(
   requestAfterRefund.status === 200 && !requestAfterRefund.data.debugCode,
 );
 
+// Segundo formato possível do teste da Kiwify: payload aninhado em data,
+// evento com nome do gatilho em português e e-mail fora de Customer.
+const nested = await webhook({
+  data: {
+    order_id: `${orderId}-aninhado`,
+    order_status: "paid",
+    webhook_event_type: "compra_aprovada",
+    customer_email: "aninhado@example.com",
+    customer_name: "Aluno Aninhado",
+  },
+});
+check("payload aninhado com evento em português cria aluno", nested.status === 200 && nested.data.created === true);
+
+const nestedRefund = await webhook({
+  order_id: `${orderId}-aninhado`,
+  order_status: "chargedback",
+  webhook_event_type: "chargeback",
+});
+check("chargeback revoga aluno do payload aninhado", nestedRefund.status === 200 && nestedRefund.data.revoked === true);
+
 const home = await fetch(`${base}/`);
 const homeText = await home.text();
 check("página de vendas intacta", home.status === 200 && homeText.includes("29,90"));
