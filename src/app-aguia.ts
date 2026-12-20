@@ -818,28 +818,77 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
 
 const APP_HTML = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>App Código Águia</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f5eeda;font-family:system-ui,sans-serif}
-main{max-width:560px;margin:0 auto;padding:20px 16px 96px}
-h1{font-size:28px;margin:8px 0}h2{font-size:20px;margin:24px 0 10px}
-.card{background:#151310;border:2px solid #d4af37;border-radius:16px;padding:16px;margin:14px 0;box-shadow:5px 5px 0 #d4af37}
-label{display:block;font-size:14px;margin:12px 0 4px;color:#e8d9a8}
-input,textarea{width:100%;padding:12px;border-radius:10px;border:2px solid #444;background:#000;color:#fff;font-size:16px}
-button{background:#d4af37;color:#000;border:2px solid #000;border-radius:12px;padding:13px 18px;font-weight:800;font-size:16px;box-shadow:4px 4px 0 #000;cursor:pointer;width:100%;margin-top:14px}
-button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
-button.secondary{background:#000;color:#d4af37;border-color:#d4af37;box-shadow:4px 4px 0 #d4af37}
-.frase{font-size:22px;font-weight:800;line-height:1.3}
-.msg{min-height:22px;color:#ffd75e;font-weight:700}
-nav{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:2px solid #d4af37;display:flex}
-nav button{flex:1;margin:8px;box-shadow:none}
-li{margin:10px 0}.hidden{display:none}
+:root{--gold:#d4af37;--gold2:#ffd75e;--ink:#070707;--card:#161310;--cream:#f7ecd2;--muted:#cdbd8d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--cream);font-family:Montserrat,system-ui,-apple-system,Segoe UI,sans-serif;background-image:radial-gradient(#2a2110 1.2px,transparent 1.2px);background-size:22px 22px}
+main{max-width:620px;margin:0 auto;padding:18px 16px 122px}
+.top{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.hero-bird{width:78px;height:78px;flex:0 0 auto;filter:drop-shadow(4px 4px 0 var(--gold))}
+.eyebrow{margin:0;color:var(--gold2);font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+h1{font-size:32px;line-height:1.02;margin:4px 0 6px;font-weight:950}
+.sub{margin:0;color:var(--muted);font-weight:700}
+h2{font-size:22px;margin:0 0 10px;font-weight:950}
+h3{font-size:17px;margin:0 0 8px;font-weight:900}
+p{line-height:1.5}
+.card{background:var(--card);border:3px solid var(--gold);border-radius:20px;padding:18px;margin:16px 0;box-shadow:7px 7px 0 var(--gold)}
+.card.flat{box-shadow:7px 7px 0 #000}
+label{display:block;font-size:14px;font-weight:800;margin:14px 0 6px;color:#f0dfae}
+input,textarea{width:100%;padding:14px;border-radius:14px;border:3px solid #55451c;background:#000;color:#fff;font-size:16px;font-family:inherit}
+input:focus{outline:3px solid var(--gold2);outline-offset:2px;border-color:var(--gold)}
+button{background:var(--gold);color:#000;border:3px solid #000;border-radius:16px;padding:15px 18px;font-weight:950;font-size:16px;box-shadow:5px 5px 0 #000;cursor:pointer;width:100%;margin-top:16px;font-family:inherit;transition:transform .08s,box-shadow .08s,background .12s}
+button:hover{background:var(--gold2)}
+button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
+button.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-shadow:5px 5px 0 var(--gold)}
+button.secondary:hover{background:#211a08}
+.frase{font-size:25px;font-weight:950;line-height:1.28;margin:8px 0 14px}
+.kicker{margin:0;color:var(--gold2);font-size:12px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}
+.msg{min-height:24px;color:var(--gold2);font-weight:850}
+.note{color:var(--muted);font-weight:700}
+.check{display:flex;gap:12px;align-items:flex-start;background:#000;border:3px solid var(--gold);border-radius:16px;padding:14px;cursor:pointer}
+.check input{width:26px;height:26px;flex:0 0 auto;accent-color:var(--gold);margin:0}
+.check span{font-weight:900;line-height:1.35}
+.panel{display:none}
+.panel.active{display:block;animation:pop .16s ease-out}
+@keyframes pop{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#000;border-top:3px solid var(--gold);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+nav button{margin:0;min-height:64px;padding:10px 4px;background:#000;color:var(--gold);border:3px solid var(--gold);box-shadow:4px 4px 0 var(--gold);font-size:15px}
+nav button:hover{background:#211a08}
+nav button.active{background:var(--gold);color:#000;border-color:#000;box-shadow:4px 4px 0 #000}
+nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
+.hidden{display:none!important}
+.chapter{display:flex;gap:13px;align-items:center;background:#000;border:3px solid #55451c;border-radius:16px;padding:13px;margin:11px 0}
+.num{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;background:var(--gold);color:#000;border:3px solid #000;border-radius:50%;font-weight:950;box-shadow:3px 3px 0 #000}
+.chapter p{margin:0;font-weight:850}
+.evo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.bird{background:#000;border:3px solid #55451c;border-radius:18px;padding:12px 6px 9px;text-align:center;color:var(--muted);font-weight:900;font-size:13px}
+.bird svg{width:64px;height:54px;display:block;margin:0 auto 6px}
+.bird.current{border-color:var(--gold);color:#000;background:var(--gold);box-shadow:5px 5px 0 #000;transform:rotate(-1.5deg)}
+.bar{height:20px;background:#000;border:3px solid var(--gold);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#000;border:3px solid var(--gold);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:30px;color:var(--gold2)}
+.stat span{font-weight:850;color:var(--muted)}
+.day{display:flex;gap:12px;align-items:flex-start;background:#000;border:3px solid #55451c;border-radius:16px;padding:13px;margin:11px 0}
+.day.done{border-color:var(--gold)}
+.day.now{border-color:var(--gold);box-shadow:5px 5px 0 var(--gold)}
+.day p{margin:3px 0;color:var(--muted);font-weight:700}
+.history p{margin:8px 0;font-weight:750}
+@media(max-width:430px){h1{font-size:28px}.hero-bird{width:64px;height:64px}nav button{font-size:13px}.evo{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
-<p>🦅 Fome de Águia</p><h1>App Código Águia</h1>
+<header class="top">
+<svg class="hero-bird" viewBox="0 0 120 120" role="img" aria-label="Águia desenhada em adesivo"><path d="M18 72 L48 38 L34 18 L62 34 L88 14 L84 42 L106 58 L78 66 L88 96 L60 78 L34 98 L40 68 Z" fill="#d4af37" stroke="#000" stroke-width="6" stroke-linejoin="round"/><circle cx="68" cy="48" r="6" fill="#000"/><path d="M82 52 L104 60 L82 70 Z" fill="#f7ecd2" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M42 76 Q60 62 78 76" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round"/></svg>
+<div><p class="eyebrow">Fome de Águia</p><h1>App Código Águia</h1><p class="sub">Seja a águia, não o bando.</p></div>
+</header>
+
 <section id="login" class="card">
-<p>Acesso só para aluno. Entre com o e-mail usado na compra. Enviamos um código de confirmação para esse e-mail.</p>
+<p class="kicker">Acesso do aluno</p>
+<h2>Entre com o e-mail da compra</h2>
+<p>Enviamos um código de confirmação para esse e-mail. Sem código da Kiwify e sem número do pedido.</p>
 <div id="emailStep">
 <label for="email">E-mail usado na compra</label>
 <input id="email" type="email" autocomplete="email" placeholder="seu@email.com">
@@ -853,43 +902,139 @@ li{margin:10px 0}.hidden{display:none}
 </div>
 <p class="msg" id="loginMsg"></p>
 </section>
+
 <section id="app" class="hidden">
-<div class="card"><p>Frase do dia, seu check-in</p><p class="frase" id="frase"></p>
-<label><input type="checkbox" id="checkin" style="width:auto"> Eu sou águia. Fiz o check-in de hoje.</label></div>
-<div class="card"><h2>Plano do dia</h2>
-<label>Decisão do dia</label><input id="decision">
-<label>Corte de foco</label><input id="focusCut">
-<label>Execução</label><input id="execution">
-<label>Hora</label><input id="time" type="time">
-<label><input type="checkbox" id="weakDay" style="width:auto"> Dia fraco, versão mínima que conta</label>
+<div class="panel active" id="panel-hoje" role="tabpanel">
+<div class="card"><p class="kicker">Frase do dia, seu check-in</p><p class="frase" id="frase"></p>
+<label class="check"><input type="checkbox" id="checkin"><span>Eu sou águia. Fiz o check-in de hoje.</span></label></div>
+<div class="card"><p class="kicker">Hoje</p><h2>Plano do dia</h2>
+<p class="note">Você pode navegar nas outras abas e voltar para completar. Plano vazio não salva, mas nunca trava o app.</p>
+<label for="decision">Decisão do dia</label><input id="decision" placeholder="A decisão que manda no dia">
+<label for="focusCut">Corte de foco</label><input id="focusCut" placeholder="O que sai do caminho hoje">
+<label for="execution">Execução</label><input id="execution" placeholder="A ação concreta de hoje">
+<label for="time">Hora</label><input id="time" type="time">
+<label class="check" style="margin-top:14px"><input type="checkbox" id="weakDay"><span>Dia fraco. Versão mínima que conta.</span></label>
 <button id="saveDay">Salvar o dia</button><p class="msg" id="dayMsg"></p></div>
-<div class="card"><h2>Plano se, então</h2>
-<label>Gatilho da vida real</label><input id="gatilho" placeholder="café, banho, chegar do trabalho">
-<label>Se</label><input id="se"><label>Então eu</label><input id="entao">
+<div class="card flat"><p class="kicker">Gatilho pessoal</p><h2>Plano se, então</h2>
+<label for="gatilho">Gatilho da vida real</label><input id="gatilho" placeholder="café, banho, chegar do trabalho">
+<label for="se">Se</label><input id="se" placeholder="Se acontecer isso">
+<label for="entao">Então eu</label><input id="entao" placeholder="Então eu faço isso">
 <button id="savePlan" class="secondary">Salvar plano</button><p class="msg" id="planMsg"></p></div>
-<div class="card"><h2>Progresso</h2><p id="progress"></p></div>
-<div class="card"><h2>Livro, 12 capítulos</h2><ol id="chapters"></ol>
-<p>Leitura completa na área de membros da compra. Aqui você acompanha a trilha capítulo a capítulo.</p></div>
-<button id="logout" class="secondary">Sair</button>
+</div>
+
+<div class="panel" id="panel-desafio" role="tabpanel">
+<div class="card"><p class="kicker">Desafio</p><h2>7 dias de execução</h2>
+<p>Um dia por vez, sem apagar histórico. Seu avanço vem dos dias feitos no check-in e no plano.</p>
+<div class="bar" aria-hidden="true"><i id="challengeBar"></i></div>
+<p class="msg" id="challengeMsg"></p>
+<div id="challengeDays"></div>
+<button id="goToday">Ir para Hoje e completar</button></div>
+</div>
+
+<div class="panel" id="panel-livro" role="tabpanel">
+<div class="card"><p class="kicker">Livro</p><h2>O Código Águia, 12 capítulos</h2>
+<p>Acompanhe a trilha capítulo a capítulo. A leitura completa segue na área de membros da compra.</p>
+<div id="chapters"></div></div>
+</div>
+
+<div class="panel" id="panel-progresso" role="tabpanel">
+<div class="card"><p class="kicker">Progresso</p><h2>Sua evolução</h2>
+<div class="stats"><div class="stat"><b id="doneCount">0</b><span>dias feitos</span></div>
+<div class="stat"><b id="levelName" style="font-size:23px">Pombo</b><span>nível atual</span></div></div>
+<div class="evo" id="evolution"></div>
+<p class="note">De Pombo até Águia-real. Nome real, desenho nosso, sem foto real.</p></div>
+<div class="card flat history"><h2>Histórico</h2><div id="history"><p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p></div>
+<button id="logout" class="secondary">Sair</button></div>
+</div>
 </section></main>
-<nav id="tabs" class="hidden"><button>Hoje</button><button>Desafio</button><button>Livro</button><button>Progresso</button></nav>
+
+<nav id="tabs" class="hidden" aria-label="Abas do app">
+<button type="button" data-tab="hoje" class="active" aria-selected="true"><span class="ico">◆</span>Hoje</button>
+<button type="button" data-tab="desafio" aria-selected="false"><span class="ico">▲</span>Desafio</button>
+<button type="button" data-tab="livro" aria-selected="false"><span class="ico">▰</span>Livro</button>
+<button type="button" data-tab="progresso" aria-selected="false"><span class="ico">●</span>Progresso</button>
+</nav>
 <script>
 const $=id=>document.getElementById(id);
 const session=()=>localStorage.getItem("aguiaSession")||"";
+const LEVELS=["Pombo","Pardal","Gavião","Falcão-peregrino","Águia-careca","Águia-real"];
+const CHALLENGE=[
+["Decisão","Escolha a decisão do dia e corte uma fuga."],
+["Foco","Uma prioridade. Celular longe na execução."],
+["Execução","Hora marcada e ação feita, mesmo feia."],
+["Constância","Repita o básico sem negociar com o humor."],
+["Silêncio","Trabalhe sem anunciar. Resultado fala."],
+["Revisão","Olhe o que travou e ajuste o plano se, então."],
+["Voo","Feche a semana com check-in e próxima decisão."]];
+let currentTab="hoje";
+function showTab(name){
+  if(!document.getElementById("panel-"+name))name="hoje";
+  currentTab=name;
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
+  document.querySelectorAll("#tabs button").forEach(b=>{
+    const on=b.dataset.tab===name;
+    b.classList.toggle("active",on);
+    b.setAttribute("aria-selected",on?"true":"false");
+  });
+  try{history.replaceState(null,"","#"+name)}catch(e){}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+$("goToday").addEventListener("click",()=>showTab("hoje"));
+function birdSvg(i){
+  const body=["#9a9a9a","#b08968","#7f5539","#4361ee","#f7ecd2","#d4af37"][i];
+  const wing=["#6c757d","#7f5539","#5c3d2e","#22223b","#3a2c14","#8a6d1f"][i];
+  return '<svg viewBox="0 0 100 80" role="img" aria-label="'+LEVELS[i]+' desenhado em adesivo"><path d="M18 52 Q34 18 58 24 L82 12 L74 32 Q92 42 78 58 Q54 76 30 64 Z" fill="'+body+'" stroke="#000" stroke-width="5" stroke-linejoin="round"/><path d="M34 52 Q50 34 68 44 Q54 62 36 60 Z" fill="'+wing+'" stroke="#000" stroke-width="4" stroke-linejoin="round"/><circle cx="66" cy="34" r="4" fill="#000"/><path d="M78 36 L94 42 L78 50 Z" fill="#ffd75e" stroke="#000" stroke-width="4" stroke-linejoin="round"/></svg>';
+}
+function renderEvolution(level){
+  $("evolution").innerHTML=LEVELS.map((name,i)=>'<div class="bird'+(name===level?" current":"")+'">'+birdSvg(i)+name+"</div>").join("");
+}
+function renderChallenge(done){
+  const current=Math.min(7,done+1);
+  $("challengeBar").style.width=Math.min(100,Math.round(done/7*100))+"%";
+  $("challengeMsg").textContent=done>=7?"Desafio de 7 dias concluído. Novo ciclo, mesma fome.":"Você está no dia "+current+" de 7.";
+  $("challengeDays").innerHTML=CHALLENGE.map((d,i)=>{
+    const n=i+1,cls=n<=done?"day done":(n===current?"day now":"day");
+    const tag=n<=done?"Feito":(n===current?"Agora":"Aguardando");
+    return '<div class="'+cls+'"><div class="num">'+n+'</div><div><h3>'+d[0]+" · "+tag+"</h3><p>"+d[1]+"</p></div></div>";
+  }).join("");
+}
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-session":session(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro.");return d}
-async function load(){const s=await api("/api/app/state");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("tabs").classList.remove("hidden");
-$("frase").textContent=s.frase;$("progress").textContent=s.progress.diasFeitos+" dias feitos. Nível atual: "+s.progress.nivel+".";
-$("chapters").innerHTML=s.chapters.map(c=>"<li>"+c+"</li>").join("");
-const today=s.days.find(d=>d.day===s.day);if(today){$("checkin").checked=!!today.checkin;$("decision").value=today.decision||"";$("focusCut").value=today.focusCut||"";$("execution").value=today.execution||"";$("time").value=today.time||"";$("weakDay").checked=!!today.weakDay}
-if(s.plan){$("se").value=s.plan.se||"";$("entao").value=s.plan.entao||"";$("gatilho").value=s.plan.gatilho||""}}
+async function load(){
+  const s=await api("/api/app/state");
+  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("tabs").classList.remove("hidden");
+  $("frase").textContent=s.frase;
+  $("doneCount").textContent=s.progress.diasFeitos;
+  $("levelName").textContent=s.progress.nivel;
+  renderEvolution(s.progress.nivel);
+  renderChallenge(s.progress.diasFeitos);
+  $("chapters").innerHTML=s.chapters.map((c,i)=>'<div class="chapter"><div class="num">'+(i+1)+"</div><p></p></div>").join("");
+  [...$("chapters").querySelectorAll("p")].forEach((el,i)=>el.textContent=s.chapters[i]);
+  const days=[...(s.days||[])].sort((a,b)=>String(b.day).localeCompare(String(a.day)));
+  $("history").innerHTML=days.length?days.map(d=>"<p><b>"+d.day+"</b> · "+(d.checkin?"check-in feito":"sem check-in")+(d.weakDay?" · dia fraco":"")+"</p>").join(""):"<p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p>";
+  const today=s.days.find(d=>d.day===s.day);
+  if(today){$("checkin").checked=!!today.checkin;$("decision").value=today.decision||"";$("focusCut").value=today.focusCut||"";$("execution").value=today.execution||"";$("time").value=today.time||"";$("weakDay").checked=!!today.weakDay}
+  if(s.plan){$("se").value=s.plan.se||"";$("entao").value=s.plan.entao||"";$("gatilho").value=s.plan.gatilho||""}
+  const fromHash=(location.hash||"").replace("#","");
+  showTab(document.getElementById("panel-"+fromHash)?fromHash:currentTab);
+}
 $("requestCode").onclick=async()=>{try{const d=await api("/api/app/email/request",{method:"POST",body:JSON.stringify({email:$("email").value})});$("emailStep").classList.add("hidden");$("codeStep").classList.remove("hidden");let m=d.message;if(d.debugCode)m+=" Código de teste: "+d.debugCode;else if(!d.emailConfigured)m+=" Atenção: envio de e-mail ainda não ligado nesta prévia.";$("loginMsg").textContent=m;$("confirmCode").focus()}catch(e){$("loginMsg").textContent=e.message}};
 $("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}};
 $("backEmail").onclick=()=>{$("codeStep").classList.add("hidden");$("emailStep").classList.remove("hidden");$("loginMsg").textContent=""};
-$("saveDay").onclick=async()=>{try{await api("/api/app/day",{method:"POST",body:JSON.stringify({checkin:$("checkin").checked,decision:$("decision").value,focusCut:$("focusCut").value,execution:$("execution").value,time:$("time").value,weakDay:$("weakDay").checked})});$("dayMsg").textContent="Dia salvo. Eu sou águia.";await load()}catch(e){$("dayMsg").textContent=e.message}};
+$("saveDay").onclick=async()=>{
+  const missing=[];
+  if(!$("checkin").checked)missing.push("check-in da frase do dia");
+  if(!$("decision").value.trim())missing.push("decisão do dia");
+  if(!$("focusCut").value.trim())missing.push("corte de foco");
+  if(!$("execution").value.trim())missing.push("execução");
+  if(!$("time").value)missing.push("hora");
+  if(missing.length){$("dayMsg").textContent="Falta preencher: "+missing.join(", ")+". Você pode navegar nas outras abas e voltar.";return}
+  try{await api("/api/app/day",{method:"POST",body:JSON.stringify({checkin:$("checkin").checked,decision:$("decision").value,focusCut:$("focusCut").value,execution:$("execution").value,time:$("time").value,weakDay:$("weakDay").checked})});$("dayMsg").textContent="Dia salvo. Eu sou águia.";await load();showTab("hoje")}catch(e){$("dayMsg").textContent=e.message}};
 $("savePlan").onclick=async()=>{try{await api("/api/app/plan",{method:"POST",body:JSON.stringify({se:$("se").value,entao:$("entao").value,gatilho:$("gatilho").value})});$("planMsg").textContent="Plano salvo."}catch(e){$("planMsg").textContent=e.message}};
 $("logout").onclick=async()=>{try{await api("/api/app/logout",{method:"POST",body:"{}"})}catch(e){}localStorage.removeItem("aguiaSession");location.reload()};
 if(session())load().catch(()=>localStorage.removeItem("aguiaSession"));
-</script></body></html>`;
+</script></body></html>
+`;
 
 export function isAppPath(pathname: string): boolean {
   return (

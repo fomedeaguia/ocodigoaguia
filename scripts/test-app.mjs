@@ -84,6 +84,23 @@ check(
   "GET /app abre com entrada por e-mail",
   appPage.status === 200 && appHtml.includes("E-mail usado na compra") && !appHtml.includes("Número do pedido"),
 );
+check(
+  "abas Hoje Desafio Livro Progresso navegáveis e livres",
+  ["hoje", "desafio", "livro", "progresso"].every(
+    (t) => appHtml.includes(`data-tab="${t}"`) && appHtml.includes(`id="panel-${t}"`),
+  ) &&
+    appHtml.includes("function showTab") &&
+    appHtml.includes("addEventListener") &&
+    !appHtml.includes("disabled") &&
+    appHtml.includes("nunca trava o app"),
+);
+check(
+  "layout preto e dourado com aves desenhadas em adesivo",
+  appHtml.includes("hero-bird") &&
+    appHtml.includes("desenhado em adesivo") &&
+    appHtml.includes("Águia-real") &&
+    appHtml.includes("box-shadow:7px 7px 0 var(--gold)"),
+);
 
 const unknown = await post("/api/app/email/request", { email: "ninguem@example.com" });
 check(
