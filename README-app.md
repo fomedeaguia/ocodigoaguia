@@ -108,8 +108,8 @@ sigfail com o tamanho da assinatura recebida: s0 ausente, s40 SHA1
 que nao bateu, s64 SHA256 que nao bateu.
 
 Reteste exato na previa estavel, depois do build novo desta branch:
-Reteste pelo navegador em 20/dez/2026 com segredo reguardado na base de previas.1. Na Kiwify, Testar Webhook, evento compra aprovada, campo token
-Segredo do webhook excluido e recriado na base de previas em 20/dez/2026.   identico ao segredo KIWIFY_WEBHOOK_TOKEN da base de previas, sem
+1. Na Kiwify, Testar Webhook, evento compra aprovada, campo token
+   identico ao segredo KIWIFY_WEBHOOK_TOKEN da base de previas, sem
    aspas e sem espacos. Enviar uma vez.
 2. Conferir app_events: order_approved novo e aluno de teste criado.
    Se cair sigfail novo, anotar o sufixo s0, s40 ou s64.
@@ -120,3 +120,9 @@ Segredo do webhook excluido e recriado na base de previas em 20/dez/2026.   iden
    assinatura, o evento gravado e a prova. Revogacao do mesmo pedido
    esta provada no teste local, 30 de 30.
 Token do webhook reguardado na base de previas em 20/dez/2026 para reteste.
+
+Layout 20/dez/2026: preto e dourado, botoes adesivos neo-brutalistas, barra inferior com Hoje, Desafio, Livro e Progresso, aves desenhadas em adesivo de Pombo ate Aguia-real. Navegacao livre entre abas mesmo sem plano do dia feito. Plano vazio continua nao salvando, na tela e no servidor.
+
+Order bumps no app 20/dez/2026: Kit de Validacao Rapida R$7,90 e Planilha Financeira da Aguia R$9,90 entram pelo e-mail da compra e ficam marcados em app_entitlements, migracao 0003. Compra aprovada com bump libera o app e marca o bump, bump sozinho tambem entra. Reembolso do bump revoga so o bump, reembolso do principal revoga tudo. Aba Livro mostra Seus extras com o bump liberado. Conteudo dos bumps nao foi inventado nem copiado para o repositorio publico.
+
+Reteste pelo navegador em 20/dez/2026 com segredo reguardado, excluido e recriado na base de previas.

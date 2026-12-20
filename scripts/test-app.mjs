@@ -184,6 +184,117 @@ check(
   `storage=${stateData.storage}`,
 );
 
+// Order bumps: principal com Kit, reembolso só do Kit mantém acesso,
+// bump sozinho entra pelo e-mail, reembolso do principal revoga tudo.
+async function loginAs(emailToLogin) {
+  const req = await post("/api/app/email/request", { email: emailToLogin });
+  if (!req.data.debugCode) return { req, session: null, state: null };
+  const ver = await post("/api/app/email/verify", { email: emailToLogin, code: req.data.debugCode });
+  const sess = ver.data.session;
+  const st = sess
+    ? await (await fetch(`${base}/api/app/state`, { headers: { "x-student-session": sess } })).json()
+    : null;
+  return { req, session: sess, state: st };
+}
+const bumpOrder = `${orderId}-com-kit`;
+const withKit = await webhook({
+  order_id: bumpOrder,
+  order_status: "paid",
+  webhook_event_type: "order_approved",
+  Customer: { email: "com.kit@example.com", full_name: "Com Kit" },
+  products: [
+    { product_name: "O Código Águia", price: 2990 },
+    { product_name: "Kit de Validação Rápida", price: 790, is_order_bump: true },
+  ],
+});
+check(
+  "compra aprovada com bump libera app e marca o bump",
+  withKit.status === 200 && withKit.data.bumps?.includes("kit-validacao-rapida"),
+);
+const kitLogin = await loginAs("com.kit@example.com");
+check(
+  "comprador com bump entra e vê Kit liberado, Planilha não",
+  Boolean(kitLogin.session) &&
+    kitLogin.state.bumps.find((b) => b.key === "kit-validacao-rapida")?.owned === true &&
+    kitLogin.state.bumps.find((b) => b.key === "planilha-financeira-aguia")?.owned === false,
+);
+const kitRefund = await webhook({
+  order_id: bumpOrder,
+  order_status: "refunded",
+  webhook_event_type: "order_refunded",
+  Customer: { email: "com.kit@example.com" },
+  Product: { product_name: "Kit de Validação Rápida" },
+});
+check("reembolso do bump revoga só o bump", kitRefund.status === 200 && kitRefund.data.scope === "bump");
+const kitAfter = await fetch(`${base}/api/app/state`, {
+  headers: { "x-student-session": kitLogin.session },
+});
+const kitAfterData = await kitAfter.json().catch(() => ({}));
+check(
+  "após reembolso do bump, principal segue com acesso e Kit cai",
+  kitAfter.status === 200 &&
+    kitAfterData.bumps.find((b) => b.key === "kit-validacao-rapida")?.owned === false,
+);
+const bumpOnly = await webhook({
+  order_id: `${orderId}-so-planilha`,
+  order_status: "paid",
+  webhook_event_type: "order_approved",
+  Customer: { email: "so.planilha@example.com", full_name: "Só Planilha" },
+  Product: { product_name: "Planilha Financeira da Águia" },
+  Commissions: { charge_amount: 990 },
+});
+check(
+  "bump sozinho libera acesso ao app",
+  bumpOnly.status === 200 && bumpOnly.data.bumps?.includes("planilha-financeira-aguia"),
+);
+const planilhaLogin = await loginAs("so.planilha@example.com");
+check(
+  "comprador só de bump entra pelo e-mail e vê Planilha liberada",
+  Boolean(planilhaLogin.session) &&
+    planilhaLogin.state.bumps.find((b) => b.key === "planilha-financeira-aguia")?.owned === true,
+);
+const planilhaRefund = await webhook({
+  order_id: `${orderId}-so-planilha`,
+  order_status: "refunded",
+  webhook_event_type: "order_refunded",
+  Customer: { email: "so.planilha@example.com" },
+  Product: { product_name: "Planilha Financeira da Águia" },
+});
+const planilhaAfter = await fetch(`${base}/api/app/state`, {
+  headers: { "x-student-session": planilhaLogin.session },
+});
+check(
+  "reembolso do bump sozinho corta o acesso",
+  planilhaRefund.data.scope === "bump" && planilhaAfter.status === 403,
+);
+const tudoOrder = `${orderId}-tudo`;
+await webhook({
+  order_id: tudoOrder,
+  order_status: "paid",
+  webhook_event_type: "order_approved",
+  Customer: { email: "tudo@example.com", full_name: "Tudo" },
+  products: [
+    { product_name: "O Código Águia", price: 2990 },
+    { product_name: "Planilha Financeira da Águia", price: 990, is_order_bump: true },
+  ],
+});
+const tudoLogin = await loginAs("tudo@example.com");
+const tudoRefund = await webhook({
+  order_id: tudoOrder,
+  order_status: "refunded",
+  webhook_event_type: "order_refunded",
+  Customer: { email: "tudo@example.com" },
+  Product: { product_name: "O Código Águia" },
+});
+const tudoAfter = await fetch(`${base}/api/app/state`, {
+  headers: { "x-student-session": tudoLogin.session },
+});
+const tudoRequest = await post("/api/app/email/request", { email: "tudo@example.com" });
+check(
+  "reembolso do principal revoga tudo, bump junto",
+  tudoRefund.data.scope === "all" && tudoAfter.status === 403 && !tudoRequest.data.debugCode,
+);
+
 const refund = await webhook({ order_id: orderId, order_status: "refunded", webhook_event_type: "order_refunded" });
 check("reembolso revoga", refund.status === 200 && refund.data.revoked === true);
 

@@ -58,6 +58,27 @@ type Student = {
   created_at: string;
 };
 
+type Entitlement = {
+  email: string;
+  product_key: string;
+  product_name: string;
+  order_id: string;
+  parent_order_id: string | null;
+  status: string;
+  price_cents: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+// Order bumps do checkout. Comprador de bump entra no app pelo e-mail da
+// compra e acessa o que comprou dentro do app, marcado no banco.
+// Conteúdo dos bumps não é inventado aqui: o app libera e mostra o acesso.
+const BUMPS = [
+  { key: "kit-validacao-rapida", name: "Kit de Validação Rápida", priceCents: 790 },
+  { key: "planilha-financeira-aguia", name: "Planilha Financeira da Águia", priceCents: 990 },
+] as const;
+const PRINCIPAL = { key: "codigo-aguia", name: "O Código Águia", priceCents: 2990 };
+
 const CHAPTERS = [
   "O Despertar da Águia",
   "A Visão da Altitude",
@@ -93,6 +114,7 @@ const mem = {
   events: new Set<string>(),
   loginCodes: new Map<string, LoginCode>(),
   sessions: new Map<string, Session>(),
+  entitlements: new Map<string, Entitlement>(),
 };
 
 const LOGIN_CODE_TTL_MS = 10 * 60 * 1000;
@@ -262,6 +284,11 @@ async function ensureSchema(env: AppEnv): Promise<void> {
       "CREATE TABLE IF NOT EXISTS app_sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL)",
     ),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS app_students_email_idx ON app_students (email)"),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_entitlements (email TEXT NOT NULL, product_key TEXT NOT NULL, product_name TEXT NOT NULL, order_id TEXT NOT NULL, parent_order_id TEXT, status TEXT NOT NULL DEFAULT 'active', price_cents INTEGER, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, PRIMARY KEY (email, product_key, order_id))",
+    ),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS app_entitlements_email_idx ON app_entitlements (email)"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS app_entitlements_order_idx ON app_entitlements (order_id)"),
   ]);
   await healEventsTable(env);
 }
@@ -374,6 +401,126 @@ async function activeStudentByEmail(env: AppEnv, email: string): Promise<Student
   );
 }
 
+async function entitlementsByEmail(env: AppEnv, email: string): Promise<Entitlement[]> {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return [];
+  if (env.DB) {
+    await ensureSchema(env);
+    const rows = await env.DB.prepare(
+      "SELECT * FROM app_entitlements WHERE lower(email) = ? ORDER BY created_at",
+    )
+      .bind(normalized)
+      .all<Entitlement>();
+    return rows.results;
+  }
+  return [...mem.entitlements.values()].filter((e) => e.email === normalized);
+}
+
+async function upsertEntitlement(
+  env: AppEnv,
+  input: {
+    email: string;
+    productKey: string;
+    productName: string;
+    orderId: string;
+    parentOrderId?: string | null;
+    priceCents?: number | null;
+    status?: string;
+  },
+): Promise<boolean> {
+  const email = normalizeEmail(input.email);
+  if (!email || !input.orderId) return false;
+  const now = new Date().toISOString();
+  const status = input.status === "revoked" ? "revoked" : "active";
+  const existing = (await entitlementsByEmail(env, email)).find(
+    (e) => e.product_key === input.productKey && e.order_id === input.orderId,
+  );
+  const record: Entitlement = {
+    email,
+    product_key: input.productKey,
+    product_name: input.productName,
+    order_id: input.orderId,
+    parent_order_id: input.parentOrderId ?? existing?.parent_order_id ?? null,
+    status,
+    price_cents: input.priceCents ?? existing?.price_cents ?? null,
+    created_at: existing?.created_at ?? now,
+    updated_at: now,
+  };
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare(
+      "INSERT INTO app_entitlements (email, product_key, product_name, order_id, parent_order_id, status, price_cents, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(email, product_key, order_id) DO UPDATE SET product_name = excluded.product_name, parent_order_id = excluded.parent_order_id, status = excluded.status, price_cents = excluded.price_cents, updated_at = excluded.updated_at",
+    )
+      .bind(
+        record.email,
+        record.product_key,
+        record.product_name,
+        record.order_id,
+        record.parent_order_id,
+        record.status,
+        record.price_cents,
+        record.created_at,
+        record.updated_at,
+      )
+      .run();
+  } else {
+    mem.entitlements.set(`${email}:${input.productKey}:${input.orderId}`, record);
+  }
+  return !existing || existing.status !== status;
+}
+
+async function revokeEntitlements(
+  env: AppEnv,
+  filter: { email?: string | null; orderId?: string; parentOrderId?: string; productKeys?: string[] },
+): Promise<number> {
+  let rows: Entitlement[] = [];
+  if (env.DB) {
+    await ensureSchema(env);
+    const all = await env.DB.prepare("SELECT * FROM app_entitlements WHERE status = 'active'").all<Entitlement>();
+    rows = all.results;
+  } else {
+    rows = [...mem.entitlements.values()].filter((e) => e.status === "active");
+  }
+  const email = filter.email ? normalizeEmail(filter.email) : "";
+  const targets = rows.filter((e) => {
+    if (filter.productKeys && !filter.productKeys.includes(e.product_key)) return false;
+    if (filter.orderId && e.order_id === filter.orderId) return true;
+    if (filter.parentOrderId && e.parent_order_id === filter.parentOrderId) return true;
+    if (email && e.email === email && !filter.orderId && !filter.parentOrderId) return true;
+    // Principal revogado sem vínculo de pai conhecido: bumps do mesmo
+    // e-mail caem junto, porque reembolso do principal revoga tudo.
+    if (email && e.email === email && filter.productKeys?.includes(PRINCIPAL.key)) return true;
+    if (email && e.email === email && filter.productKeys?.some((k) => BUMPS.some((b) => b.key === k)) && !filter.orderId)
+      return true;
+    return false;
+  });
+  for (const target of targets) {
+    await upsertEntitlement(env, {
+      email: target.email,
+      productKey: target.product_key,
+      productName: target.product_name,
+      orderId: target.order_id,
+      parentOrderId: target.parent_order_id,
+      priceCents: target.price_cents,
+      status: "revoked",
+    });
+  }
+  return targets.length;
+}
+
+// Acesso ao app: aluno legado ativo, principal ativo ou bump ativo.
+// Quem comprou só o bump entra pelo e-mail e acessa o bump no app.
+async function appAccessByEmail(
+  env: AppEnv,
+  email: string,
+): Promise<{ name: string | null; entitlements: Entitlement[] } | null> {
+  const student = await activeStudentByEmail(env, email);
+  const entitlements = await entitlementsByEmail(env, email);
+  const active = entitlements.filter((e) => e.status === "active");
+  if (!student && active.length === 0) return null;
+  return { name: student?.name ?? null, entitlements };
+}
+
 async function saveLoginCode(env: AppEnv, record: LoginCode): Promise<void> {
   if (env.DB) {
     await ensureSchema(env);
@@ -474,9 +621,19 @@ async function requireStudent(env: AppEnv, request: Request): Promise<AuthedStud
   if (!session || Date.parse(session.expires_at) <= Date.now()) {
     return json({ error: "Sessão expirada. Entre de novo com o e-mail da compra." }, 401);
   }
+  const access = await appAccessByEmail(env, session.email);
+  if (!access) return json({ error: "Acesso revogado." }, 403);
   const student = await activeStudentByEmail(env, session.email);
-  if (!student) return json({ error: "Acesso revogado." }, 403);
-  return { ...student, identity: await sha256(`email:${normalizeEmail(session.email)}`) };
+  return {
+    code: student?.code ?? "",
+    code_hash: student?.code_hash ?? "",
+    email: normalizeEmail(session.email),
+    name: access.name,
+    order_id: student?.order_id ?? null,
+    status: "active",
+    created_at: student?.created_at ?? new Date().toISOString(),
+    identity: await sha256(`email:${normalizeEmail(session.email)}`),
+  };
 }
 
 function todayBelem(): string {
@@ -517,6 +674,90 @@ async function recordEvent(env: AppEnv, id: string, type: string): Promise<void>
   } else {
     mem.events.add(id);
   }
+}
+
+function normalizeText(value: unknown): string {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+type PayloadItem = {
+  key: string;
+  name: string;
+  orderId: string;
+  parentOrderId: string | null;
+  priceCents: number | null;
+  isBump: boolean;
+};
+
+function productKey(name: string, priceCents: number | null, isBump: boolean): { key: string; name: string } {
+  const n = normalizeText(name);
+  if (n.includes("kit de validacao")) return { key: BUMPS[0].key, name: BUMPS[0].name };
+  if (n.includes("planilha financeira")) return { key: BUMPS[1].key, name: BUMPS[1].name };
+  if (n.includes("codigo aguia")) return { key: PRINCIPAL.key, name: PRINCIPAL.name };
+  if (priceCents === BUMPS[0].priceCents) return { key: BUMPS[0].key, name: BUMPS[0].name };
+  if (priceCents === BUMPS[1].priceCents) return { key: BUMPS[1].key, name: BUMPS[1].name };
+  if (isBump && name) return { key: `bump-${n.replace(/[^a-z0-9]+/g, "-")}`, name };
+  return { key: PRINCIPAL.key, name: name || PRINCIPAL.name };
+}
+
+function centsOf(value: unknown): number | null {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  // Kiwify manda centavos nos campos de cobrança. Valor pequeno com
+  // decimal é tratado como reais e convertido.
+  return Number.isInteger(n) ? n : Math.round(n * 100);
+}
+
+// Itens da compra: principal e order bumps. A Kiwify pode mandar cada
+// bump como pedido próprio do mesmo checkout ou listar os itens no
+// payload. Aceitar os dois, identificando pelo nome e pelo preço.
+function parsePayloadItems(payload: Record<string, any>, orderId: string): PayloadItem[] {
+  const parentOrderId =
+    String(payload.parent_order_id ?? payload.main_order_id ?? payload.parent_id ?? "") || null;
+  const rawItems: any[] = [];
+  for (const field of ["products", "items", "order_bumps", "bumps", "Products", "OrderBumps", "order_items"]) {
+    if (Array.isArray(payload[field])) rawItems.push(...payload[field]);
+  }
+  const items: PayloadItem[] = [];
+  const push = (raw: any, forceBump: boolean) => {
+    if (!raw || typeof raw !== "object") return;
+    const product = raw.Product ?? raw.product ?? raw;
+    const name = String(
+      product.product_name ?? product.name ?? product.title ?? raw.product_name ?? raw.name ?? "",
+    );
+    const priceCents = centsOf(
+      raw.charge_amount ?? raw.price_cents ?? raw.amount ?? raw.price ?? product.price,
+    );
+    const isBump = Boolean(
+      forceBump || raw.is_order_bump || raw.order_bump || raw.bump || product.is_order_bump,
+    );
+    const identified = productKey(name, priceCents, isBump);
+    const itemOrderId = String(raw.order_id ?? raw.id ?? orderId);
+    items.push({
+      key: identified.key,
+      name: identified.name,
+      orderId: itemOrderId,
+      parentOrderId: String(raw.parent_order_id ?? raw.main_order_id ?? parentOrderId ?? "") || null,
+      priceCents,
+      isBump: identified.key !== PRINCIPAL.key,
+    });
+  };
+  if (rawItems.length) {
+    for (const raw of rawItems) push(raw, false);
+  } else {
+    push(payload.Product ?? payload.product ?? { product_name: payload.product_name ?? "" }, false);
+  }
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const id = `${item.key}:${item.orderId}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
 }
 
 async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
@@ -574,23 +815,70 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
 
   // Revogação primeiro: evento de reembolso, chargeback ou cancelamento
   // nunca pode cair no ramo de compra paga pelo order_status.
+  // Reembolso de bump revoga só o bump. Reembolso do principal revoga
+  // tudo, principal e bumps do mesmo comprador.
+  const customer = payload.Customer ?? payload.customer ?? {};
+  const email = normalizeEmail(customer.email ?? payload.customer_email ?? payload.email ?? "");
+  const name = customer.full_name ?? customer.name ?? payload.customer_name ?? null;
+  const items = parsePayloadItems(payload, orderId);
+  const bumpKeys = items.filter((i) => i.isBump).map((i) => i.key);
+  const hasPrincipal = items.some((i) => !i.isBump);
   let result: Record<string, unknown>;
   if (REVOKED_EVENTS.includes(type) || ["refunded", "chargedback"].includes(payload.order_status)) {
-    result = { ok: true, revoked: await setStatusByOrder(env, orderId, "revoked") };
-  } else if (APPROVED_EVENTS.includes(type) || payload.order_status === "paid") {
-    const existing = await studentByOrder(env, orderId);
-    if (existing) {
-      if (existing.status !== "active") await setStatusByOrder(env, orderId, "active");
-      result = { ok: true, created: false, duplicated: true };
+    if (!hasPrincipal && bumpKeys.length) {
+      let revokedCount = await revokeEntitlements(env, { email, orderId, productKeys: bumpKeys });
+      if (revokedCount === 0 && email) {
+        revokedCount = await revokeEntitlements(env, { email, productKeys: bumpKeys });
+      }
+      result = { ok: true, revoked: revokedCount > 0, scope: "bump", bumps: bumpKeys };
     } else {
-      const customer = payload.Customer ?? payload.customer ?? {};
-      await createStudent(env, {
-        email: customer.email ?? payload.customer_email ?? payload.email ?? null,
-        name: customer.full_name ?? customer.name ?? payload.customer_name ?? null,
+      const legacyRevoked = await setStatusByOrder(env, orderId, "revoked");
+      const student = await studentByOrder(env, orderId);
+      const revokedCount = await revokeEntitlements(env, {
+        email: email || student?.email || null,
         orderId,
+        parentOrderId: orderId,
+        productKeys: [PRINCIPAL.key, ...BUMPS.map((b) => b.key)],
       });
-      result = { ok: true, created: true };
+      result = {
+        ok: true,
+        revoked: legacyRevoked || revokedCount > 0,
+        scope: "all",
+        bumps: BUMPS.map((b) => b.key),
+      };
     }
+  } else if (APPROVED_EVENTS.includes(type) || payload.order_status === "paid") {
+    let created = false;
+    if (hasPrincipal) {
+      const existing = await studentByOrder(env, orderId);
+      if (existing) {
+        if (existing.status !== "active") await setStatusByOrder(env, orderId, "active");
+      } else {
+        await createStudent(env, { email: email || null, name, orderId });
+        created = true;
+      }
+    }
+    const granted: string[] = [];
+    for (const item of items) {
+      const changed = await upsertEntitlement(env, {
+        email,
+        productKey: item.key,
+        productName: item.name,
+        orderId: item.orderId,
+        parentOrderId: item.parentOrderId ?? (item.isBump && hasPrincipal ? orderId : null),
+        priceCents: item.priceCents,
+        status: "active",
+      });
+      if (changed) granted.push(item.key);
+      if (item.isBump && changed) created = true;
+    }
+    result = {
+      ok: true,
+      created,
+      duplicated: !created,
+      bumps: bumpKeys,
+      entitlements: items.map((i) => i.key),
+    };
   } else {
     result = { ok: true, ignored: type || "sem tipo" };
   }
@@ -618,9 +906,10 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       emailConfigured: emailConfigured(env),
       previewDebug: debug,
     };
-    const student = await activeStudentByEmail(env, email);
+    const access = await appAccessByEmail(env, email);
     // Resposta genérica de propósito: não confirma se o e-mail comprou.
-    if (!student) return json(base);
+    // Principal ativo ou bump ativo recebe código.
+    if (!access) return json(base);
     const existing = await getLoginCode(env, email);
     if (
       existing &&
@@ -672,9 +961,9 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       else await saveLoginCode(env, record);
       return json({ error: generic }, 401);
     }
-    const student = await activeStudentByEmail(env, email);
+    const access = await appAccessByEmail(env, email);
     await deleteLoginCode(env, email);
-    if (!student) return json({ error: "Acesso revogado." }, 403);
+    if (!access) return json({ error: "Acesso revogado." }, 403);
     const token = newSessionToken();
     await saveSession(env, {
       token_hash: await sha256(token),
@@ -682,7 +971,7 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
       created_at: new Date().toISOString(),
     });
-    return json({ ok: true, session: token, name: student.name, storage: env.DB ? "d1" : "memory-preview" });
+    return json({ ok: true, session: token, name: access.name, storage: env.DB ? "d1" : "memory-preview" });
   }
 
   if (path === "/api/app/logout" && request.method === "POST") {
@@ -698,7 +987,13 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       return json({ error: "Não autorizado." }, 401);
     }
     const body = (await request.json().catch(() => ({}))) as {
-      students?: { email?: string; name?: string; orderId?: string; status?: string }[];
+      students?: {
+        email?: string;
+        name?: string;
+        orderId?: string;
+        status?: string;
+        bumps?: string[];
+      }[];
     };
     const list = Array.isArray(body.students) ? body.students.slice(0, 500) : [];
     let imported = 0;
@@ -709,7 +1004,30 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
         skipped += 1;
         continue;
       }
+      const orderId = item.orderId ?? `import-${email}`;
       await upsertStudent(env, { email, name: item.name, orderId: item.orderId, status: item.status });
+      await upsertEntitlement(env, {
+        email,
+        productKey: PRINCIPAL.key,
+        productName: PRINCIPAL.name,
+        orderId,
+        priceCents: PRINCIPAL.priceCents,
+        status: item.status === "revoked" ? "revoked" : "active",
+      });
+      for (const bumpName of item.bumps ?? []) {
+        const identified = productKey(String(bumpName), null, true);
+        const bump = BUMPS.find((b) => b.key === identified.key);
+        if (!bump) continue;
+        await upsertEntitlement(env, {
+          email,
+          productKey: bump.key,
+          productName: bump.name,
+          orderId: `${orderId}:${bump.key}`,
+          parentOrderId: orderId,
+          priceCents: bump.priceCents,
+          status: item.status === "revoked" ? "revoked" : "active",
+        });
+      }
       imported += 1;
     }
     return json({ ok: true, imported, skipped });
@@ -754,6 +1072,10 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     }
     const done = days.filter((d) => d.checkin).length;
     const level = LEVELS[Math.min(LEVELS.length - 1, Math.floor(done / 7))];
+    const entitlements = student.email ? await entitlementsByEmail(env, student.email) : [];
+    const activeKeys = new Set(
+      entitlements.filter((e) => e.status === "active").map((e) => e.product_key),
+    );
     return json({
       ok: true,
       name: student.name,
@@ -763,6 +1085,19 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       days,
       plan,
       progress: { diasFeitos: done, nivel: level },
+      principal: { key: PRINCIPAL.key, name: PRINCIPAL.name, owned: activeKeys.has(PRINCIPAL.key) },
+      bumps: BUMPS.map((b) => ({
+        key: b.key,
+        name: b.name,
+        priceCents: b.priceCents,
+        owned: activeKeys.has(b.key),
+      })),
+      entitlements: entitlements.map((e) => ({
+        key: e.product_key,
+        name: e.product_name,
+        orderId: e.order_id,
+        status: e.status,
+      })),
       storage: env.DB ? "d1" : "memory-preview",
     });
   }
@@ -935,6 +1270,9 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <div class="card"><p class="kicker">Livro</p><h2>O Código Águia, 12 capítulos</h2>
 <p>Acompanhe a trilha capítulo a capítulo. A leitura completa segue na área de membros da compra.</p>
 <div id="chapters"></div></div>
+<div class="card flat"><p class="kicker">Seus extras</p><h2>Order bumps no app</h2>
+<p>Quem comprou bump no checkout entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
+<div id="bumps"></div></div>
 </div>
 
 <div class="panel" id="panel-progresso" role="tabpanel">
@@ -1010,6 +1348,8 @@ async function load(){
   renderChallenge(s.progress.diasFeitos);
   $("chapters").innerHTML=s.chapters.map((c,i)=>'<div class="chapter"><div class="num">'+(i+1)+"</div><p></p></div>").join("");
   [...$("chapters").querySelectorAll("p")].forEach((el,i)=>el.textContent=s.chapters[i]);
+  $("bumps").innerHTML=(s.bumps||[]).map(b=>'<div class="chapter"><div class="num">'+(b.owned?"✓":"○")+'</div><div><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra.":"Não consta neste e-mail.")+"</p></div></div>").join("");
+  [...$("bumps").querySelectorAll(".chapter p:first-child")].forEach((el,i)=>el.textContent=s.bumps[i].name);
   const days=[...(s.days||[])].sort((a,b)=>String(b.day).localeCompare(String(a.day)));
   $("history").innerHTML=days.length?days.map(d=>"<p><b>"+d.day+"</b> · "+(d.checkin?"check-in feito":"sem check-in")+(d.weakDay?" · dia fraco":"")+"</p>").join(""):"<p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p>";
   const today=s.days.find(d=>d.day===s.day);
