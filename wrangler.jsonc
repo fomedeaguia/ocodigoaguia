@@ -4,22 +4,11 @@
   "compatibility_date": "2026-08-20",
   "compatibility_flags": ["nodejs_compat"],
   "main": "./src/server.ts",
-  "assets": {
-    "directory": "./dist/client",
-    "binding": "ASSETS"
-  },
-  // App Código Águia: D1 dos alunos criado em 20/dez/2026.
-  // Segredos KIWIFY_WEBHOOK_TOKEN, APP_OWNER_SECRET e RESEND_API_KEY vão no
-  // Worker, nunca aqui. APP_EMAIL_DEBUG=1 só em prévia local, nunca em produção.
-  "vars": {
-    "APP_EMAIL_FROM": "app@ocodigoaguia.com.br"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "codigo-aguia-app",
-      "database_id": "4d8ef022-a112-41b6-8b9e-c511edcf1896",
-      "migrations_dir": "migrations"
-    }
-  ]
+  "assets": { "directory": "./dist/client", "binding": "ASSETS" },
+  "vars": { "APP_EMAIL_FROM": "app@ocodigoaguia.com.br" },
+  "d1_databases": [{ "binding": "DB", "database_name": "codigo-aguia-app", "database_id": "4d8ef022-a112-41b6-8b9e-c511edcf1896", "migrations_dir": "migrations" }],
+  "previews": {
+    "vars": { "APP_EMAIL_FROM": "app@ocodigoaguia.com.br" },
+    "d1_databases": [{ "binding": "DB", "database_name": "codigo-aguia-app", "database_id": "4d8ef022-a112-41b6-8b9e-c511edcf1896", "migrations_dir": "migrations" }]
+  }
 }
