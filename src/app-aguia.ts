@@ -6,6 +6,9 @@
 // Worker. Acesso do aluno: e-mail da compra + código de confirmação enviado
 // para esse e-mail. Sem serviço de e-mail ligado, só a prévia com
 // APP_EMAIL_DEBUG=1 mostra o código de teste na tela, sem fingir envio real.
+// No primeiro acesso, depois do código, o aluno pode criar senha para
+// entrar depois com e-mail e senha. Senha só com hash PBKDF2 e salt,
+// nunca texto puro. Código por e-mail segue como recuperação e troca.
 
 type D1 = {
   prepare: (sql: string) => {
@@ -44,9 +47,21 @@ type Session = {
   email: string;
   expires_at: string;
   created_at: string;
+  auth_method?: string | null;
 };
 
-type AuthedStudent = Student & { identity: string };
+type PasswordRecord = {
+  email: string;
+  salt: string;
+  password_hash: string;
+  iterations: number;
+  attempts: number;
+  locked_until: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type AuthedStudent = Student & { identity: string; authMethod: string | null };
 
 type Student = {
   code: string;
@@ -115,11 +130,17 @@ const mem = {
   loginCodes: new Map<string, LoginCode>(),
   sessions: new Map<string, Session>(),
   entitlements: new Map<string, Entitlement>(),
+  passwords: new Map<string, PasswordRecord>(),
 };
 
 const LOGIN_CODE_TTL_MS = 10 * 60 * 1000;
 const LOGIN_CODE_COOLDOWN_MS = 60 * 1000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const PASSWORD_ITERATIONS = 100_000;
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MAX_ATTEMPTS = 5;
+const PASSWORD_LOCK_MS = 15 * 60 * 1000;
+const GENERIC_PASSWORD_MESSAGE = "E-mail ou senha inválidos. Confira e tente de novo, ou entre com o código enviado para o e-mail da compra.";
 const GENERIC_EMAIL_MESSAGE =
   "Se esse e-mail tiver uma compra ativa do Código Águia, enviamos um código de confirmação para ele. Confira a caixa de entrada e o spam.";
 
@@ -232,6 +253,34 @@ function newSessionToken(): string {
     .join("");
 }
 
+function bytesToHex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(new ArrayBuffer(Math.floor(hex.length / 2)));
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+// PBKDF2-HMAC-SHA256 com salt aleatório por aluno. O banco guarda só
+// salt, hash e iterações. Senha em texto puro nunca é salva nem logada.
+async function passwordHash(password: string, saltHex: string, iterations: number): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: hexToBytes(saltHex), iterations },
+    key,
+    256,
+  );
+  return bytesToHex(new Uint8Array(bits));
+}
+
 async function loginCodeHash(env: AppEnv, email: string, code: string): Promise<string> {
   return sha256(`${email}:${code}:${env.APP_OWNER_SECRET ?? ""}`);
 }
@@ -289,8 +338,12 @@ async function ensureSchema(env: AppEnv): Promise<void> {
     ),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS app_entitlements_email_idx ON app_entitlements (email)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS app_entitlements_order_idx ON app_entitlements (order_id)"),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_passwords (email TEXT PRIMARY KEY, salt TEXT NOT NULL, password_hash TEXT NOT NULL, iterations INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, locked_until TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    ),
   ]);
   await healEventsTable(env);
+  await healSessionsTable(env);
 }
 
 // Autocura: se app_events já existia no D1 com colunas diferentes das
@@ -325,6 +378,20 @@ async function healEventsTable(env: AppEnv): Promise<void> {
   } catch {
     // Corrida entre isolates reconstruindo ao mesmo tempo: quem perde
     // segue com a tabela já corrigida pelo outro.
+  }
+}
+
+// Sessões antigas não têm auth_method. A coluna separa sessão nascida do
+// código por e-mail, que pode criar ou trocar senha, de sessão de senha.
+async function healSessionsTable(env: AppEnv): Promise<void> {
+  if (!env.DB) return;
+  try {
+    const info = await env.DB.prepare("PRAGMA table_info(app_sessions)").all<{ name: string }>();
+    if (!info.results.some((c) => c.name === "auth_method")) {
+      await env.DB.prepare("ALTER TABLE app_sessions ADD COLUMN auth_method TEXT").run();
+    }
+  } catch {
+    // Corrida entre isolates: quem perde segue com a coluna já criada.
   }
 }
 
@@ -555,9 +622,9 @@ async function saveSession(env: AppEnv, record: Session): Promise<void> {
   if (env.DB) {
     await ensureSchema(env);
     await env.DB.prepare(
-      "INSERT INTO app_sessions (token_hash, email, expires_at, created_at) VALUES (?, ?, ?, ?)",
+      "INSERT INTO app_sessions (token_hash, email, expires_at, created_at, auth_method) VALUES (?, ?, ?, ?, ?)",
     )
-      .bind(record.token_hash, record.email, record.expires_at, record.created_at)
+      .bind(record.token_hash, record.email, record.expires_at, record.created_at, record.auth_method ?? null)
       .run();
   } else {
     mem.sessions.set(record.token_hash, record);
@@ -579,6 +646,79 @@ async function deleteSession(env: AppEnv, tokenHash: string): Promise<void> {
   } else {
     mem.sessions.delete(tokenHash);
   }
+}
+
+async function getPassword(env: AppEnv, email: string): Promise<PasswordRecord | null> {
+  const normalized = normalizeEmail(email);
+  if (env.DB) {
+    await ensureSchema(env);
+    return env.DB.prepare("SELECT * FROM app_passwords WHERE lower(email) = ?")
+      .bind(normalized)
+      .first<PasswordRecord>();
+  }
+  return mem.passwords.get(normalized) ?? null;
+}
+
+async function savePassword(env: AppEnv, record: PasswordRecord): Promise<void> {
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare(
+      "INSERT INTO app_passwords (email, salt, password_hash, iterations, attempts, locked_until, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET salt = excluded.salt, password_hash = excluded.password_hash, iterations = excluded.iterations, attempts = excluded.attempts, locked_until = excluded.locked_until, updated_at = excluded.updated_at",
+    )
+      .bind(
+        record.email,
+        record.salt,
+        record.password_hash,
+        record.iterations,
+        record.attempts,
+        record.locked_until,
+        record.created_at,
+        record.updated_at,
+      )
+      .run();
+  } else {
+    mem.passwords.set(record.email, record);
+  }
+}
+
+async function deletePasswordAndSessions(env: AppEnv, email: string): Promise<void> {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return;
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM app_passwords WHERE lower(email) = ?").bind(normalized),
+      env.DB.prepare("DELETE FROM app_sessions WHERE lower(email) = ?").bind(normalized),
+      env.DB.prepare("DELETE FROM app_login_codes WHERE lower(email) = ?").bind(normalized),
+    ]);
+  } else {
+    mem.passwords.delete(normalized);
+    for (const [hash, session] of mem.sessions) {
+      if (normalizeEmail(session.email) === normalized) mem.sessions.delete(hash);
+    }
+    mem.loginCodes.delete(normalized);
+  }
+}
+
+// Reembolso que deixa o e-mail sem nenhum acesso ativo corta sessão,
+// código pendente e senha. Se outro produto ativo sobra, nada cai.
+async function cutAccessIfRevoked(env: AppEnv, email: string | null | undefined): Promise<void> {
+  const normalized = normalizeEmail(email ?? "");
+  if (!normalized) return;
+  if (await appAccessByEmail(env, normalized)) return;
+  await deletePasswordAndSessions(env, normalized);
+}
+
+async function createSession(env: AppEnv, email: string, authMethod: string): Promise<string> {
+  const token = newSessionToken();
+  await saveSession(env, {
+    token_hash: await sha256(token),
+    email: normalizeEmail(email),
+    expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
+    created_at: new Date().toISOString(),
+    auth_method: authMethod,
+  });
+  return token;
 }
 
 async function upsertStudent(
@@ -633,6 +773,7 @@ async function requireStudent(env: AppEnv, request: Request): Promise<AuthedStud
     status: "active",
     created_at: student?.created_at ?? new Date().toISOString(),
     identity: await sha256(`email:${normalizeEmail(session.email)}`),
+    authMethod: session.auth_method ?? null,
   };
 }
 
@@ -830,6 +971,7 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
       if (revokedCount === 0 && email) {
         revokedCount = await revokeEntitlements(env, { email, productKeys: bumpKeys });
       }
+      await cutAccessIfRevoked(env, email);
       result = { ok: true, revoked: revokedCount > 0, scope: "bump", bumps: bumpKeys };
     } else {
       const legacyRevoked = await setStatusByOrder(env, orderId, "revoked");
@@ -840,6 +982,7 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
         parentOrderId: orderId,
         productKeys: [PRINCIPAL.key, ...BUMPS.map((b) => b.key)],
       });
+      await cutAccessIfRevoked(env, email || student?.email || null);
       result = {
         ok: true,
         revoked: legacyRevoked || revokedCount > 0,
@@ -964,14 +1107,104 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     const access = await appAccessByEmail(env, email);
     await deleteLoginCode(env, email);
     if (!access) return json({ error: "Acesso revogado." }, 403);
-    const token = newSessionToken();
-    await saveSession(env, {
-      token_hash: await sha256(token),
-      email,
-      expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
-      created_at: new Date().toISOString(),
+    const token = await createSession(env, email, "email-code");
+    const hasPassword = Boolean(await getPassword(env, email));
+    return json({
+      ok: true,
+      session: token,
+      name: access.name,
+      hasPassword,
+      // Primeiro acesso: a tela oferece criar senha, sem travar quem
+      // preferir seguir só com código por e-mail.
+      needsPasswordSetup: !hasPassword,
+      canChangePassword: true,
+      storage: env.DB ? "d1" : "memory-preview",
     });
-    return json({ ok: true, session: token, name: access.name, storage: env.DB ? "d1" : "memory-preview" });
+  }
+
+  if (path === "/api/app/password/login" && request.method === "POST") {
+    const body = (await request.json().catch(() => ({}))) as { email?: string; password?: string };
+    const email = normalizeEmail(body.email);
+    const password = String(body.password ?? "");
+    const generic = () => json({ error: GENERIC_PASSWORD_MESSAGE }, 401);
+    if (!isEmail(email) || !password) return generic();
+    const [access, record] = await Promise.all([appAccessByEmail(env, email), getPassword(env, email)]);
+    if (!access || !record) {
+      // Mesmo custo de hash do caminho real, sem confirmar se o e-mail
+      // comprou, se tem senha ou se foi revogado.
+      await passwordHash(password, "00".repeat(16), PASSWORD_ITERATIONS);
+      return generic();
+    }
+    if (record.locked_until && Date.parse(record.locked_until) > Date.now()) return generic();
+    const expected = await passwordHash(password, record.salt, record.iterations);
+    if (!timingSafeEqual(expected, record.password_hash)) {
+      record.attempts += 1;
+      if (record.attempts >= PASSWORD_MAX_ATTEMPTS) {
+        record.attempts = 0;
+        record.locked_until = new Date(Date.now() + PASSWORD_LOCK_MS).toISOString();
+      }
+      record.updated_at = new Date().toISOString();
+      await savePassword(env, record);
+      return generic();
+    }
+    if (record.attempts || record.locked_until) {
+      record.attempts = 0;
+      record.locked_until = null;
+      record.updated_at = new Date().toISOString();
+      await savePassword(env, record);
+    }
+    const token = await createSession(env, email, "password");
+    return json({
+      ok: true,
+      session: token,
+      name: access.name,
+      hasPassword: true,
+      needsPasswordSetup: false,
+      storage: env.DB ? "d1" : "memory-preview",
+    });
+  }
+
+  if (path === "/api/app/password/set" && request.method === "POST") {
+    const authed = await requireStudent(env, request);
+    if (authed instanceof Response) return authed;
+    const body = (await request.json().catch(() => ({}))) as {
+      password?: string;
+      currentPassword?: string;
+    };
+    const password = String(body.password ?? "");
+    if (password.length < PASSWORD_MIN_LENGTH) {
+      return json({ error: `Crie uma senha com pelo menos ${PASSWORD_MIN_LENGTH} caracteres.` }, 400);
+    }
+    const email = normalizeEmail(authed.email ?? "");
+    const existing = await getPassword(env, email);
+    // Criar no primeiro acesso e trocar depois do código por e-mail,
+    // que é a recuperação. Sessão nascida de senha só troca informando
+    // a senha atual.
+    if (existing && authed.authMethod !== "email-code") {
+      const current = String(body.currentPassword ?? "");
+      const expected = current
+        ? await passwordHash(current, existing.salt, existing.iterations)
+        : "";
+      if (!current || !timingSafeEqual(expected, existing.password_hash)) {
+        return json(
+          { error: "Informe a senha atual para trocar, ou entre com o código do e-mail para recuperar." },
+          401,
+        );
+      }
+    }
+    const now = new Date().toISOString();
+    const salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+    await savePassword(env, {
+      email,
+      salt,
+      password_hash: await passwordHash(password, salt, PASSWORD_ITERATIONS),
+      iterations: PASSWORD_ITERATIONS,
+      attempts: 0,
+      locked_until: null,
+      created_at: existing?.created_at ?? now,
+      updated_at: now,
+    });
+    return json({ ok: true, hasPassword: true, created: !existing });
   }
 
   if (path === "/api/app/logout" && request.method === "POST") {
@@ -1079,6 +1312,8 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     return json({
       ok: true,
       name: student.name,
+      email: student.email,
+      hasPassword: student.email ? Boolean(await getPassword(env, student.email)) : false,
       day,
       frase: fraseDoDia(day),
       chapters: CHAPTERS,
@@ -1223,11 +1458,24 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <section id="login" class="card">
 <p class="kicker">Acesso do aluno</p>
 <h2>Entre com o e-mail da compra</h2>
-<p>Enviamos um código de confirmação para esse e-mail. Sem código da Kiwify e sem número do pedido.</p>
+<p>Na primeira vez, enviamos um código de confirmação para esse e-mail e você pode criar uma senha. Depois, entre com e-mail e senha. Esqueceu a senha, o código do e-mail recupera.</p>
 <div id="emailStep">
 <label for="email">E-mail usado na compra</label>
 <input id="email" type="email" autocomplete="email" placeholder="seu@email.com">
-<button id="requestCode">Receber código no e-mail</button>
+<label for="loginPassword">Senha, se você já criou</label>
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha do app">
+<button id="passwordLogin">Entrar com e-mail e senha</button>
+<button id="requestCode" class="secondary">Primeira vez ou esqueci a senha. Receber código no e-mail</button>
+</div>
+<div id="passwordStep" class="hidden">
+<h3>Crie sua senha do app</h3>
+<p>Com ela, você entra depois com e-mail e senha, sem esperar código. Mínimo de 8 caracteres.</p>
+<label for="newPassword">Nova senha</label>
+<input id="newPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+<label for="newPassword2">Repita a senha</label>
+<input id="newPassword2" type="password" autocomplete="new-password" placeholder="Repita para confirmar">
+<button id="createPassword">Criar senha e entrar</button>
+<button id="skipPassword" class="secondary">Agora não, entrar só com o código</button>
 </div>
 <div id="codeStep" class="hidden">
 <label for="confirmCode">Código de confirmação, 6 dígitos</label>
@@ -1283,6 +1531,15 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <p class="note">De Pombo até Águia-real. Nome real, desenho nosso, sem foto real.</p></div>
 <div class="card flat history"><h2>Histórico</h2><div id="history"><p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p></div>
 <button id="logout" class="secondary">Sair</button></div>
+<div class="card flat"><p class="kicker">Conta</p><h2>Senha do app</h2>
+<p id="passwordStatus" class="note">Entre depois com e-mail e senha. Esqueceu, o código enviado para o e-mail da compra recupera e permite trocar.</p>
+<label for="currentPassword">Senha atual, só para trocar já logado com senha</label>
+<input id="currentPassword" type="password" autocomplete="current-password" placeholder="Senha atual">
+<label for="changePassword">Nova senha</label>
+<input id="changePassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+<label for="changePassword2">Repita a nova senha</label>
+<input id="changePassword2" type="password" autocomplete="new-password" placeholder="Repita para confirmar">
+<button id="savePassword" class="secondary">Salvar senha</button><p class="msg" id="passwordMsg"></p></div>
 </div>
 </section></main>
 
@@ -1342,6 +1599,7 @@ async function load(){
   const s=await api("/api/app/state");
   $("login").classList.add("hidden");$("app").classList.remove("hidden");$("tabs").classList.remove("hidden");
   $("frase").textContent=s.frase;
+  $("passwordStatus").textContent=s.hasPassword?"Senha criada. Você já pode entrar com e-mail e senha. Para trocar, informe a atual ou entre com o código do e-mail.":"Você ainda não criou senha. Crie aqui para entrar depois com e-mail e senha.";
   $("doneCount").textContent=s.progress.diasFeitos;
   $("levelName").textContent=s.progress.nivel;
   renderEvolution(s.progress.nivel);
@@ -1358,8 +1616,12 @@ async function load(){
   const fromHash=(location.hash||"").replace("#","");
   showTab(document.getElementById("panel-"+fromHash)?fromHash:currentTab);
 }
+$("passwordLogin").onclick=async()=>{try{const d=await api("/api/app/password/login",{method:"POST",body:JSON.stringify({email:$("email").value,password:$("loginPassword").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}};
 $("requestCode").onclick=async()=>{try{const d=await api("/api/app/email/request",{method:"POST",body:JSON.stringify({email:$("email").value})});$("emailStep").classList.add("hidden");$("codeStep").classList.remove("hidden");let m=d.message;if(d.debugCode)m+=" Código de teste: "+d.debugCode;else if(!d.emailConfigured)m+=" Atenção: envio de e-mail ainda não ligado nesta prévia.";$("loginMsg").textContent=m;$("confirmCode").focus()}catch(e){$("loginMsg").textContent=e.message}};
-$("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);if(d.needsPasswordSetup){$("codeStep").classList.add("hidden");$("passwordStep").classList.remove("hidden");$("loginMsg").textContent="Código confirmado. Crie sua senha ou entre agora sem senha.";$("newPassword").focus();return}await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("createPassword").onclick=async()=>{if($("newPassword").value.length<8){$("loginMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("newPassword").value!==$("newPassword2").value){$("loginMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("newPassword").value})});$("newPassword").value="";$("newPassword2").value="";await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("skipPassword").onclick=async()=>{try{await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("savePassword").onclick=async()=>{if($("changePassword").value.length<8){$("passwordMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("changePassword").value!==$("changePassword2").value){$("passwordMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("changePassword").value,currentPassword:$("currentPassword").value})});$("currentPassword").value="";$("changePassword").value="";$("changePassword2").value="";$("passwordMsg").textContent="Senha salva. Na próxima, entre com e-mail e senha.";await load();showTab("progresso")}catch(e){$("passwordMsg").textContent=e.message}};
 $("backEmail").onclick=()=>{$("codeStep").classList.add("hidden");$("emailStep").classList.remove("hidden");$("loginMsg").textContent=""};
 $("saveDay").onclick=async()=>{
   const missing=[];

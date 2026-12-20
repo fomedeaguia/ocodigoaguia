@@ -95,6 +95,13 @@ check(
     appHtml.includes("nunca trava o app"),
 );
 check(
+  "tela oferece senha no primeiro acesso e login com e-mail e senha",
+  appHtml.includes("Entrar com e-mail e senha") &&
+    appHtml.includes("Crie sua senha do app") &&
+    appHtml.includes("Agora não, entrar só com o código") &&
+    appHtml.includes("Senha do app"),
+);
+check(
   "layout preto e dourado com aves desenhadas em adesivo",
   appHtml.includes("hero-bird") &&
     appHtml.includes("desenhado em adesivo") &&
@@ -157,6 +164,46 @@ check("confirmação certa libera sessão", verify.status === 200 && Boolean(ver
 const session = verify.data.session;
 const auth = { "x-student-session": session };
 
+check(
+  "primeiro acesso oferece criar senha, sem travar",
+  verify.data.needsPasswordSetup === true && verify.data.hasPassword === false,
+);
+
+const passwordBeforeSet = await post("/api/app/password/login", { email, password: "senha-aguia-1" });
+check(
+  "login com senha antes de criar recusa com mensagem genérica",
+  passwordBeforeSet.status === 401 && passwordBeforeSet.data.error.includes("E-mail ou senha inválidos"),
+);
+
+const shortPassword = await post("/api/app/password/set", { password: "curta" }, auth);
+check("senha curta recusa", shortPassword.status === 400);
+
+const setPassword = await post("/api/app/password/set", { password: "senha-aguia-1" }, auth);
+check("cria senha depois do código por e-mail", setPassword.status === 200 && setPassword.data.created === true);
+
+const wrongPassword = await post("/api/app/password/login", { email, password: "senha-errada" });
+const unknownPassword = await post("/api/app/password/login", {
+  email: "ninguem@example.com",
+  password: "senha-aguia-1",
+});
+check(
+  "senha errada e e-mail sem compra têm a mesma mensagem genérica",
+  wrongPassword.status === 401 &&
+    unknownPassword.status === 401 &&
+    wrongPassword.data.error === unknownPassword.data.error,
+);
+
+const passwordLogin = await post("/api/app/password/login", { email, password: "senha-aguia-1" });
+check("entra depois com e-mail e senha", passwordLogin.status === 200 && Boolean(passwordLogin.data.session));
+const passwordAuth = { "x-student-session": passwordLogin.data.session };
+
+const changeWithoutCurrent = await post(
+  "/api/app/password/set",
+  { password: "senha-aguia-2" },
+  passwordAuth,
+);
+check("sessão de senha não troca sem a senha atual", changeWithoutCurrent.status === 401);
+
 const reuse = await post("/api/app/email/verify", { email, code: confirmCode });
 check("código de confirmação não reutiliza", reuse.status === 401);
 
@@ -180,7 +227,7 @@ const state = await fetch(`${base}/api/app/state`, { headers: auth });
 const stateData = await state.json().catch(() => ({}));
 check(
   "estado traz frase, capítulos e progresso",
-  state.status === 200 && Boolean(stateData.frase) && stateData.chapters?.length === 12 && stateData.progress?.diasFeitos >= 1,
+  state.status === 200 && Boolean(stateData.frase) && stateData.chapters?.length === 12 && stateData.progress?.diasFeitos >= 1 && stateData.hasPassword === true,
   `storage=${stateData.storage}`,
 );
 
@@ -253,6 +300,19 @@ check(
   Boolean(planilhaLogin.session) &&
     planilhaLogin.state.bumps.find((b) => b.key === "planilha-financeira-aguia")?.owned === true,
 );
+const planilhaSet = await post(
+  "/api/app/password/set",
+  { password: "senha-planilha-1" },
+  { "x-student-session": planilhaLogin.session },
+);
+const planilhaPasswordLogin = await post("/api/app/password/login", {
+  email: "so.planilha@example.com",
+  password: "senha-planilha-1",
+});
+check(
+  "comprador só de bump cria senha e entra com e-mail e senha",
+  planilhaSet.status === 200 && planilhaPasswordLogin.status === 200 && Boolean(planilhaPasswordLogin.data.session),
+);
 const planilhaRefund = await webhook({
   order_id: `${orderId}-so-planilha`,
   order_status: "refunded",
@@ -263,9 +323,13 @@ const planilhaRefund = await webhook({
 const planilhaAfter = await fetch(`${base}/api/app/state`, {
   headers: { "x-student-session": planilhaLogin.session },
 });
+const planilhaPasswordAfter = await post("/api/app/password/login", {
+  email: "so.planilha@example.com",
+  password: "senha-planilha-1",
+});
 check(
-  "reembolso do bump sozinho corta o acesso",
-  planilhaRefund.data.scope === "bump" && planilhaAfter.status === 403,
+  "reembolso do bump sozinho corta acesso, sessão e senha",
+  planilhaRefund.data.scope === "bump" && [401, 403].includes(planilhaAfter.status) && planilhaPasswordAfter.status === 401,
 );
 const tudoOrder = `${orderId}-tudo`;
 await webhook({
@@ -292,19 +356,56 @@ const tudoAfter = await fetch(`${base}/api/app/state`, {
 const tudoRequest = await post("/api/app/email/request", { email: "tudo@example.com" });
 check(
   "reembolso do principal revoga tudo, bump junto",
-  tudoRefund.data.scope === "all" && tudoAfter.status === 403 && !tudoRequest.data.debugCode,
+  tudoRefund.data.scope === "all" && [401, 403].includes(tudoAfter.status) && !tudoRequest.data.debugCode,
+);
+
+// Recuperação: código por e-mail permite trocar a senha esquecida.
+const recoveryRequest = await post("/api/app/email/request", { email });
+const recoveryVerify = await post("/api/app/email/verify", {
+  email,
+  code: recoveryRequest.data.debugCode,
+});
+const recoverySet = await post(
+  "/api/app/password/set",
+  { password: "senha-aguia-2" },
+  { "x-student-session": recoveryVerify.data.session },
+);
+const oldPasswordAfterRecovery = await post("/api/app/password/login", {
+  email,
+  password: "senha-aguia-1",
+});
+const newPasswordAfterRecovery = await post("/api/app/password/login", {
+  email,
+  password: "senha-aguia-2",
+});
+check(
+  "código por e-mail recupera e troca a senha, antiga cai",
+  recoveryVerify.status === 200 &&
+    recoveryVerify.data.hasPassword === true &&
+    recoverySet.status === 200 &&
+    oldPasswordAfterRecovery.status === 401 &&
+    newPasswordAfterRecovery.status === 200,
 );
 
 const refund = await webhook({ order_id: orderId, order_status: "refunded", webhook_event_type: "order_refunded" });
 check("reembolso revoga", refund.status === 200 && refund.data.revoked === true);
 
 const afterRefund = await fetch(`${base}/api/app/state`, { headers: auth });
-check("sessão revogada após reembolso", afterRefund.status === 403);
+check("sessão revogada após reembolso", [401, 403].includes(afterRefund.status));
 
 const requestAfterRefund = await post("/api/app/email/request", { email });
 check(
   "e-mail revogado não recebe código, resposta genérica",
   requestAfterRefund.status === 200 && !requestAfterRefund.data.debugCode,
+);
+
+const passwordAfterRefund = await post("/api/app/password/login", {
+  email,
+  password: "senha-aguia-2",
+});
+check(
+  "reembolso corta a senha junto com a sessão",
+  passwordAfterRefund.status === 401 && passwordAfterRefund.data.error.includes("E-mail ou senha inválidos"),
 );
 
 // Segundo formato possível do teste da Kiwify: payload aninhado em data,
