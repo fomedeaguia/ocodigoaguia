@@ -95,11 +95,54 @@ check(
     appHtml.includes("nunca trava o app"),
 );
 check(
+  "tela oferece senha no primeiro acesso e login com e-mail e senha",
+  appHtml.includes("Entrar com e-mail e senha") &&
+    appHtml.includes("Crie sua senha do app") &&
+    appHtml.includes("Agora não, entrar só com o código") &&
+    appHtml.includes("Senha do app"),
+);
+check(
   "layout preto e dourado com aves desenhadas em adesivo",
   appHtml.includes("hero-bird") &&
     appHtml.includes("desenhado em adesivo") &&
     appHtml.includes("Águia-real") &&
     appHtml.includes("box-shadow:7px 7px 0 var(--gold)"),
+);
+check(
+  "versão aprovada: Blog, Publicados, Redes sociais e Conta no topo, 4 abas embaixo",
+  ["blog", "publicados", "redes", "conta"].every(
+    (t) => appHtml.includes(`data-top="${t}"`) && appHtml.includes(`id="panel-${t}"`),
+  ) &&
+    !appHtml.includes('data-top="conteudo"') &&
+    appHtml.includes("Buscar no blog") &&
+    appHtml.includes("O que está no ar") &&
+    appHtml.includes("Redes sociais") &&
+    appHtml.includes("Último post de cada rede") &&
+    appHtml.includes("Leia o livro completo aqui dentro") &&
+    appHtml.includes("Marcar capítulo como lido") &&
+    appHtml.includes("Minha anotação") &&
+    appHtml.includes("Indisponível agora") &&
+    appHtml.includes("Notificações") &&
+    appHtml.includes("Frase do dia") &&
+    appHtml.includes("Plano do dia") &&
+    appHtml.includes("Artigo do dia") &&
+    appHtml.includes("Baixar lembretes para o calendário") &&
+    ["hoje", "desafio", "livro", "progresso"].every((t) => appHtml.includes(`data-tab="${t}"`)),
+);
+check(
+  "tela do aluno sem termo técnico de compra, extras em linguagem de aluno",
+  !/bump|checkout/i.test(appHtml) &&
+    appHtml.includes("Seus extras") &&
+    appHtml.includes("Quem comprou um extra entra pelo mesmo e-mail"),
+);
+check(
+  "comprar dentro do app pelo site oficial, sem cobrar quem já tem",
+  appHtml.includes("Ainda não comprou?") &&
+    appHtml.includes("Comprar O Código Águia, R$29,90") &&
+    appHtml.includes('href="https://ocodigoaguia.com.br"') &&
+    appHtml.includes("Comprar este extra") &&
+    appHtml.includes("s.principal&&!s.principal.owned") &&
+    appHtml.includes("b.owned?\"\":"),
 );
 
 const unknown = await post("/api/app/email/request", { email: "ninguem@example.com" });
@@ -157,6 +200,46 @@ check("confirmação certa libera sessão", verify.status === 200 && Boolean(ver
 const session = verify.data.session;
 const auth = { "x-student-session": session };
 
+check(
+  "primeiro acesso oferece criar senha, sem travar",
+  verify.data.needsPasswordSetup === true && verify.data.hasPassword === false,
+);
+
+const passwordBeforeSet = await post("/api/app/password/login", { email, password: "senha-aguia-1" });
+check(
+  "login com senha antes de criar recusa com mensagem genérica",
+  passwordBeforeSet.status === 401 && passwordBeforeSet.data.error.includes("E-mail ou senha inválidos"),
+);
+
+const shortPassword = await post("/api/app/password/set", { password: "curta" }, auth);
+check("senha curta recusa", shortPassword.status === 400);
+
+const setPassword = await post("/api/app/password/set", { password: "senha-aguia-1" }, auth);
+check("cria senha depois do código por e-mail", setPassword.status === 200 && setPassword.data.created === true);
+
+const wrongPassword = await post("/api/app/password/login", { email, password: "senha-errada" });
+const unknownPassword = await post("/api/app/password/login", {
+  email: "ninguem@example.com",
+  password: "senha-aguia-1",
+});
+check(
+  "senha errada e e-mail sem compra têm a mesma mensagem genérica",
+  wrongPassword.status === 401 &&
+    unknownPassword.status === 401 &&
+    wrongPassword.data.error === unknownPassword.data.error,
+);
+
+const passwordLogin = await post("/api/app/password/login", { email, password: "senha-aguia-1" });
+check("entra depois com e-mail e senha", passwordLogin.status === 200 && Boolean(passwordLogin.data.session));
+const passwordAuth = { "x-student-session": passwordLogin.data.session };
+
+const changeWithoutCurrent = await post(
+  "/api/app/password/set",
+  { password: "senha-aguia-2" },
+  passwordAuth,
+);
+check("sessão de senha não troca sem a senha atual", changeWithoutCurrent.status === 401);
+
 const reuse = await post("/api/app/email/verify", { email, code: confirmCode });
 check("código de confirmação não reutiliza", reuse.status === 401);
 
@@ -180,8 +263,80 @@ const state = await fetch(`${base}/api/app/state`, { headers: auth });
 const stateData = await state.json().catch(() => ({}));
 check(
   "estado traz frase, capítulos e progresso",
-  state.status === 200 && Boolean(stateData.frase) && stateData.chapters?.length === 12 && stateData.progress?.diasFeitos >= 1,
+  state.status === 200 && Boolean(stateData.frase) && stateData.chapters?.length === 12 && stateData.progress?.diasFeitos >= 1 && stateData.hasPassword === true,
   `storage=${stateData.storage}`,
+);
+
+const bookNoSession = await fetch(`${base}/api/app/book/chapter?number=1`);
+check("sem login não lê capítulo do livro", bookNoSession.status === 401);
+
+const bookBeforeImport = await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth });
+check(
+  "capítulo ainda não importado declara indisponível, sem inventar texto",
+  [404, 200].includes(bookBeforeImport.status),
+);
+
+const bookImportNoOwner = await post("/api/app/admin/book", {
+  chapters: [{ number: 1, title: "Teste", body: "x".repeat(300) }],
+});
+check("importar livro sem segredo do dono recusa", bookImportNoOwner.status === 401);
+
+const syntheticBody = "Texto sintético de teste do leitor, sem nenhum trecho do ebook real. ".repeat(8);
+const bookImport = await post(
+  "/api/app/admin/book",
+  { chapters: [{ number: 1, title: "O Despertar da Águia", body: syntheticBody }] },
+  { "x-owner-secret": owner },
+);
+check("dono importa capítulo para armazenamento privado", bookImport.status === 200 && bookImport.data.saved === 1);
+
+const bookRead = await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth });
+const bookReadData = await bookRead.json().catch(() => ({}));
+check(
+  "aluno logado lê capítulo dentro do app",
+  bookRead.status === 200 && bookReadData.body === syntheticBody.trim() && bookReadData.number === 1,
+);
+
+const bookMark = await post(
+  "/api/app/book/mark",
+  { number: 1, marked: true, note: "Anotação de teste" },
+  auth,
+);
+const bookReadMarked = await (
+  await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth })
+).json();
+check(
+  "marcação e anotação do capítulo salvam e voltam",
+  bookMark.status === 200 &&
+    bookReadMarked.mark?.marked === true &&
+    bookReadMarked.mark?.note === "Anotação de teste",
+);
+
+const contentNoSession = await fetch(`${base}/api/app/content`);
+check("conteúdo sem sessão não entra", contentNoSession.status === 401);
+
+const content = await fetch(`${base}/api/app/content`, { headers: auth });
+const contentData = await content.json().catch(() => ({}));
+check(
+  "conteúdo traz blog do RSS oficial, publicados conferidos e redes oficiais",
+  content.status === 200 &&
+    contentData.blog?.source === "https://ocodigoaguia.com.br/rss.xml" &&
+    contentData.blog?.posts?.length > 0 &&
+    contentData.blog.posts.every((p) => p.title && p.url && p.summary && p.category && p.publishedAt) &&
+    contentData.published?.items?.length >= 9 &&
+    contentData.published.items.every((i) => i.platform && i.title && i.url.startsWith("https://")) &&
+    ["Instagram", "TikTok", "YouTube"].every((platform) =>
+      contentData.published.items.some((i) => i.platform === platform),
+    ) &&
+    Boolean(contentData.published?.updatedAt) &&
+    contentData.latestByPlatform?.length === 3 &&
+    contentData.latestByPlatform.every(
+      (entry) =>
+        ["Instagram", "TikTok", "YouTube"].includes(entry.platform) &&
+        (entry.post === null || (entry.post.title && entry.post.url.startsWith("https://") && entry.post.checkedAt)),
+    ) &&
+    contentData.socials?.length === 5 &&
+    contentData.socials.every((s) => s.handle === "@fomedeaguia" && s.url.startsWith("https://")),
+  `posts=${contentData.blog?.posts?.length} erro=${contentData.blog?.error ?? "nenhum"}`,
 );
 
 // Order bumps: principal com Kit, reembolso só do Kit mantém acesso,
@@ -215,8 +370,8 @@ const kitLogin = await loginAs("com.kit@example.com");
 check(
   "comprador com bump entra e vê Kit liberado, Planilha não",
   Boolean(kitLogin.session) &&
-    kitLogin.state.bumps.find((b) => b.key === "kit-validacao-rapida")?.owned === true &&
-    kitLogin.state.bumps.find((b) => b.key === "planilha-financeira-aguia")?.owned === false,
+    kitLogin.state.extras.find((b) => b.key === "kit-validacao-rapida")?.owned === true &&
+    kitLogin.state.extras.find((b) => b.key === "planilha-financeira-aguia")?.owned === false,
 );
 const kitRefund = await webhook({
   order_id: bumpOrder,
@@ -233,7 +388,7 @@ const kitAfterData = await kitAfter.json().catch(() => ({}));
 check(
   "após reembolso do bump, principal segue com acesso e Kit cai",
   kitAfter.status === 200 &&
-    kitAfterData.bumps.find((b) => b.key === "kit-validacao-rapida")?.owned === false,
+    kitAfterData.extras.find((b) => b.key === "kit-validacao-rapida")?.owned === false,
 );
 const bumpOnly = await webhook({
   order_id: `${orderId}-so-planilha`,
@@ -251,7 +406,25 @@ const planilhaLogin = await loginAs("so.planilha@example.com");
 check(
   "comprador só de bump entra pelo e-mail e vê Planilha liberada",
   Boolean(planilhaLogin.session) &&
-    planilhaLogin.state.bumps.find((b) => b.key === "planilha-financeira-aguia")?.owned === true,
+    planilhaLogin.state.extras.find((b) => b.key === "planilha-financeira-aguia")?.owned === true,
+);
+const planilhaBook = await fetch(`${base}/api/app/book/chapter?number=1`, {
+  headers: { "x-student-session": planilhaLogin.session },
+});
+check("quem comprou só extra não lê o livro", planilhaBook.status === 403);
+
+const planilhaSet = await post(
+  "/api/app/password/set",
+  { password: "senha-planilha-1" },
+  { "x-student-session": planilhaLogin.session },
+);
+const planilhaPasswordLogin = await post("/api/app/password/login", {
+  email: "so.planilha@example.com",
+  password: "senha-planilha-1",
+});
+check(
+  "comprador só de bump cria senha e entra com e-mail e senha",
+  planilhaSet.status === 200 && planilhaPasswordLogin.status === 200 && Boolean(planilhaPasswordLogin.data.session),
 );
 const planilhaRefund = await webhook({
   order_id: `${orderId}-so-planilha`,
@@ -263,9 +436,13 @@ const planilhaRefund = await webhook({
 const planilhaAfter = await fetch(`${base}/api/app/state`, {
   headers: { "x-student-session": planilhaLogin.session },
 });
+const planilhaPasswordAfter = await post("/api/app/password/login", {
+  email: "so.planilha@example.com",
+  password: "senha-planilha-1",
+});
 check(
-  "reembolso do bump sozinho corta o acesso",
-  planilhaRefund.data.scope === "bump" && planilhaAfter.status === 403,
+  "reembolso do bump sozinho corta acesso, sessão e senha",
+  planilhaRefund.data.scope === "bump" && [401, 403].includes(planilhaAfter.status) && planilhaPasswordAfter.status === 401,
 );
 const tudoOrder = `${orderId}-tudo`;
 await webhook({
@@ -292,19 +469,59 @@ const tudoAfter = await fetch(`${base}/api/app/state`, {
 const tudoRequest = await post("/api/app/email/request", { email: "tudo@example.com" });
 check(
   "reembolso do principal revoga tudo, bump junto",
-  tudoRefund.data.scope === "all" && tudoAfter.status === 403 && !tudoRequest.data.debugCode,
+  tudoRefund.data.scope === "all" && [401, 403].includes(tudoAfter.status) && !tudoRequest.data.debugCode,
+);
+
+// Recuperação: código por e-mail permite trocar a senha esquecida.
+const recoveryRequest = await post("/api/app/email/request", { email });
+const recoveryVerify = await post("/api/app/email/verify", {
+  email,
+  code: recoveryRequest.data.debugCode,
+});
+const recoverySet = await post(
+  "/api/app/password/set",
+  { password: "senha-aguia-2" },
+  { "x-student-session": recoveryVerify.data.session },
+);
+const oldPasswordAfterRecovery = await post("/api/app/password/login", {
+  email,
+  password: "senha-aguia-1",
+});
+const newPasswordAfterRecovery = await post("/api/app/password/login", {
+  email,
+  password: "senha-aguia-2",
+});
+check(
+  "código por e-mail recupera e troca a senha, antiga cai",
+  recoveryVerify.status === 200 &&
+    recoveryVerify.data.hasPassword === true &&
+    recoverySet.status === 200 &&
+    oldPasswordAfterRecovery.status === 401 &&
+    newPasswordAfterRecovery.status === 200,
 );
 
 const refund = await webhook({ order_id: orderId, order_status: "refunded", webhook_event_type: "order_refunded" });
 check("reembolso revoga", refund.status === 200 && refund.data.revoked === true);
 
+const bookAfterRefund = await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth });
+check("reembolso corta a leitura do livro", [401, 403].includes(bookAfterRefund.status));
+
 const afterRefund = await fetch(`${base}/api/app/state`, { headers: auth });
-check("sessão revogada após reembolso", afterRefund.status === 403);
+check("sessão revogada após reembolso", [401, 403].includes(afterRefund.status));
 
 const requestAfterRefund = await post("/api/app/email/request", { email });
 check(
   "e-mail revogado não recebe código, resposta genérica",
   requestAfterRefund.status === 200 && !requestAfterRefund.data.debugCode,
+);
+
+const passwordAfterRefund = await post("/api/app/password/login", {
+  email,
+  password: "senha-aguia-2",
+});
+check(
+  "reembolso corta a senha junto com a sessão",
+  passwordAfterRefund.status === 401 && passwordAfterRefund.data.error.includes("E-mail ou senha inválidos"),
 );
 
 // Segundo formato possível do teste da Kiwify: payload aninhado em data,

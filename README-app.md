@@ -18,9 +18,9 @@ pedido. O aluno entra com o e-mail usado na compra.
 4. Só depois da confirmação o app libera sessão de 30 dias. Reembolso,
    chargeback ou cancelamento revogam a compra e cortam a sessão.
 
-Limite declarado: o envio real de e-mail ainda não está ligado. O fluxo
-está pronto para o Resend, com segredo `RESEND_API_KEY` e variável
-`APP_EMAIL_FROM` de remetente verificado no domínio. Em prévia local,
+Envio real ligado em 20/dez/2026: Resend com domínio
+ocodigoaguia.com.br verificado, remetente app@ocodigoaguia.com.br,
+segredo `RESEND_API_KEY` no Worker. Em prévia local,
 `APP_EMAIL_DEBUG=1` mostra o código de teste na tela e declara que não
 houve envio real. Nunca ligar `APP_EMAIL_DEBUG` em produção.
 
@@ -31,8 +31,8 @@ houve envio real. Nunca ligar `APP_EMAIL_DEBUG` em produção.
   execução e hora obrigatórios, plano vazio não salva.
 - Plano se, então com gatilho pessoal, os dois lados obrigatórios.
 - Progresso com dias feitos e evolução Pombo até Águia-real.
-- Livro com os 12 capítulos para aluno logado. Texto completo segue na área
-  de membros da compra, não é copiado para o repositório público.
+- Livro completo com os 12 capítulos para aluno logado ativo, texto em
+  armazenamento privado do Worker, nunca no repositório público.
 - Webhook validando a assinatura oficial do Kiwify: HMAC-SHA1 sobre o corpo
   cru, parâmetro `signature` na query, chave igual ao token do webhook.
   Compra aprovada alimenta o banco de alunos por e-mail e pedido, reenvio
@@ -126,3 +126,63 @@ Layout 20/dez/2026: preto e dourado, botoes adesivos neo-brutalistas, barra infe
 Order bumps no app 20/dez/2026: Kit de Validacao Rapida R$7,90 e Planilha Financeira da Aguia R$9,90 entram pelo e-mail da compra e ficam marcados em app_entitlements, migracao 0003. Compra aprovada com bump libera o app e marca o bump, bump sozinho tambem entra. Reembolso do bump revoga so o bump, reembolso do principal revoga tudo. Aba Livro mostra Seus extras com o bump liberado. Conteudo dos bumps nao foi inventado nem copiado para o repositorio publico.
 
 Reteste pelo navegador em 20/dez/2026 com segredo reguardado, excluido e recriado na base de previas.
+
+Senha do app 20/dez/2026: no primeiro acesso, depois do codigo por e-mail, o aluno pode criar senha, sem travar quem pular. Depois entra com e-mail e senha, inclusive comprador de order bump. Senha guardada so com hash PBKDF2-HMAC-SHA256, salt por aluno e 100 mil iteracoes, em app_passwords, migracao 0004, nunca texto puro. Codigo por e-mail segue como recuperacao e permite trocar a senha. Sessao de senha so troca informando a senha atual. Erro de login tem mensagem generica, com trava apos 5 tentativas. Reembolso que revoga todo o acesso apaga senha, sessoes e codigo pendente do e-mail.
+
+Conteudo e redes sociais 20/dez/2026, aprovados pelo Fome: botoes no
+topo do app, sem mudar a barra inferior Hoje, Desafio, Livro e
+Progresso. Conteudo junta Blog e Publicados. Blog le o RSS oficial
+https://ocodigoaguia.com.br/rss.xml no servidor, lista titulo, data,
+categoria, busca e resumo no app, com link para o artigo completo no
+site. Publicados mostra Instagram, TikTok e YouTube com links
+conferidos em 19 e 20/dez/2026, data quando confirmada, data nao
+confirmada declarada quando nao, e ultima atualizacao. O dono atualiza
+a lista em POST /api/app/admin/published com segredo do dono, gravando
+em app_published_items, migracao 0005. Redes sociais com links
+oficiais @fomedeaguia: Instagram, TikTok, YouTube, X e Substack.
+Navegacao livre, sem plano do dia travando Conteudo ou redes.
+
+Linguagem do aluno 20/dez/2026: nenhuma tela visivel ao aluno mostra
+termo tecnico de compra. A aba Livro mostra Seus extras e Quem
+comprou um extra entra pelo mesmo e-mail, mantendo os nomes Kit de
+Validacao Rapida e Planilha Financeira da Aguia.
+
+Comprar dentro do app 20/dez/2026: tela de entrada mostra Comprar
+O Codigo Aguia, R$29,90, levando ao site oficial
+ocodigoaguia.com.br, sem link novo inventado. Extra nao liberado
+mostra botao de compra do extra pelo site oficial, Kit de Validacao
+Rapida R$7,90 e Planilha Financeira da Aguia R$9,90. Quem ja tem
+principal ou extra liberado nao ve cobranca repetida do que ja tem.
+Principal nao liberado na aba Livro tambem mostra a compra.
+
+Versao aprovada reproduzida 20/dez/2026, correcao do Fome: Blog,
+Publicados, Redes sociais e Conta separados no topo, sem juntar em
+Conteudo. Embaixo Hoje, Desafio, Livro e Progresso. Plano se, entao
+dentro do Hoje, frase diaria como check-in, desafio de 7 dias,
+capitulos, evolucao Pombo ate Aguia-real em adesivo. Conta com senha,
+notificacoes com tres interruptores manuais, frase, plano e artigo,
+hora escolhivel, permissao so ao salvar ligado, banner no Hoje,
+aviso do aparelho com permissao e arquivo de calendario. Limite
+declarado na tela: aviso com app fechado depende do app nas lojas.
+Leitura completa entrou depois, so para aluno logado, sem copiar o
+PDF para o repositorio publico. Somados depois: senha, extras sem termo tecnico, comprar
+dentro do app e navegacao livre sem plano do dia.
+
+Redes sociais 20/dez/2026: aba mostra sempre o ultimo post conferido
+do Instagram, TikTok e YouTube do @fomedeaguia, com data quando
+confirmada, link e ultima atualizacao. Sem item conferido da rede,
+a API devolve post nulo e a tela mostra Indisponivel agora, nunca
+post inventado nem zero fingido.
+
+Leitura completa no app 20/dez/2026, aprovada pelo Fome: aba Livro
+abre o capitulo e le dentro do app, so aluno logado ativo com
+O Codigo Aguia, com marcacao de lido e anotacao por capitulo.
+Texto completo nunca vai para o repositorio publico nem para rota
+publica. Ele mora em app_book_chapters, armazenamento privado
+ligado ao Worker, migracao 0006, servido em
+GET /api/app/book/chapter so com sessao valida. Sem login responde
+401, extra sozinho responde 403, reembolso corta sessao e leitura.
+Importacao so pelo dono em POST /api/app/admin/book com segredo do
+dono. Extrair do PDF dele fora do repo com
+scripts/extract-book.py e importar com scripts/import-book.mjs,
+JSON privado fora do repositorio, nunca commitar esse arquivo.

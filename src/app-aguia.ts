@@ -6,6 +6,12 @@
 // Worker. Acesso do aluno: e-mail da compra + código de confirmação enviado
 // para esse e-mail. Sem serviço de e-mail ligado, só a prévia com
 // APP_EMAIL_DEBUG=1 mostra o código de teste na tela, sem fingir envio real.
+// No primeiro acesso, depois do código, o aluno pode criar senha para
+// entrar depois com e-mail e senha. Senha só com hash PBKDF2 e salt,
+// nunca texto puro. Código por e-mail segue como recuperação e troca.
+
+import { blogPosts } from "./data/blog";
+import { canonicalSlug } from "./lib/seo";
 
 type D1 = {
   prepare: (sql: string) => {
@@ -44,9 +50,21 @@ type Session = {
   email: string;
   expires_at: string;
   created_at: string;
+  auth_method?: string | null;
 };
 
-type AuthedStudent = Student & { identity: string };
+type PasswordRecord = {
+  email: string;
+  salt: string;
+  password_hash: string;
+  iterations: number;
+  attempts: number;
+  locked_until: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type AuthedStudent = Student & { identity: string; authMethod: string | null };
 
 type Student = {
   code: string;
@@ -106,6 +124,114 @@ const FRASES = [
 
 const LEVELS = ["Pombo", "Pardal", "Gavião", "Falcão-peregrino", "Águia-careca", "Águia-real"];
 
+// Conteúdo e redes sociais, de volta por ordem do Fome em 20/dez/2026.
+// Blog vem do RSS oficial. Publicados começa com links conferidos em
+// 19 e 20/dez/2026, sem inventar publicação, título de frase ou data:
+// onde a data não foi confirmada, ela fica nula e a tela declara isso.
+// O dono atualiza a lista em POST /api/app/admin/published.
+const BLOG_RSS_URL = "https://ocodigoaguia.com.br/rss.xml";
+const SOCIALS = [
+  { platform: "Instagram", handle: "@fomedeaguia", url: "https://www.instagram.com/fomedeaguia" },
+  { platform: "TikTok", handle: "@fomedeaguia", url: "https://www.tiktok.com/@fomedeaguia" },
+  { platform: "YouTube", handle: "@fomedeaguia", url: "https://www.youtube.com/@fomedeaguia" },
+  { platform: "X", handle: "@fomedeaguia", url: "https://x.com/fomedeaguia" },
+  { platform: "Substack", handle: "@fomedeaguia", url: "https://fomedeaguia.substack.com" },
+];
+type PublishedItem = {
+  platform: string;
+  title: string;
+  url: string;
+  published_at: string | null;
+  checked_at: string;
+};
+const PUBLISHED_SEED: PublishedItem[] = [
+  { platform: "Instagram", title: "Foto de frase publicada no Instagram", url: "https://www.instagram.com/p/DhKiTD1D0vZ/", published_at: "2026-12-20", checked_at: "2026-12-20" },
+  { platform: "Instagram", title: "Foto de frase publicada no Instagram", url: "https://www.instagram.com/p/DhH9ksFmz4z/", published_at: "2026-12-19", checked_at: "2026-12-20" },
+  { platform: "Instagram", title: "Foto de frase publicada no Instagram", url: "https://www.instagram.com/p/DhFYsK-lTrX/", published_at: "2026-12-18", checked_at: "2026-12-20" },
+  { platform: "Instagram", title: "Reel publicado no Instagram", url: "https://www.instagram.com/reel/DhJ4Nu0pawB/", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Publicação recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/photo/7721323777795149076", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Vídeo recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/video/7721214261321567508", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Vídeo recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/video/7721177128569523462", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Vídeo recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/video/7721126632118947124", published_at: null, checked_at: "2026-12-20" },
+  { platform: "YouTube", title: "O Código Águia em 1 minuto", url: "https://www.youtube.com/watch?v=yMt2ycMRAQE", published_at: null, checked_at: "2026-12-20" },
+];
+
+function decodeXml(value: string): string {
+  return value
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, "&")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function xmlField(item: string, tag: string): string {
+  const match = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i"));
+  return match ? decodeXml(match[1]) : "";
+}
+
+async function fetchBlog(): Promise<{ posts: Record<string, unknown>[]; error: string | null }> {
+  // Reserva com a mesma base que gera o RSS: em produção o Worker não
+  // deve depender de buscar o próprio domínio para listar o blog.
+  const fallback = () => {
+    const seen = new Set<string>();
+    return [...blogPosts]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .filter((post) => {
+        const slug = canonicalSlug(post.slug);
+        if (seen.has(slug)) return false;
+        seen.add(slug);
+        return true;
+      })
+      .slice(0, 30)
+      .map((post) => ({
+        title: post.title,
+        url: `https://ocodigoaguia.com.br/blog/${canonicalSlug(post.slug)}`,
+        summary: post.excerpt,
+        category: post.category,
+        categories: [post.category, ...(post.tags ?? [])].filter(Boolean),
+        publishedAt: post.date,
+      }));
+  };
+  try {
+    const res = await fetch(BLOG_RSS_URL, { headers: { accept: "application/rss+xml, application/xml" } });
+    if (!res.ok) return { posts: fallback(), error: null };
+    const xml = await res.text();
+    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0, 30);
+    const posts = items.map((m) => {
+      const item = m[1];
+      const categories = [...item.matchAll(/<category>([\s\S]*?)<\/category>/gi)].map((c) => decodeXml(c[1]));
+      const pubDate = xmlField(item, "pubDate");
+      const parsed = pubDate ? new Date(pubDate) : null;
+      return {
+        title: xmlField(item, "title"),
+        url: xmlField(item, "link"),
+        summary: xmlField(item, "description"),
+        category: categories[0] ?? "",
+        categories,
+        publishedAt: parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null,
+      };
+    }).filter((p) => p.title && p.url);
+    return { posts: posts.length ? posts : fallback(), error: null };
+  } catch {
+    return { posts: fallback(), error: null };
+  }
+}
+
+async function publishedItems(env: AppEnv): Promise<PublishedItem[]> {
+  if (!env.DB) return PUBLISHED_SEED;
+  await ensureSchema(env);
+  const rows = await env.DB.prepare(
+    "SELECT platform, title, url, published_at, checked_at FROM app_published_items ORDER BY checked_at DESC, published_at IS NULL, published_at DESC",
+  ).all<PublishedItem>();
+  return rows.results.length ? rows.results : PUBLISHED_SEED;
+}
+
 // Memória efêmera só para prévia sem D1 ligado.
 const mem = {
   students: new Map<string, Student>(),
@@ -115,11 +241,19 @@ const mem = {
   loginCodes: new Map<string, LoginCode>(),
   sessions: new Map<string, Session>(),
   entitlements: new Map<string, Entitlement>(),
+  passwords: new Map<string, PasswordRecord>(),
+  bookChapters: new Map<number, { title: string; body: string }>(),
+  bookMarks: new Map<string, { marked: boolean; note: string }>(),
 };
 
 const LOGIN_CODE_TTL_MS = 10 * 60 * 1000;
 const LOGIN_CODE_COOLDOWN_MS = 60 * 1000;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const PASSWORD_ITERATIONS = 100_000;
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MAX_ATTEMPTS = 5;
+const PASSWORD_LOCK_MS = 15 * 60 * 1000;
+const GENERIC_PASSWORD_MESSAGE = "E-mail ou senha inválidos. Confira e tente de novo, ou entre com o código enviado para o e-mail da compra.";
 const GENERIC_EMAIL_MESSAGE =
   "Se esse e-mail tiver uma compra ativa do Código Águia, enviamos um código de confirmação para ele. Confira a caixa de entrada e o spam.";
 
@@ -232,6 +366,34 @@ function newSessionToken(): string {
     .join("");
 }
 
+function bytesToHex(bytes: Uint8Array): string {
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(new ArrayBuffer(Math.floor(hex.length / 2)));
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+
+// PBKDF2-HMAC-SHA256 com salt aleatório por aluno. O banco guarda só
+// salt, hash e iterações. Senha em texto puro nunca é salva nem logada.
+async function passwordHash(password: string, saltHex: string, iterations: number): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: hexToBytes(saltHex), iterations },
+    key,
+    256,
+  );
+  return bytesToHex(new Uint8Array(bits));
+}
+
 async function loginCodeHash(env: AppEnv, email: string, code: string): Promise<string> {
   return sha256(`${email}:${code}:${env.APP_OWNER_SECRET ?? ""}`);
 }
@@ -289,8 +451,24 @@ async function ensureSchema(env: AppEnv): Promise<void> {
     ),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS app_entitlements_email_idx ON app_entitlements (email)"),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS app_entitlements_order_idx ON app_entitlements (order_id)"),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_passwords (email TEXT PRIMARY KEY, salt TEXT NOT NULL, password_hash TEXT NOT NULL, iterations INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, locked_until TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_published_items (url TEXT PRIMARY KEY, platform TEXT NOT NULL, title TEXT NOT NULL, published_at TEXT, checked_at TEXT NOT NULL)",
+    ),
+    // Livro completo em armazenamento privado do Worker, nunca no
+    // repositório público nem em rota pública. Só sessão de aluno
+    // ativo com o principal lê. Reembolso corta sessão e leitura.
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_book_chapters (number INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_book_marks (identity TEXT NOT NULL, chapter INTEGER NOT NULL, marked INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL, PRIMARY KEY (identity, chapter))",
+    ),
   ]);
   await healEventsTable(env);
+  await healSessionsTable(env);
 }
 
 // Autocura: se app_events já existia no D1 com colunas diferentes das
@@ -325,6 +503,20 @@ async function healEventsTable(env: AppEnv): Promise<void> {
   } catch {
     // Corrida entre isolates reconstruindo ao mesmo tempo: quem perde
     // segue com a tabela já corrigida pelo outro.
+  }
+}
+
+// Sessões antigas não têm auth_method. A coluna separa sessão nascida do
+// código por e-mail, que pode criar ou trocar senha, de sessão de senha.
+async function healSessionsTable(env: AppEnv): Promise<void> {
+  if (!env.DB) return;
+  try {
+    const info = await env.DB.prepare("PRAGMA table_info(app_sessions)").all<{ name: string }>();
+    if (!info.results.some((c) => c.name === "auth_method")) {
+      await env.DB.prepare("ALTER TABLE app_sessions ADD COLUMN auth_method TEXT").run();
+    }
+  } catch {
+    // Corrida entre isolates: quem perde segue com a coluna já criada.
   }
 }
 
@@ -555,9 +747,9 @@ async function saveSession(env: AppEnv, record: Session): Promise<void> {
   if (env.DB) {
     await ensureSchema(env);
     await env.DB.prepare(
-      "INSERT INTO app_sessions (token_hash, email, expires_at, created_at) VALUES (?, ?, ?, ?)",
+      "INSERT INTO app_sessions (token_hash, email, expires_at, created_at, auth_method) VALUES (?, ?, ?, ?, ?)",
     )
-      .bind(record.token_hash, record.email, record.expires_at, record.created_at)
+      .bind(record.token_hash, record.email, record.expires_at, record.created_at, record.auth_method ?? null)
       .run();
   } else {
     mem.sessions.set(record.token_hash, record);
@@ -579,6 +771,79 @@ async function deleteSession(env: AppEnv, tokenHash: string): Promise<void> {
   } else {
     mem.sessions.delete(tokenHash);
   }
+}
+
+async function getPassword(env: AppEnv, email: string): Promise<PasswordRecord | null> {
+  const normalized = normalizeEmail(email);
+  if (env.DB) {
+    await ensureSchema(env);
+    return env.DB.prepare("SELECT * FROM app_passwords WHERE lower(email) = ?")
+      .bind(normalized)
+      .first<PasswordRecord>();
+  }
+  return mem.passwords.get(normalized) ?? null;
+}
+
+async function savePassword(env: AppEnv, record: PasswordRecord): Promise<void> {
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare(
+      "INSERT INTO app_passwords (email, salt, password_hash, iterations, attempts, locked_until, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET salt = excluded.salt, password_hash = excluded.password_hash, iterations = excluded.iterations, attempts = excluded.attempts, locked_until = excluded.locked_until, updated_at = excluded.updated_at",
+    )
+      .bind(
+        record.email,
+        record.salt,
+        record.password_hash,
+        record.iterations,
+        record.attempts,
+        record.locked_until,
+        record.created_at,
+        record.updated_at,
+      )
+      .run();
+  } else {
+    mem.passwords.set(record.email, record);
+  }
+}
+
+async function deletePasswordAndSessions(env: AppEnv, email: string): Promise<void> {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return;
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM app_passwords WHERE lower(email) = ?").bind(normalized),
+      env.DB.prepare("DELETE FROM app_sessions WHERE lower(email) = ?").bind(normalized),
+      env.DB.prepare("DELETE FROM app_login_codes WHERE lower(email) = ?").bind(normalized),
+    ]);
+  } else {
+    mem.passwords.delete(normalized);
+    for (const [hash, session] of mem.sessions) {
+      if (normalizeEmail(session.email) === normalized) mem.sessions.delete(hash);
+    }
+    mem.loginCodes.delete(normalized);
+  }
+}
+
+// Reembolso que deixa o e-mail sem nenhum acesso ativo corta sessão,
+// código pendente e senha. Se outro produto ativo sobra, nada cai.
+async function cutAccessIfRevoked(env: AppEnv, email: string | null | undefined): Promise<void> {
+  const normalized = normalizeEmail(email ?? "");
+  if (!normalized) return;
+  if (await appAccessByEmail(env, normalized)) return;
+  await deletePasswordAndSessions(env, normalized);
+}
+
+async function createSession(env: AppEnv, email: string, authMethod: string): Promise<string> {
+  const token = newSessionToken();
+  await saveSession(env, {
+    token_hash: await sha256(token),
+    email: normalizeEmail(email),
+    expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
+    created_at: new Date().toISOString(),
+    auth_method: authMethod,
+  });
+  return token;
 }
 
 async function upsertStudent(
@@ -633,6 +898,7 @@ async function requireStudent(env: AppEnv, request: Request): Promise<AuthedStud
     status: "active",
     created_at: student?.created_at ?? new Date().toISOString(),
     identity: await sha256(`email:${normalizeEmail(session.email)}`),
+    authMethod: session.auth_method ?? null,
   };
 }
 
@@ -830,6 +1096,7 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
       if (revokedCount === 0 && email) {
         revokedCount = await revokeEntitlements(env, { email, productKeys: bumpKeys });
       }
+      await cutAccessIfRevoked(env, email);
       result = { ok: true, revoked: revokedCount > 0, scope: "bump", bumps: bumpKeys };
     } else {
       const legacyRevoked = await setStatusByOrder(env, orderId, "revoked");
@@ -840,6 +1107,7 @@ async function handleWebhook(env: AppEnv, request: Request): Promise<Response> {
         parentOrderId: orderId,
         productKeys: [PRINCIPAL.key, ...BUMPS.map((b) => b.key)],
       });
+      await cutAccessIfRevoked(env, email || student?.email || null);
       result = {
         ok: true,
         revoked: legacyRevoked || revokedCount > 0,
@@ -964,14 +1232,104 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     const access = await appAccessByEmail(env, email);
     await deleteLoginCode(env, email);
     if (!access) return json({ error: "Acesso revogado." }, 403);
-    const token = newSessionToken();
-    await saveSession(env, {
-      token_hash: await sha256(token),
-      email,
-      expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
-      created_at: new Date().toISOString(),
+    const token = await createSession(env, email, "email-code");
+    const hasPassword = Boolean(await getPassword(env, email));
+    return json({
+      ok: true,
+      session: token,
+      name: access.name,
+      hasPassword,
+      // Primeiro acesso: a tela oferece criar senha, sem travar quem
+      // preferir seguir só com código por e-mail.
+      needsPasswordSetup: !hasPassword,
+      canChangePassword: true,
+      storage: env.DB ? "d1" : "memory-preview",
     });
-    return json({ ok: true, session: token, name: access.name, storage: env.DB ? "d1" : "memory-preview" });
+  }
+
+  if (path === "/api/app/password/login" && request.method === "POST") {
+    const body = (await request.json().catch(() => ({}))) as { email?: string; password?: string };
+    const email = normalizeEmail(body.email);
+    const password = String(body.password ?? "");
+    const generic = () => json({ error: GENERIC_PASSWORD_MESSAGE }, 401);
+    if (!isEmail(email) || !password) return generic();
+    const [access, record] = await Promise.all([appAccessByEmail(env, email), getPassword(env, email)]);
+    if (!access || !record) {
+      // Mesmo custo de hash do caminho real, sem confirmar se o e-mail
+      // comprou, se tem senha ou se foi revogado.
+      await passwordHash(password, "00".repeat(16), PASSWORD_ITERATIONS);
+      return generic();
+    }
+    if (record.locked_until && Date.parse(record.locked_until) > Date.now()) return generic();
+    const expected = await passwordHash(password, record.salt, record.iterations);
+    if (!timingSafeEqual(expected, record.password_hash)) {
+      record.attempts += 1;
+      if (record.attempts >= PASSWORD_MAX_ATTEMPTS) {
+        record.attempts = 0;
+        record.locked_until = new Date(Date.now() + PASSWORD_LOCK_MS).toISOString();
+      }
+      record.updated_at = new Date().toISOString();
+      await savePassword(env, record);
+      return generic();
+    }
+    if (record.attempts || record.locked_until) {
+      record.attempts = 0;
+      record.locked_until = null;
+      record.updated_at = new Date().toISOString();
+      await savePassword(env, record);
+    }
+    const token = await createSession(env, email, "password");
+    return json({
+      ok: true,
+      session: token,
+      name: access.name,
+      hasPassword: true,
+      needsPasswordSetup: false,
+      storage: env.DB ? "d1" : "memory-preview",
+    });
+  }
+
+  if (path === "/api/app/password/set" && request.method === "POST") {
+    const authed = await requireStudent(env, request);
+    if (authed instanceof Response) return authed;
+    const body = (await request.json().catch(() => ({}))) as {
+      password?: string;
+      currentPassword?: string;
+    };
+    const password = String(body.password ?? "");
+    if (password.length < PASSWORD_MIN_LENGTH) {
+      return json({ error: `Crie uma senha com pelo menos ${PASSWORD_MIN_LENGTH} caracteres.` }, 400);
+    }
+    const email = normalizeEmail(authed.email ?? "");
+    const existing = await getPassword(env, email);
+    // Criar no primeiro acesso e trocar depois do código por e-mail,
+    // que é a recuperação. Sessão nascida de senha só troca informando
+    // a senha atual.
+    if (existing && authed.authMethod !== "email-code") {
+      const current = String(body.currentPassword ?? "");
+      const expected = current
+        ? await passwordHash(current, existing.salt, existing.iterations)
+        : "";
+      if (!current || !timingSafeEqual(expected, existing.password_hash)) {
+        return json(
+          { error: "Informe a senha atual para trocar, ou entre com o código do e-mail para recuperar." },
+          401,
+        );
+      }
+    }
+    const now = new Date().toISOString();
+    const salt = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+    await savePassword(env, {
+      email,
+      salt,
+      password_hash: await passwordHash(password, salt, PASSWORD_ITERATIONS),
+      iterations: PASSWORD_ITERATIONS,
+      attempts: 0,
+      locked_until: null,
+      created_at: existing?.created_at ?? now,
+      updated_at: now,
+    });
+    return json({ ok: true, hasPassword: true, created: !existing });
   }
 
   if (path === "/api/app/logout" && request.method === "POST") {
@@ -1033,6 +1391,73 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     return json({ ok: true, imported, skipped });
   }
 
+  if (path === "/api/app/admin/published" && request.method === "POST") {
+    if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
+    if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
+      return json({ error: "Não autorizado." }, 401);
+    }
+    if (!env.DB) return json({ error: "Banco de alunos ainda não ligado nesta prévia." }, 503);
+    const body = (await request.json().catch(() => ({}))) as {
+      items?: { platform?: string; title?: string; url?: string; publishedAt?: string | null }[];
+    };
+    const list = Array.isArray(body.items) ? body.items.slice(0, 100) : [];
+    const checkedAt = todayBelem();
+    let saved = 0;
+    let skipped = 0;
+    await ensureSchema(env);
+    for (const item of list) {
+      const platform = String(item.platform ?? "").trim();
+      const title = String(item.title ?? "").trim();
+      const url = String(item.url ?? "").trim();
+      const publishedAt = item.publishedAt ? String(item.publishedAt).slice(0, 10) : null;
+      if (!platform || !title || !/^https:\/\//.test(url)) {
+        skipped += 1;
+        continue;
+      }
+      await env.DB.prepare(
+        "INSERT INTO app_published_items (url, platform, title, published_at, checked_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET platform = excluded.platform, title = excluded.title, published_at = excluded.published_at, checked_at = excluded.checked_at",
+      )
+        .bind(url, platform, title, publishedAt, checkedAt)
+        .run();
+      saved += 1;
+    }
+    return json({ ok: true, saved, skipped, checkedAt });
+  }
+
+  if (path === "/api/app/admin/book" && request.method === "POST") {
+    if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
+    if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
+      return json({ error: "Não autorizado." }, 401);
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      chapters?: { number?: number; title?: string; body?: string }[];
+    };
+    const list = Array.isArray(body.chapters) ? body.chapters.slice(0, 12) : [];
+    let saved = 0;
+    let skipped = 0;
+    if (env.DB) await ensureSchema(env);
+    for (const chapter of list) {
+      const number = Number(chapter.number);
+      const title = String(chapter.title ?? "").trim();
+      const text = String(chapter.body ?? "").trim();
+      if (!Number.isInteger(number) || number < 1 || number > 12 || !title || text.length < 200) {
+        skipped += 1;
+        continue;
+      }
+      if (env.DB) {
+        await env.DB.prepare(
+          "INSERT INTO app_book_chapters (number, title, body, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(number) DO UPDATE SET title = excluded.title, body = excluded.body, updated_at = excluded.updated_at",
+        )
+          .bind(number, title, text, new Date().toISOString())
+          .run();
+      } else {
+        mem.bookChapters.set(number, { title, body: text });
+      }
+      saved += 1;
+    }
+    return json({ ok: true, saved, skipped, storage: env.DB ? "d1-private" : "memory-preview" });
+  }
+
   if (path === "/api/app/admin/codes" && request.method === "POST") {
     if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
     if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
@@ -1050,6 +1475,110 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
   const student = await requireStudent(env, request);
   if (student instanceof Response) return student;
   const day = todayBelem();
+
+  if (path === "/api/app/content" && request.method === "GET") {
+    const [blog, published] = await Promise.all([fetchBlog(), publishedItems(env)]);
+    const updatedAt = published.reduce(
+      (max, item) => (item.checked_at > max ? item.checked_at : max),
+      "",
+    );
+    return json({
+      ok: true,
+      blog: {
+        source: BLOG_RSS_URL,
+        posts: blog.posts,
+        error: blog.error,
+        note: "O feed traz resumo. O artigo completo abre no site.",
+      },
+      published: {
+        items: published.map((item) => ({
+          platform: item.platform,
+          title: item.title,
+          url: item.url,
+          publishedAt: item.published_at,
+          checkedAt: item.checked_at,
+        })),
+        updatedAt: updatedAt || null,
+      },
+      // Último post conferido de cada rede. Sem item conferido da
+      // plataforma, vem nulo e a tela mostra indisponível, nunca
+      // post inventado nem zero fingido.
+      latestByPlatform: ["Instagram", "TikTok", "YouTube"].map((platform) => {
+        const item = published.find((i) => i.platform === platform);
+        return {
+          platform,
+          post: item
+            ? {
+                title: item.title,
+                url: item.url,
+                publishedAt: item.published_at,
+                checkedAt: item.checked_at,
+              }
+            : null,
+        };
+      }),
+      socials: SOCIALS,
+    });
+  }
+
+  if (path === "/api/app/book/chapter" && request.method === "GET") {
+    const number = Number(new URL(request.url).searchParams.get("number"));
+    if (!Number.isInteger(number) || number < 1 || number > 12) {
+      return json({ error: "Capítulo inválido." }, 400);
+    }
+    // Só aluno ativo com O Código Águia lê. Extra sozinho não libera
+    // o livro. Reembolso revoga acesso e sessão, então corta aqui.
+    const entitlements = student.email ? await entitlementsByEmail(env, student.email) : [];
+    const ownsPrincipal =
+      entitlements.some((e) => e.product_key === PRINCIPAL.key && e.status === "active") ||
+      Boolean(student.code_hash);
+    if (!ownsPrincipal) return json({ error: "Este capítulo é para quem comprou O Código Águia." }, 403);
+    let chapter: { title: string; body: string } | null = null;
+    let mark: { marked: boolean; note: string } = { marked: false, note: "" };
+    if (env.DB) {
+      await ensureSchema(env);
+      chapter = await env.DB.prepare("SELECT title, body FROM app_book_chapters WHERE number = ?")
+        .bind(number)
+        .first<{ title: string; body: string }>();
+      const row = await env.DB.prepare(
+        "SELECT marked, note FROM app_book_marks WHERE identity = ? AND chapter = ?",
+      )
+        .bind(student.identity, number)
+        .first<{ marked: number; note: string }>();
+      if (row) mark = { marked: Boolean(row.marked), note: row.note };
+    } else {
+      chapter = mem.bookChapters.get(number) ?? null;
+      mark = mem.bookMarks.get(`${student.identity}:${number}`) ?? mark;
+    }
+    if (!chapter) {
+      return json({ error: "Capítulo ainda não liberado no app. A leitura segue na área de membros da compra." }, 404);
+    }
+    return json({ ok: true, number, title: chapter.title, body: chapter.body, mark });
+  }
+
+  if (path === "/api/app/book/mark" && request.method === "POST") {
+    const body = (await request.json().catch(() => ({}))) as {
+      number?: number;
+      marked?: boolean;
+      note?: string;
+    };
+    const number = Number(body.number);
+    if (!Number.isInteger(number) || number < 1 || number > 12) {
+      return json({ error: "Capítulo inválido." }, 400);
+    }
+    const mark = { marked: Boolean(body.marked), note: String(body.note ?? "").slice(0, 2000) };
+    if (env.DB) {
+      await ensureSchema(env);
+      await env.DB.prepare(
+        "INSERT INTO app_book_marks (identity, chapter, marked, note, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(identity, chapter) DO UPDATE SET marked = excluded.marked, note = excluded.note, updated_at = excluded.updated_at",
+      )
+        .bind(student.identity, number, mark.marked ? 1 : 0, mark.note, new Date().toISOString())
+        .run();
+    } else {
+      mem.bookMarks.set(`${student.identity}:${number}`, mark);
+    }
+    return json({ ok: true, number, mark });
+  }
 
   if (path === "/api/app/state" && request.method === "GET") {
     let days: Record<string, unknown>[] = [];
@@ -1079,6 +1608,8 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     return json({
       ok: true,
       name: student.name,
+      email: student.email,
+      hasPassword: student.email ? Boolean(await getPassword(env, student.email)) : false,
       day,
       frase: fraseDoDia(day),
       chapters: CHAPTERS,
@@ -1086,7 +1617,7 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       plan,
       progress: { diasFeitos: done, nivel: level },
       principal: { key: PRINCIPAL.key, name: PRINCIPAL.name, owned: activeKeys.has(PRINCIPAL.key) },
-      bumps: BUMPS.map((b) => ({
+      extras: BUMPS.map((b) => ({
         key: b.key,
         name: b.name,
         priceCents: b.priceCents,
@@ -1213,6 +1744,23 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 .day.now{border-color:var(--gold);box-shadow:5px 5px 0 var(--gold)}
 .day p{margin:3px 0;color:var(--muted);font-weight:700}
 .history p{margin:8px 0;font-weight:750}
+.top-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.top-actions button{font-size:13px;padding:12px 2px}
+@media(max-width:430px){.top-actions{grid-template-columns:1fr 1fr}}
+.top-actions button{margin:0;min-height:58px}
+.top-actions button.active{background:var(--gold);color:#000;border-color:#000;box-shadow:5px 5px 0 #000}
+.meta{color:var(--muted);font-weight:800;font-size:13px;margin:4px 0}
+.post{background:#000;border:3px solid #55451c;border-radius:16px;padding:14px;margin:11px 0}
+.post h3{margin-bottom:4px}
+.post p{margin:6px 0;color:var(--muted);font-weight:700}
+a.btn{display:block;text-align:center;text-decoration:none;background:var(--gold);color:#000;border:3px solid #000;border-radius:16px;padding:14px 18px;font-weight:950;box-shadow:5px 5px 0 #000;margin-top:12px}
+a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-shadow:5px 5px 0 var(--gold)}
+.social{display:flex;gap:13px;align-items:center;background:#000;border:3px solid var(--gold);border-radius:16px;padding:14px;margin:11px 0;color:var(--cream);text-decoration:none;box-shadow:5px 5px 0 var(--gold)}
+.social b{display:block;font-size:18px}
+.social span{color:var(--muted);font-weight:800}
+.social .go{margin-left:auto;color:var(--gold2);font-weight:950;font-size:22px}
+#readerBody p{font-size:17px;line-height:1.75;margin:14px 0}
+.chapter button{width:auto;margin:0;padding:12px 16px}
 @media(max-width:430px){h1{font-size:28px}.hero-bird{width:64px;height:64px}nav button{font-size:13px}.evo{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
 <header class="top">
@@ -1223,11 +1771,26 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <section id="login" class="card">
 <p class="kicker">Acesso do aluno</p>
 <h2>Entre com o e-mail da compra</h2>
-<p>Enviamos um código de confirmação para esse e-mail. Sem código da Kiwify e sem número do pedido.</p>
+<p>Na primeira vez, enviamos um código de confirmação para esse e-mail e você pode criar uma senha. Depois, entre com e-mail e senha. Esqueceu a senha, o código do e-mail recupera.</p>
 <div id="emailStep">
 <label for="email">E-mail usado na compra</label>
 <input id="email" type="email" autocomplete="email" placeholder="seu@email.com">
-<button id="requestCode">Receber código no e-mail</button>
+<label for="loginPassword">Senha, se você já criou</label>
+<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha do app">
+<button id="passwordLogin">Entrar com e-mail e senha</button>
+<button id="requestCode" class="secondary">Primeira vez ou esqueci a senha. Receber código no e-mail</button>
+<p class="note" style="margin-top:18px">Ainda não comprou? Garanta seu acesso e entre aqui com o e-mail da compra.</p>
+<a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar O Código Águia, R$29,90</a>
+</div>
+<div id="passwordStep" class="hidden">
+<h3>Crie sua senha do app</h3>
+<p>Com ela, você entra depois com e-mail e senha, sem esperar código. Mínimo de 8 caracteres.</p>
+<label for="newPassword">Nova senha</label>
+<input id="newPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+<label for="newPassword2">Repita a senha</label>
+<input id="newPassword2" type="password" autocomplete="new-password" placeholder="Repita para confirmar">
+<button id="createPassword">Criar senha e entrar</button>
+<button id="skipPassword" class="secondary">Agora não, entrar só com o código</button>
 </div>
 <div id="codeStep" class="hidden">
 <label for="confirmCode">Código de confirmação, 6 dígitos</label>
@@ -1239,7 +1802,40 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 </section>
 
 <section id="app" class="hidden">
+<div class="top-actions" aria-label="Blog, Publicados, Redes sociais e Conta">
+<button type="button" class="secondary" data-top="blog">Blog</button>
+<button type="button" class="secondary" data-top="publicados">Publicados</button>
+<button type="button" class="secondary" data-top="redes">Redes sociais</button>
+<button type="button" class="secondary" data-top="conta">Conta</button>
+</div>
+<div class="panel" id="panel-blog" role="tabpanel">
+<div class="card"><p class="kicker">Blog</p><h2>Artigos do blog</h2>
+<p class="note">Artigos recentes do blog, pelo feed oficial. O resumo fica aqui, o artigo completo abre no site.</p>
+<label for="blogSearch">Buscar no blog</label>
+<input id="blogSearch" type="search" placeholder="Buscar por título, categoria ou resumo">
+<p class="msg" id="blogMsg">Carregando artigos...</p>
+<div id="blogPosts"></div></div>
+</div>
+
+<div class="panel" id="panel-publicados" role="tabpanel">
+<div class="card"><p class="kicker">Publicados</p><h2>O que está no ar</h2>
+<p class="note">O que está publicado no Instagram, TikTok e YouTube, só link conferido, sem inventar publicação.</p>
+<p class="meta" id="publishedUpdated"></p>
+<div id="publishedItems"></div></div>
+</div>
+
+<div class="panel" id="panel-redes" role="tabpanel">
+<div class="card"><p class="kicker">Fome de Águia</p><h2>Redes sociais</h2>
+<p>Segue a águia onde ela voa todo dia. Seja a águia, não o bando.</p>
+<div id="socialLinks"></div></div>
+<div class="card flat"><p class="kicker">Redes sociais</p><h2>Último post de cada rede</h2>
+<p class="note">Sempre o último post conferido do Instagram, TikTok e YouTube. Sem fonte confirmada, aparece indisponível, nunca post inventado.</p>
+<p class="meta" id="latestUpdated"></p>
+<div id="latestPosts"></div></div>
+</div>
+
 <div class="panel active" id="panel-hoje" role="tabpanel">
+<div class="card flat hidden" id="notifyBanner"><p class="kicker">Lembrete de hoje</p><p class="frase" style="font-size:20px" id="notifyBannerText"></p><button id="notifyDismiss" class="secondary">Entendi, fechar</button></div>
 <div class="card"><p class="kicker">Frase do dia, seu check-in</p><p class="frase" id="frase"></p>
 <label class="check"><input type="checkbox" id="checkin"><span>Eu sou águia. Fiz o check-in de hoje.</span></label></div>
 <div class="card"><p class="kicker">Hoje</p><h2>Plano do dia</h2>
@@ -1268,11 +1864,21 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 
 <div class="panel" id="panel-livro" role="tabpanel">
 <div class="card"><p class="kicker">Livro</p><h2>O Código Águia, 12 capítulos</h2>
-<p>Acompanhe a trilha capítulo a capítulo. A leitura completa segue na área de membros da compra.</p>
+<p>Leia o livro completo aqui dentro, capítulo a capítulo, só com seu acesso de aluno. Marque o capítulo e deixe sua anotação.</p>
+<div id="principalBuy"></div>
 <div id="chapters"></div></div>
-<div class="card flat"><p class="kicker">Seus extras</p><h2>Order bumps no app</h2>
-<p>Quem comprou bump no checkout entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
-<div id="bumps"></div></div>
+<div class="card flat hidden" id="reader">
+<p class="kicker" id="readerKicker">Capítulo</p><h2 id="readerTitle"></h2>
+<div id="readerBody"></div>
+<label class="check" style="margin-top:16px"><input type="checkbox" id="readerMarked"><span>Marcar capítulo como lido</span></label>
+<label for="readerNote">Minha anotação</label>
+<textarea id="readerNote" rows="4" placeholder="O que esse capítulo mexeu em você"></textarea>
+<button id="saveMark">Salvar marcação e anotação</button>
+<button id="closeReader" class="secondary">Voltar para os capítulos</button>
+<p class="msg" id="readerMsg"></p></div>
+<div class="card flat"><p class="kicker">Extras da compra</p><h2>Seus extras</h2>
+<p>Quem comprou um extra entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
+<div id="extras"></div></div>
 </div>
 
 <div class="panel" id="panel-progresso" role="tabpanel">
@@ -1281,8 +1887,32 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <div class="stat"><b id="levelName" style="font-size:23px">Pombo</b><span>nível atual</span></div></div>
 <div class="evo" id="evolution"></div>
 <p class="note">De Pombo até Águia-real. Nome real, desenho nosso, sem foto real.</p></div>
-<div class="card flat history"><h2>Histórico</h2><div id="history"><p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p></div>
-<button id="logout" class="secondary">Sair</button></div>
+<div class="card flat history"><h2>Histórico</h2><div id="history"><p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p></div></div>
+</div>
+
+<div class="panel" id="panel-conta" role="tabpanel">
+<div class="card flat"><p class="kicker">Conta</p><h2>Senha do app</h2>
+<p id="passwordStatus" class="note">Entre depois com e-mail e senha. Esqueceu, o código enviado para o e-mail da compra recupera e permite trocar.</p>
+<label for="currentPassword">Senha atual, só para trocar já logado com senha</label>
+<input id="currentPassword" type="password" autocomplete="current-password" placeholder="Senha atual">
+<label for="changePassword">Nova senha</label>
+<input id="changePassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+<label for="changePassword2">Repita a nova senha</label>
+<input id="changePassword2" type="password" autocomplete="new-password" placeholder="Repita para confirmar">
+<button id="savePassword" class="secondary">Salvar senha</button><p class="msg" id="passwordMsg"></p></div>
+
+<div class="card flat"><p class="kicker">Conta</p><h2>Notificações</h2>
+<p class="note">Ative manualmente só o que quiser. Aviso com o app fechado depende do app nas lojas, fase seguinte. Aqui o lembrete aparece no app, avisa no aparelho com sua permissão e pode ir para o calendário do celular.</p>
+<label class="check" style="margin-top:14px"><input type="checkbox" id="notifyFrase"><span>Frase do dia</span></label>
+<label for="notifyFraseTime">Hora da frase</label><input id="notifyFraseTime" type="time" value="06:00">
+<label class="check" style="margin-top:14px"><input type="checkbox" id="notifyPlano"><span>Plano do dia</span></label>
+<label for="notifyPlanoTime">Hora do plano</label><input id="notifyPlanoTime" type="time" value="07:00">
+<label class="check" style="margin-top:14px"><input type="checkbox" id="notifyArtigo"><span>Artigo do dia</span></label>
+<label for="notifyArtigoTime">Hora do artigo</label><input id="notifyArtigoTime" type="time" value="20:00">
+<button id="saveNotify">Salvar notificações</button>
+<button id="downloadCalendar" class="secondary">Baixar lembretes para o calendário</button>
+<p class="msg" id="notifyMsg"></p></div>
+<div class="card flat"><h2>Sair</h2><button id="logout" class="secondary">Sair da conta</button></div>
 </div>
 </section></main>
 
@@ -1314,10 +1944,13 @@ function showTab(name){
     b.classList.toggle("active",on);
     b.setAttribute("aria-selected",on?"true":"false");
   });
+  document.querySelectorAll("[data-top]").forEach(b=>b.classList.toggle("active",b.dataset.top===name));
+  if(name==="blog"||name==="publicados"||name==="redes")loadContent();
   try{history.replaceState(null,"","#"+name)}catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.top)));
 $("goToday").addEventListener("click",()=>showTab("hoje"));
 function birdSvg(i){
   const body=["#9a9a9a","#b08968","#7f5539","#4361ee","#f7ecd2","#d4af37"][i];
@@ -1338,28 +1971,188 @@ function renderChallenge(done){
   }).join("");
 }
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-session":session(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro.");return d}
+let currentChapter=null;
+async function openChapter(number){
+  try{
+    const d=await api("/api/app/book/chapter?number="+number);
+    currentChapter=number;
+    $("readerKicker").textContent="Capítulo "+number+" de 12";
+    $("readerTitle").textContent=d.title;
+    $("readerBody").innerHTML="";
+    String(d.body).split(/\n\s*\n/).filter(Boolean).forEach(par=>{
+      const el=document.createElement("p");el.textContent=par.trim();$("readerBody").appendChild(el);
+    });
+    $("readerMarked").checked=!!d.mark?.marked;
+    $("readerNote").value=d.mark?.note||"";
+    $("readerMsg").textContent="";
+    $("reader").classList.remove("hidden");
+    $("reader").scrollIntoView({behavior:"smooth"});
+  }catch(e){
+    $("readerKicker").textContent="Capítulo "+number+" de 12";
+    $("readerTitle").textContent="Leitura do capítulo";
+    $("readerBody").innerHTML="";
+    $("readerMsg").textContent=e.message;
+    $("reader").classList.remove("hidden");
+    $("reader").scrollIntoView({behavior:"smooth"});
+  }
+}
+$("saveMark").onclick=async()=>{
+  if(!currentChapter)return;
+  try{
+    await api("/api/app/book/mark",{method:"POST",body:JSON.stringify({number:currentChapter,marked:$("readerMarked").checked,note:$("readerNote").value})});
+    $("readerMsg").textContent="Marcação e anotação salvas.";
+  }catch(e){$("readerMsg").textContent=e.message}
+};
+$("closeReader").onclick=()=>{$("reader").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+let contentData=null,contentLoading=false;
+function fmtDate(value){
+  if(!value)return "data não confirmada";
+  const d=new Date(value.length===10?value+"T12:00:00":value);
+  return Number.isNaN(d.getTime())?"data não confirmada":d.toLocaleDateString("pt-BR");
+}
+function renderBlog(){
+  const q=($("blogSearch").value||"").toLowerCase().trim();
+  const posts=(contentData?.blog?.posts||[]).filter(p=>!q||(p.title+" "+p.category+" "+p.summary).toLowerCase().includes(q));
+  $("blogMsg").textContent=contentData?.blog?.error?contentData.blog.error+" Fonte: "+contentData.blog.source:(posts.length?posts.length+" artigos recentes. "+contentData.blog.note:"Nenhum artigo encontrado nessa busca.");
+  $("blogPosts").innerHTML=posts.map(()=>'<article class="post"><p class="meta"></p><h3></h3><p class="summary"></p><a class="btn secondary" target="_blank" rel="noopener noreferrer">Ler artigo completo no site</a></article>').join("");
+  [...$("blogPosts").children].forEach((el,i)=>{
+    const p=posts[i];
+    el.querySelector(".meta").textContent=fmtDate(p.publishedAt)+(p.category?" · "+p.category:"");
+    el.querySelector("h3").textContent=p.title;
+    el.querySelector(".summary").textContent=p.summary;
+    el.querySelector("a").href=p.url;
+  });
+}
+function renderPublished(){
+  const items=contentData?.published?.items||[];
+  $("publishedUpdated").textContent=contentData?.published?.updatedAt?"Última atualização conferida em "+fmtDate(contentData.published.updatedAt)+".":"";
+  $("publishedItems").innerHTML=items.length?items.map(()=>'<article class="post"><p class="meta"></p><h3></h3><a class="btn secondary" target="_blank" rel="noopener noreferrer">Abrir publicação</a></article>').join(""):'<p class="note">Nenhuma publicação conferida ainda.</p>';
+  [...$("publishedItems").children].forEach((el,i)=>{
+    if(!items[i])return;
+    el.querySelector(".meta").textContent=items[i].platform+" · "+fmtDate(items[i].publishedAt);
+    el.querySelector("h3").textContent=items[i].title;
+    el.querySelector("a").href=items[i].url;
+  });
+}
+function renderLatest(){
+  const latest=contentData?.latestByPlatform||[];
+  $("latestUpdated").textContent=contentData?.published?.updatedAt?"Última atualização conferida em "+fmtDate(contentData.published.updatedAt)+".":"";
+  $("latestPosts").innerHTML=latest.map(()=>'<article class="post"><p class="meta"></p><h3></h3><p class="note latest-note"></p><a class="btn secondary hidden" target="_blank" rel="noopener noreferrer">Abrir último post</a></article>').join("");
+  [...$("latestPosts").children].forEach((el,i)=>{
+    const entry=latest[i];
+    el.querySelector(".meta").textContent=entry.platform+" · @fomedeaguia";
+    if(entry.post){
+      el.querySelector("h3").textContent=entry.post.title;
+      el.querySelector(".latest-note").textContent="Publicado em "+fmtDate(entry.post.publishedAt)+". Conferido em "+fmtDate(entry.post.checkedAt)+".";
+      const a=el.querySelector("a");a.href=entry.post.url;a.classList.remove("hidden");
+    }else{
+      el.querySelector("h3").textContent="Indisponível agora";
+      el.querySelector(".latest-note").textContent="A fonte não retornou o último post conferido desta rede.";
+    }
+  });
+}
+function renderSocials(){
+  const socials=contentData?.socials||[];
+  $("socialLinks").innerHTML=socials.map(()=>'<a class="social" target="_blank" rel="noopener noreferrer"><div><b></b><span></span></div><span class="go">›</span></a>').join("");
+  [...$("socialLinks").children].forEach((el,i)=>{
+    el.href=socials[i].url;
+    el.querySelector("b").textContent=socials[i].platform;
+    el.querySelector("span").textContent=socials[i].handle;
+  });
+}
+async function loadContent(){
+  if(contentData||contentLoading)return;
+  contentLoading=true;
+  try{
+    contentData=await api("/api/app/content");
+    renderBlog();renderPublished();renderSocials();renderLatest();
+  }catch(e){
+    $("blogMsg").textContent=e.message;
+  }finally{contentLoading=false}
+}
+$("blogSearch").addEventListener("input",renderBlog);
+const NOTIFY_KEY="aguiaNotify";
+function notifyPrefs(){try{return JSON.parse(localStorage.getItem(NOTIFY_KEY)||"{}")}catch(e){return{}}}
+function applyNotifyPrefs(){
+  const p=notifyPrefs();
+  $("notifyFrase").checked=!!p.frase;$("notifyFraseTime").value=p.fraseTime||"06:00";
+  $("notifyPlano").checked=!!p.plano;$("notifyPlanoTime").value=p.planoTime||"07:00";
+  $("notifyArtigo").checked=!!p.artigo;$("notifyArtigoTime").value=p.artigoTime||"20:00";
+  showNotifyBanner();
+}
+function notifyItems(p){
+  return [
+    p.frase&&{key:"frase",time:p.fraseTime||"06:00",title:"Frase do dia",text:"Faça o check-in da frase do dia. Eu sou águia."},
+    p.plano&&{key:"plano",time:p.planoTime||"07:00",title:"Plano do dia",text:"Decisão, corte de foco e execução com hora. Sem plano vazio."},
+    p.artigo&&{key:"artigo",time:p.artigoTime||"20:00",title:"Artigo do dia",text:"Tem artigo novo no blog para ler na aba Blog."},
+  ].filter(Boolean);
+}
+function showNotifyBanner(){
+  const p=notifyPrefs(),now=new Date(),today=now.toISOString().slice(0,10);
+  const due=notifyItems(p).find(i=>{
+    const [h,m]=i.time.split(":").map(Number);
+    const at=new Date(now);at.setHours(h,m,0,0);
+    return now>=at&&localStorage.getItem("aguiaNotifySeen:"+i.key)!==today;
+  });
+  if(!due){$("notifyBanner").classList.add("hidden");return}
+  $("notifyBannerText").textContent=due.title+": "+due.text;
+  $("notifyBanner").classList.remove("hidden");
+  $("notifyDismiss").onclick=()=>{localStorage.setItem("aguiaNotifySeen:"+due.key,today);$("notifyBanner").classList.add("hidden")};
+  if("Notification" in window&&Notification.permission==="granted"&&localStorage.getItem("aguiaNotifySent:"+due.key)!==today){
+    try{new Notification("App Código Águia",{body:due.text});localStorage.setItem("aguiaNotifySent:"+due.key,today)}catch(e){}
+  }
+}
+$("saveNotify").onclick=async()=>{
+  const p={frase:$("notifyFrase").checked,fraseTime:$("notifyFraseTime").value||"06:00",plano:$("notifyPlano").checked,planoTime:$("notifyPlanoTime").value||"07:00",artigo:$("notifyArtigo").checked,artigoTime:$("notifyArtigoTime").value||"20:00"};
+  localStorage.setItem(NOTIFY_KEY,JSON.stringify(p));
+  if((p.frase||p.plano||p.artigo)&&"Notification" in window&&Notification.permission==="default"){
+    try{await Notification.requestPermission()}catch(e){}
+  }
+  $("notifyMsg").textContent="Notificações salvas neste aparelho.";
+  showNotifyBanner();
+};
+$("downloadCalendar").onclick=()=>{
+  const items=notifyItems(notifyPrefs());
+  if(!items.length){$("notifyMsg").textContent="Ative pelo menos um lembrete e salve antes de baixar.";return}
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const events=items.map(i=>{
+    const [h,m]=i.time.split(":");
+    return ["BEGIN:VEVENT","UID:aguia-"+i.key+"@ocodigoaguia.com.br","DTSTAMP:"+stamp,"DTSTART;TZID=America/Belem:20261221T"+h+m+"00","RRULE:FREQ=DAILY","SUMMARY:App Código Águia, "+i.title,"DESCRIPTION:"+i.text,"END:VEVENT"].join("\r\n");
+  }).join("\r\n");
+  const blob=new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Fome de Águia//App Código Águia//PT-BR",events,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lembretes-codigo-aguia.ics";a.click();URL.revokeObjectURL(a.href);
+};
 async function load(){
   const s=await api("/api/app/state");
   $("login").classList.add("hidden");$("app").classList.remove("hidden");$("tabs").classList.remove("hidden");
   $("frase").textContent=s.frase;
+  $("passwordStatus").textContent=s.hasPassword?"Senha criada. Você já pode entrar com e-mail e senha. Para trocar, informe a atual ou entre com o código do e-mail.":"Você ainda não criou senha. Crie aqui para entrar depois com e-mail e senha.";
   $("doneCount").textContent=s.progress.diasFeitos;
   $("levelName").textContent=s.progress.nivel;
   renderEvolution(s.progress.nivel);
   renderChallenge(s.progress.diasFeitos);
-  $("chapters").innerHTML=s.chapters.map((c,i)=>'<div class="chapter"><div class="num">'+(i+1)+"</div><p></p></div>").join("");
+  $("chapters").innerHTML=s.chapters.map((c,i)=>'<div class="chapter"><div class="num">'+(i+1)+'</div><p style="flex:1"></p><button type="button" data-chapter="'+(i+1)+'">Ler</button></div>').join("");
   [...$("chapters").querySelectorAll("p")].forEach((el,i)=>el.textContent=s.chapters[i]);
-  $("bumps").innerHTML=(s.bumps||[]).map(b=>'<div class="chapter"><div class="num">'+(b.owned?"✓":"○")+'</div><div><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra.":"Não consta neste e-mail.")+"</p></div></div>").join("");
-  [...$("bumps").querySelectorAll(".chapter p:first-child")].forEach((el,i)=>el.textContent=s.bumps[i].name);
+  [...$("chapters").querySelectorAll("[data-chapter]")].forEach(b=>b.addEventListener("click",()=>openChapter(Number(b.dataset.chapter))));
+  const preco=c=>"R$"+(c/100).toFixed(2).replace(".",",");
+  $("principalBuy").innerHTML=s.principal&&!s.principal.owned?'<article class="post"><h3>O Código Águia ainda não consta neste e-mail</h3><p>Compre pelo site oficial e o acesso libera aqui pelo e-mail da compra.</p><a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar O Código Águia, R$29,90</a></article>':"";
+  $("extras").innerHTML=(s.extras||[]).map(b=>'<div class="chapter"><div class="num">'+(b.owned?"✓":"○")+'</div><div style="flex:1"><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra.":"Não consta neste e-mail. Você pode comprar pelo site oficial e ele libera aqui pelo e-mail da compra.")+"</p>"+(b.owned?"":'<a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar este extra, '+preco(b.priceCents)+"</a>")+"</div></div>").join("");
+  [...$("extras").querySelectorAll(".chapter p:first-child")].forEach((el,i)=>el.textContent=s.extras[i].name);
   const days=[...(s.days||[])].sort((a,b)=>String(b.day).localeCompare(String(a.day)));
   $("history").innerHTML=days.length?days.map(d=>"<p><b>"+d.day+"</b> · "+(d.checkin?"check-in feito":"sem check-in")+(d.weakDay?" · dia fraco":"")+"</p>").join(""):"<p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p>";
   const today=s.days.find(d=>d.day===s.day);
   if(today){$("checkin").checked=!!today.checkin;$("decision").value=today.decision||"";$("focusCut").value=today.focusCut||"";$("execution").value=today.execution||"";$("time").value=today.time||"";$("weakDay").checked=!!today.weakDay}
   if(s.plan){$("se").value=s.plan.se||"";$("entao").value=s.plan.entao||"";$("gatilho").value=s.plan.gatilho||""}
+  applyNotifyPrefs();
   const fromHash=(location.hash||"").replace("#","");
   showTab(document.getElementById("panel-"+fromHash)?fromHash:currentTab);
 }
+$("passwordLogin").onclick=async()=>{try{const d=await api("/api/app/password/login",{method:"POST",body:JSON.stringify({email:$("email").value,password:$("loginPassword").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}};
 $("requestCode").onclick=async()=>{try{const d=await api("/api/app/email/request",{method:"POST",body:JSON.stringify({email:$("email").value})});$("emailStep").classList.add("hidden");$("codeStep").classList.remove("hidden");let m=d.message;if(d.debugCode)m+=" Código de teste: "+d.debugCode;else if(!d.emailConfigured)m+=" Atenção: envio de e-mail ainda não ligado nesta prévia.";$("loginMsg").textContent=m;$("confirmCode").focus()}catch(e){$("loginMsg").textContent=e.message}};
-$("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);if(d.needsPasswordSetup){$("codeStep").classList.add("hidden");$("passwordStep").classList.remove("hidden");$("loginMsg").textContent="Código confirmado. Crie sua senha ou entre agora sem senha.";$("newPassword").focus();return}await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("createPassword").onclick=async()=>{if($("newPassword").value.length<8){$("loginMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("newPassword").value!==$("newPassword2").value){$("loginMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("newPassword").value})});$("newPassword").value="";$("newPassword2").value="";await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("skipPassword").onclick=async()=>{try{await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("savePassword").onclick=async()=>{if($("changePassword").value.length<8){$("passwordMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("changePassword").value!==$("changePassword2").value){$("passwordMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("changePassword").value,currentPassword:$("currentPassword").value})});$("currentPassword").value="";$("changePassword").value="";$("changePassword2").value="";$("passwordMsg").textContent="Senha salva. Na próxima, entre com e-mail e senha.";await load();showTab("conta")}catch(e){$("passwordMsg").textContent=e.message}};
 $("backEmail").onclick=()=>{$("codeStep").classList.add("hidden");$("emailStep").classList.remove("hidden");$("loginMsg").textContent=""};
 $("saveDay").onclick=async()=>{
   const missing=[];
