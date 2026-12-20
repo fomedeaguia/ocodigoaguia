@@ -211,6 +211,42 @@ async function ensureSchema(env: AppEnv): Promise<void> {
     ),
     env.DB.prepare("CREATE INDEX IF NOT EXISTS app_students_email_idx ON app_students (email)"),
   ]);
+  await healEventsTable(env);
+}
+
+// Autocura: se app_events já existia no D1 com colunas diferentes das
+// migrações (ex.: created_at no lugar de processed_at), o CREATE TABLE
+// IF NOT EXISTS acima não corrige nada e todo insert do webhook lança
+// exceção, resposta 500 e nenhum evento gravado, nem invalid_signature.
+// Login por e-mail segue funcionando porque não toca app_events.
+// Aqui a tabela é reconstruída preservando as linhas existentes.
+async function healEventsTable(env: AppEnv): Promise<void> {
+  if (!env.DB) return;
+  try {
+    const info = await env.DB.prepare("PRAGMA table_info(app_events)").all<{ name: string }>();
+    const cols = new Set(info.results.map((c) => c.name));
+    if (cols.has("id") && cols.has("type") && cols.has("processed_at")) return;
+    const typeExpr = cols.has("type") ? "type" : cols.has("event_type") ? "event_type" : "'unknown'";
+    const processedExpr = cols.has("processed_at")
+      ? "processed_at"
+      : cols.has("created_at")
+        ? "created_at"
+        : "datetime('now')";
+    const idExpr = cols.has("id") ? "id" : "CAST(rowid AS TEXT)";
+    await env.DB.batch([
+      env.DB.prepare("ALTER TABLE app_events RENAME TO app_events_divergente"),
+      env.DB.prepare(
+        "CREATE TABLE app_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, processed_at TEXT NOT NULL)",
+      ),
+      env.DB.prepare(
+        `INSERT OR IGNORE INTO app_events (id, type, processed_at) SELECT ${idExpr}, ${typeExpr}, ${processedExpr} FROM app_events_divergente`,
+      ),
+      env.DB.prepare("DROP TABLE app_events_divergente"),
+    ]);
+  } catch {
+    // Corrida entre isolates reconstruindo ao mesmo tempo: quem perde
+    // segue com a tabela já corrigida pelo outro.
+  }
 }
 
 async function findStudent(env: AppEnv, code: string): Promise<Student | null> {
@@ -415,12 +451,17 @@ const REVOKED_EVENTS = [
 
 async function recordEvent(env: AppEnv, id: string, type: string): Promise<void> {
   if (env.DB) {
-    await ensureSchema(env);
-    await env.DB.prepare(
-      "INSERT OR IGNORE INTO app_events (id, type, processed_at) VALUES (?, ?, ?)",
-    )
-      .bind(id, type, new Date().toISOString())
-      .run();
+    try {
+      await ensureSchema(env);
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO app_events (id, type, processed_at) VALUES (?, ?, ?)",
+      )
+        .bind(id, type, new Date().toISOString())
+        .run();
+    } catch {
+      // Registro de diagnóstico nunca pode virar 500 nem mascarar a
+      // resposta real do webhook, por exemplo o 401 de assinatura.
+    }
   } else {
     mem.events.add(id);
   }

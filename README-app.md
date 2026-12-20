@@ -86,3 +86,13 @@ Falha de assinatura agora fica registrada em app_events como
 invalid_signature, sem criar aluno, para o diagnostico nao ficar invisivel.
 
 Webhook de teste na previa estavel da branch, token alinhado ao painel da Kiwify.
+
+Correcao 20/dez/2026: app_events pre-existente no D1 com colunas
+divergentes fazia todo insert do webhook lancar excecao, resposta 500,
+nenhum evento gravado nem invalid_signature, mesmo com token certo.
+O Worker agora detecta a divergencia via PRAGMA e reconstrói a tabela
+preservando linhas. Reteste na previa estavel apos o build novo:
+Testar Webhook compra aprovada, depois reembolso e chargeback, token
+do formulario identico ao segredo da base de previas. Esperado:
+app_events ganha order_approved, order_refunded e chargeback, aluno
+de teste criado na aprovada e revogado nos outros dois.
