@@ -3,7 +3,7 @@
 // rode o Worker com APP_EMAIL_DEBUG=1 para receber o código de teste na
 // resposta, sem fingir envio real de e-mail.
 import { createHmac } from "node:crypto";
-import { Script } from "node:vm";
+import { Script, createContext } from "node:vm";
 
 const base = process.env.APP_BASE ?? "http://localhost:8787";
 const token = process.env.KIWIFY_WEBHOOK_TOKEN ?? "token-de-teste";
@@ -571,6 +571,21 @@ check(
   "importação de capítulo aceita sessão do criador e recusa aluno comum",
   creatorImport.status === 200 && creatorImport.data.saved === 1 && studentImport.status === 401,
 );
+check(
+  "tela do criador escondida no HTML, campo de arquivo e envio com a sessão",
+  appHtml.includes('id="creatorTabBtn"') &&
+    appHtml.includes('data-top="criador"') &&
+    appHtml.includes('id="panel-criador"') &&
+    appHtml.includes('id="bookFile"') &&
+    appHtml.includes('accept=".json,application/json"') &&
+    appHtml.includes("codigo-aguia-capitulos.json") &&
+    appHtml.includes('id="importBook"') &&
+    appHtml.includes('$("importBook").onclick') &&
+    appHtml.includes('api("/api/app/admin/book"') &&
+    appHtml.includes('if(name==="criador"&&!isCreatorUser)name="hoje"') &&
+    creatorLogin.state.isCreator === true &&
+    kitLogin.state.isCreator === false,
+);
 await post(
   "/api/app/admin/codes",
   { email: "legado@example.com", name: "Legado", orderId: `${orderId}-legado` },
@@ -713,6 +728,158 @@ check("reembolso realista revoga", prettyRefund.status === 200 && prettyRefund.d
 
 const sha256Chargeback = await webhook(realisticPayload("sha256", "chargeback", "chargedback"));
 check("chargeback realista revoga", sha256Chargeback.status === 200 && sha256Chargeback.data.revoked === true);
+
+// Clique real na tela do criador: executa o script exatamente como
+// servido num DOM mínimo, clica nos botões e confere o efeito. Aluno
+// comum não vê o botão, não abre o painel e não importa. Criador abre,
+// escolhe o arquivo codigo-aguia-capitulos.json e importa 12 de 12
+// capítulos sintéticos com a sessão logada, sem texto real no teste.
+class StubEl {
+  constructor(id = "") {
+    this.id = id;
+    this.children = [];
+    this.dataset = {};
+    this.style = {};
+    this.value = "";
+    this.checked = false;
+    this.files = [];
+    this.textContent = "";
+    this.disabled = false;
+    this.onclick = null;
+    this.listeners = {};
+    this.classes = new Set();
+    this.classList = {
+      add: (...c) => c.forEach((x) => this.classes.add(x)),
+      remove: (...c) => c.forEach((x) => this.classes.delete(x)),
+      toggle: (c, force) => (force ? this.classes.add(c) : this.classes.delete(c)),
+      contains: (c) => this.classes.has(c),
+    };
+  }
+  set innerHTML(v) {
+    this._html = v;
+    this.children = [];
+  }
+  get innerHTML() {
+    return this._html ?? "";
+  }
+  addEventListener(type, fn) {
+    (this.listeners[type] ??= []).push(fn);
+  }
+  click() {
+    const results = (this.listeners.click ?? []).map((fn) => fn({ stopPropagation() {} }));
+    if (this.onclick) results.push(this.onclick());
+    return Promise.all(results);
+  }
+  querySelectorAll() {
+    return [];
+  }
+  querySelector() {
+    return new StubEl();
+  }
+  appendChild(child) {
+    this.children.push(child);
+    return child;
+  }
+  setAttribute() {}
+  focus() {}
+  scrollIntoView() {}
+}
+async function runAppDom(sessionToken) {
+  const els = new Map();
+  const el = (id) => {
+    if (!els.has(id)) els.set(id, new StubEl(id));
+    return els.get(id);
+  };
+  const panels = [...appHtml.matchAll(/id="panel-([\w-]+)"/g)].map((m) => {
+    const p = el(`panel-${m[1]}`);
+    p.classes.add("panel");
+    return p;
+  });
+  const topButtons = [...appHtml.matchAll(/data-top="([\w-]+)"/g)].map((m) => {
+    const b = m[1] === "criador" ? el("creatorTabBtn") : new StubEl();
+    b.dataset.top = m[1];
+    if (m[1] === "criador") b.classes.add("hidden");
+    return b;
+  });
+  const tabButtons = [...appHtml.matchAll(/data-tab="([\w-]+)"/g)].map((m) => {
+    const b = new StubEl();
+    b.dataset.tab = m[1];
+    return b;
+  });
+  const calls = [];
+  const context = createContext({
+    console,
+    setTimeout,
+    URL,
+    Blob,
+    document: {
+      getElementById: el,
+      createElement: () => new StubEl(),
+      querySelectorAll: (sel) =>
+        sel === "#tabs button" ? tabButtons : sel === "[data-top]" ? topButtons : sel === ".panel" ? panels : [],
+    },
+    localStorage: {
+      getItem: (k) => (k === "aguiaSession" ? sessionToken : null),
+      setItem() {},
+      removeItem() {},
+    },
+    location: { hash: "", reload() {} },
+    history: { replaceState() {} },
+    window: { scrollTo() {} },
+    fetch: (path, opts) => {
+      calls.push(path);
+      return fetch(`${base}${path}`, opts);
+    },
+  });
+  new Script(servedScript).runInContext(context);
+  for (let i = 0; i < 50 && !el("login").classes.has("hidden"); i++) {
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return { el, topButtons, calls };
+}
+const studentDom = await runAppDom((await loginAs("importado@example.com")).session);
+await studentDom.topButtons.find((b) => b.dataset.top === "criador").click();
+await studentDom.el("importBook").click();
+check(
+  "clique do aluno comum: botão Criador escondido, painel não abre, importar recusa",
+  studentDom.el("creatorTabBtn").classes.has("hidden") &&
+    !studentDom.el("panel-criador").classes.has("active") &&
+    studentDom.el("importBookMsg").textContent.includes("só do criador") &&
+    !studentDom.calls.includes("/api/app/admin/book"),
+);
+const creatorDom = await runAppDom(creatorLogin.session);
+const creatorButtonVisible = !creatorDom.el("creatorTabBtn").classes.has("hidden");
+await creatorDom.topButtons.find((b) => b.dataset.top === "criador").click();
+const creatorPanelOpen = creatorDom.el("panel-criador").classes.has("active");
+await creatorDom.el("importBook").click();
+const noFileMsg = creatorDom.el("importBookMsg").textContent;
+creatorDom.el("bookFile").files = [{ name: "outro.json", text: async () => "{}" }];
+await creatorDom.el("importBook").click();
+const wrongFileMsg = creatorDom.el("importBookMsg").textContent;
+const syntheticChapters = Array.from({ length: 12 }, (_, i) => ({
+  number: i + 1,
+  title: `Capítulo sintético ${i + 1}`,
+  body: syntheticBody,
+}));
+creatorDom.el("bookFile").files = [
+  { name: "codigo-aguia-capitulos.json", text: async () => JSON.stringify({ chapters: syntheticChapters }) },
+];
+await creatorDom.el("importBook").click();
+const creatorStateAfter = await (
+  await fetch(`${base}/api/app/state`, { headers: { "x-student-session": creatorLogin.session } })
+).json();
+check(
+  "clique do criador: abre a tela, exige o arquivo certo e importa 12 de 12 com a sessão",
+  creatorButtonVisible &&
+    creatorPanelOpen &&
+    noFileMsg.includes("Escolha o arquivo codigo-aguia-capitulos.json") &&
+    wrongFileMsg.includes("Arquivo errado") &&
+    creatorDom.calls.filter((c) => c === "/api/app/admin/book").length === 1 &&
+    creatorDom.el("importBookMsg").textContent.includes("12 de 12 capítulos importados") &&
+    creatorStateAfter.book?.chaptersImported === 12 &&
+    creatorDom.el("panel-criador").classes.has("active"),
+  `msg=${creatorDom.el("importBookMsg").textContent}`,
+);
 
 const home = await fetch(`${base}/`);
 const homeText = await home.text();

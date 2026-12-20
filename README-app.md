@@ -33,6 +33,10 @@ houve envio real. Nunca ligar `APP_EMAIL_DEBUG` em produção.
 - Progresso com dias feitos e evolução Pombo até Águia-real.
 - Livro completo com os 12 capítulos para aluno logado ativo, texto em
   armazenamento privado do Worker, nunca no repositório público.
+- Tela Criador, só com sessão válida de fomedeaguia@gmail.com: campo de
+  arquivo para importar o JSON privado `codigo-aguia-capitulos.json` em
+  `POST /api/app/admin/book` com a sessão logada, sem exibir o texto.
+  Aluno comum não vê a tela e a rota recusa a sessão dele.
 - Webhook validando a assinatura oficial do Kiwify: HMAC-SHA1 sobre o corpo
   cru, parâmetro `signature` na query, chave igual ao token do webhook.
   Compra aprovada alimenta o banco de alunos por e-mail e pedido, reenvio
