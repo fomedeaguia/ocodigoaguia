@@ -3,6 +3,7 @@
 // rode o Worker com APP_EMAIL_DEBUG=1 para receber o código de teste na
 // resposta, sem fingir envio real de e-mail.
 import { createHmac } from "node:crypto";
+import { Script } from "node:vm";
 
 const base = process.env.APP_BASE ?? "http://localhost:8787";
 const token = process.env.KIWIFY_WEBHOOK_TOKEN ?? "token-de-teste";
@@ -91,7 +92,7 @@ check(
   ) &&
     appHtml.includes("function showTab") &&
     appHtml.includes("addEventListener") &&
-    !appHtml.includes("disabled") &&
+    !/data-tab="[^"]+"[^>]*disabled/.test(appHtml) &&
     appHtml.includes("nunca trava o app"),
 );
 check(
@@ -143,6 +144,28 @@ check(
     appHtml.includes("Comprar este extra") &&
     appHtml.includes("s.principal&&!s.principal.owned") &&
     appHtml.includes("b.owned?\"\":"),
+);
+
+// Regressão 20/dez/2026: escape dentro do template do HTML servido
+// quebrava o script inteiro e nenhum botão respondia, inclusive
+// receber código no login. Compilar o script exatamente como servido.
+const servedScript = appHtml.split("<script>")[1]?.split("</script>")[0] ?? "";
+let scriptCompiles = true;
+try {
+  new Script(servedScript);
+} catch {
+  scriptCompiles = false;
+}
+check(
+  "script servido compila, botões vivos no login e nas abas",
+  scriptCompiles &&
+    appHtml.includes('id="resendCode"') &&
+    appHtml.includes("Não chegou? Reenviar código") &&
+    appHtml.includes("requestLoginCode") &&
+    appHtml.includes("app@ocodigoaguia.com.br") &&
+    ["passwordLogin", "requestCode", "resendCode", "verifyCode", "createPassword", "skipPassword", "backEmail", "saveDay", "savePlan", "goToday", "saveMark", "closeReader", "savePassword", "saveNotify", "downloadCalendar", "logout"].every(
+      (id) => appHtml.includes(`id="${id}"`) && (appHtml.includes(`$("${id}").onclick`) || appHtml.includes(`$("${id}").addEventListener`)),
+    ),
 );
 
 const unknown = await post("/api/app/email/request", { email: "ninguem@example.com" });
@@ -258,6 +281,21 @@ const day = await post(
   auth,
 );
 check("dia completo salva", day.status === 200);
+
+const weakDay = await post("/api/app/day", { checkin: true, weakDay: true, execution: "Versão mínima de teste" }, auth);
+check("dia fraco salva só com check-in e execução pequena", weakDay.status === 200);
+const restoreDay = await post(
+  "/api/app/day",
+  {
+    checkin: true,
+    decision: "Terminar a tarefa principal",
+    focusCut: "Celular longe até meio-dia",
+    execution: "Uma hora de trabalho profundo",
+    time: "09:00",
+  },
+  auth,
+);
+check("dia completo volta a salvar depois do dia fraco", restoreDay.status === 200);
 
 const state = await fetch(`${base}/api/app/state`, { headers: auth });
 const stateData = await state.json().catch(() => ({}));

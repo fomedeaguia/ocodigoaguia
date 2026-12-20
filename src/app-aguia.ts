@@ -404,6 +404,9 @@ function emailConfigured(env: AppEnv): boolean {
 
 async function sendLoginEmail(env: AppEnv, email: string, code: string): Promise<boolean> {
   if (!emailConfigured(env)) return false;
+  const from = String(env.APP_EMAIL_FROM).includes("<")
+    ? env.APP_EMAIL_FROM
+    : `App Código Águia <${env.APP_EMAIL_FROM}>`;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -412,14 +415,17 @@ async function sendLoginEmail(env: AppEnv, email: string, code: string): Promise
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        from: env.APP_EMAIL_FROM,
+        from,
         to: [email],
         subject: "Seu código de acesso ao App Código Águia",
         text: `Seu código de confirmação é ${code}. Ele vale por 10 minutos. Se não foi você que pediu, ignore este e-mail.`,
+        html: `<p>Seu código de confirmação é <strong>${code}</strong>.</p><p>Ele vale por 10 minutos. Se não foi você que pediu, ignore este e-mail.</p><p>Fome de Águia. Seja a águia, não o bando.</p>`,
       }),
     });
+    if (!res.ok) console.error("sendLoginEmail recusado pelo provedor", res.status);
     return res.ok;
   } catch {
+    console.error("sendLoginEmail falhou na rede");
     return false;
   }
 }
@@ -1174,6 +1180,14 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       emailConfigured: emailConfigured(env),
       previewDebug: debug,
     };
+    // Sem provedor ligado, falha honesta igual para todo e-mail, sem
+    // fingir envio e sem confirmar quem comprou.
+    if (!debug && !emailConfigured(env)) {
+      return json(
+        { error: "Envio de código indisponível agora. Tente de novo em instantes." },
+        503,
+      );
+    }
     const access = await appAccessByEmail(env, email);
     // Resposta genérica de propósito: não confirma se o e-mail comprou.
     // Principal ativo ou bump ativo recebe código.
@@ -1185,7 +1199,15 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       Date.parse(existing.expires_at) > Date.now() &&
       !debug
     ) {
-      return json(base);
+      // Não reenvia em silêncio: a tela avisa a espera e o aluno usa o
+      // código já enviado ou pede outro quando a espera acabar.
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil(
+          (LOGIN_CODE_COOLDOWN_MS - (Date.now() - Date.parse(existing.created_at))) / 1000,
+        ),
+      );
+      return json({ ...base, delivery: "cooldown", retryAfterSeconds });
     }
     const code = newLoginCode();
     await saveLoginCode(env, {
@@ -1196,6 +1218,15 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       created_at: new Date().toISOString(),
     });
     const sent = await sendLoginEmail(env, email, code);
+    if (!sent && !debug) {
+      // Provedor recusou: apaga o código não entregue e avisa na tela,
+      // em vez de deixar o aluno esperando e-mail que nunca sai.
+      await deleteLoginCode(env, email);
+      return json(
+        { error: "Não conseguimos enviar o código agora. Confira o e-mail e tente de novo em instantes." },
+        503,
+      );
+    }
     if (debug && !sent) {
       // Prévia sem serviço de e-mail: mostra o código de teste e declara
       // que não houve envio real. Nunca ligar APP_EMAIL_DEBUG em produção.
@@ -1635,7 +1666,11 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
 
   if (path === "/api/app/day" && request.method === "POST") {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-    const required = ["decision", "focusCut", "execution", "time"];
+    // Dia fraco é a versão mínima que conta: check-in mais uma execução
+    // pequena escrita. Dia completo exige decisão, corte, execução e hora.
+    const required = body.weakDay
+      ? ["execution"]
+      : ["decision", "focusCut", "execution", "time"];
     const missing = required.filter((k) => !String(body[k] ?? "").trim());
     if (!body.checkin) missing.push("checkin da frase do dia");
     if (missing.length) return json({ error: `Falta preencher: ${missing.join(", ")}.` }, 400);
@@ -1710,6 +1745,7 @@ button:hover{background:var(--gold2)}
 button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000}
 button.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-shadow:5px 5px 0 var(--gold)}
 button.secondary:hover{background:#211a08}
+button:disabled{opacity:.55;cursor:wait}
 .frase{font-size:25px;font-weight:950;line-height:1.28;margin:8px 0 14px}
 .kicker{margin:0;color:var(--gold2);font-size:12px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}
 .msg{min-height:24px;color:var(--gold2);font-weight:850}
@@ -1777,8 +1813,8 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <input id="email" type="email" autocomplete="email" placeholder="seu@email.com">
 <label for="loginPassword">Senha, se você já criou</label>
 <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha do app">
-<button id="passwordLogin">Entrar com e-mail e senha</button>
-<button id="requestCode" class="secondary">Primeira vez ou esqueci a senha. Receber código no e-mail</button>
+<button type="button" id="passwordLogin">Entrar com e-mail e senha</button>
+<button type="button" id="requestCode" class="secondary">Primeira vez ou esqueci a senha. Receber código no e-mail</button>
 <p class="note" style="margin-top:18px">Ainda não comprou? Garanta seu acesso e entre aqui com o e-mail da compra.</p>
 <a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar O Código Águia, R$29,90</a>
 </div>
@@ -1789,14 +1825,15 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <input id="newPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
 <label for="newPassword2">Repita a senha</label>
 <input id="newPassword2" type="password" autocomplete="new-password" placeholder="Repita para confirmar">
-<button id="createPassword">Criar senha e entrar</button>
-<button id="skipPassword" class="secondary">Agora não, entrar só com o código</button>
+<button type="button" id="createPassword">Criar senha e entrar</button>
+<button type="button" id="skipPassword" class="secondary">Agora não, entrar só com o código</button>
 </div>
 <div id="codeStep" class="hidden">
 <label for="confirmCode">Código de confirmação, 6 dígitos</label>
 <input id="confirmCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-<button id="verifyCode">Confirmar e entrar</button>
-<button id="backEmail" class="secondary">Usar outro e-mail</button>
+<button type="button" id="verifyCode">Confirmar e entrar</button>
+<button type="button" id="resendCode" class="secondary">Não chegou? Reenviar código</button>
+<button type="button" id="backEmail" class="secondary">Usar outro e-mail</button>
 </div>
 <p class="msg" id="loginMsg"></p>
 </section>
@@ -1835,7 +1872,7 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 </div>
 
 <div class="panel active" id="panel-hoje" role="tabpanel">
-<div class="card flat hidden" id="notifyBanner"><p class="kicker">Lembrete de hoje</p><p class="frase" style="font-size:20px" id="notifyBannerText"></p><button id="notifyDismiss" class="secondary">Entendi, fechar</button></div>
+<div class="card flat hidden" id="notifyBanner"><p class="kicker">Lembrete de hoje</p><p class="frase" style="font-size:20px" id="notifyBannerText"></p><button type="button" id="notifyDismiss" class="secondary">Entendi, fechar</button></div>
 <div class="card"><p class="kicker">Frase do dia, seu check-in</p><p class="frase" id="frase"></p>
 <label class="check"><input type="checkbox" id="checkin"><span>Eu sou águia. Fiz o check-in de hoje.</span></label></div>
 <div class="card"><p class="kicker">Hoje</p><h2>Plano do dia</h2>
@@ -1845,12 +1882,12 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <label for="execution">Execução</label><input id="execution" placeholder="A ação concreta de hoje">
 <label for="time">Hora</label><input id="time" type="time">
 <label class="check" style="margin-top:14px"><input type="checkbox" id="weakDay"><span>Dia fraco. Versão mínima que conta.</span></label>
-<button id="saveDay">Salvar o dia</button><p class="msg" id="dayMsg"></p></div>
+<button type="button" id="saveDay">Salvar o dia</button><p class="msg" id="dayMsg"></p></div>
 <div class="card flat"><p class="kicker">Gatilho pessoal</p><h2>Plano se, então</h2>
 <label for="gatilho">Gatilho da vida real</label><input id="gatilho" placeholder="café, banho, chegar do trabalho">
 <label for="se">Se</label><input id="se" placeholder="Se acontecer isso">
 <label for="entao">Então eu</label><input id="entao" placeholder="Então eu faço isso">
-<button id="savePlan" class="secondary">Salvar plano</button><p class="msg" id="planMsg"></p></div>
+<button type="button" id="savePlan" class="secondary">Salvar plano</button><p class="msg" id="planMsg"></p></div>
 </div>
 
 <div class="panel" id="panel-desafio" role="tabpanel">
@@ -1859,7 +1896,7 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <div class="bar" aria-hidden="true"><i id="challengeBar"></i></div>
 <p class="msg" id="challengeMsg"></p>
 <div id="challengeDays"></div>
-<button id="goToday">Ir para Hoje e completar</button></div>
+<button type="button" id="goToday">Ir para Hoje e completar</button></div>
 </div>
 
 <div class="panel" id="panel-livro" role="tabpanel">
@@ -1873,8 +1910,8 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <label class="check" style="margin-top:16px"><input type="checkbox" id="readerMarked"><span>Marcar capítulo como lido</span></label>
 <label for="readerNote">Minha anotação</label>
 <textarea id="readerNote" rows="4" placeholder="O que esse capítulo mexeu em você"></textarea>
-<button id="saveMark">Salvar marcação e anotação</button>
-<button id="closeReader" class="secondary">Voltar para os capítulos</button>
+<button type="button" id="saveMark">Salvar marcação e anotação</button>
+<button type="button" id="closeReader" class="secondary">Voltar para os capítulos</button>
 <p class="msg" id="readerMsg"></p></div>
 <div class="card flat"><p class="kicker">Extras da compra</p><h2>Seus extras</h2>
 <p>Quem comprou um extra entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
@@ -1899,7 +1936,7 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <input id="changePassword" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
 <label for="changePassword2">Repita a nova senha</label>
 <input id="changePassword2" type="password" autocomplete="new-password" placeholder="Repita para confirmar">
-<button id="savePassword" class="secondary">Salvar senha</button><p class="msg" id="passwordMsg"></p></div>
+<button type="button" id="savePassword" class="secondary">Salvar senha</button><p class="msg" id="passwordMsg"></p></div>
 
 <div class="card flat"><p class="kicker">Conta</p><h2>Notificações</h2>
 <p class="note">Ative manualmente só o que quiser. Aviso com o app fechado depende do app nas lojas, fase seguinte. Aqui o lembrete aparece no app, avisa no aparelho com sua permissão e pode ir para o calendário do celular.</p>
@@ -1909,10 +1946,10 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <label for="notifyPlanoTime">Hora do plano</label><input id="notifyPlanoTime" type="time" value="07:00">
 <label class="check" style="margin-top:14px"><input type="checkbox" id="notifyArtigo"><span>Artigo do dia</span></label>
 <label for="notifyArtigoTime">Hora do artigo</label><input id="notifyArtigoTime" type="time" value="20:00">
-<button id="saveNotify">Salvar notificações</button>
-<button id="downloadCalendar" class="secondary">Baixar lembretes para o calendário</button>
+<button type="button" id="saveNotify">Salvar notificações</button>
+<button type="button" id="downloadCalendar" class="secondary">Baixar lembretes para o calendário</button>
 <p class="msg" id="notifyMsg"></p></div>
-<div class="card flat"><h2>Sair</h2><button id="logout" class="secondary">Sair da conta</button></div>
+<div class="card flat"><h2>Sair</h2><button type="button" id="logout" class="secondary">Sair da conta</button></div>
 </div>
 </section></main>
 
@@ -1970,16 +2007,16 @@ function renderChallenge(done){
     return '<div class="'+cls+'"><div class="num">'+n+'</div><div><h3>'+d[0]+" · "+tag+"</h3><p>"+d[1]+"</p></div></div>";
   }).join("");
 }
-async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-session":session(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro.");return d}
+async function api(path,opts={}){let r;try{r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-session":session(),...(opts.headers||{})}})}catch(e){throw new Error("Sem conexão com o app agora. Confira a internet e tente de novo.")}const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro no app. Tente de novo em instantes.");return d}
 let currentChapter=null;
 async function openChapter(number){
+  currentChapter=number;
   try{
     const d=await api("/api/app/book/chapter?number="+number);
-    currentChapter=number;
     $("readerKicker").textContent="Capítulo "+number+" de 12";
     $("readerTitle").textContent=d.title;
     $("readerBody").innerHTML="";
-    String(d.body).split(/\n\s*\n/).filter(Boolean).forEach(par=>{
+    String(d.body).split(/\\n\\s*\\n/).filter(Boolean).forEach(par=>{
       const el=document.createElement("p");el.textContent=par.trim();$("readerBody").appendChild(el);
     });
     $("readerMarked").checked=!!d.mark?.marked;
@@ -2114,13 +2151,14 @@ $("saveNotify").onclick=async()=>{
 $("downloadCalendar").onclick=()=>{
   const items=notifyItems(notifyPrefs());
   if(!items.length){$("notifyMsg").textContent="Ative pelo menos um lembrete e salve antes de baixar.";return}
+  const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10).replace(/-/g,"");
   const stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
   const events=items.map(i=>{
     const [h,m]=i.time.split(":");
-    return ["BEGIN:VEVENT","UID:aguia-"+i.key+"@ocodigoaguia.com.br","DTSTAMP:"+stamp,"DTSTART;TZID=America/Belem:20261221T"+h+m+"00","RRULE:FREQ=DAILY","SUMMARY:App Código Águia, "+i.title,"DESCRIPTION:"+i.text,"END:VEVENT"].join("\r\n");
-  }).join("\r\n");
-  const blob=new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Fome de Águia//App Código Águia//PT-BR",events,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lembretes-codigo-aguia.ics";a.click();URL.revokeObjectURL(a.href);
+    return ["BEGIN:VEVENT","UID:aguia-"+i.key+"@ocodigoaguia.com.br","DTSTAMP:"+stamp,"DTSTART;TZID=America/Belem:"+tomorrow+h+m+"00","RRULE:FREQ=DAILY","SUMMARY:App Código Águia, "+i.title,"DESCRIPTION:"+i.text,"END:VEVENT"].join("\\r\\n");
+  }).join("\\r\\n");
+  const blob=new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Fome de Águia//App Código Águia//PT-BR",events,"END:VCALENDAR"].join("\\r\\n")],{type:"text/calendar"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lembretes-codigo-aguia.ics";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 };
 async function load(){
   const s=await api("/api/app/state");
@@ -2147,9 +2185,32 @@ async function load(){
   const fromHash=(location.hash||"").replace("#","");
   showTab(document.getElementById("panel-"+fromHash)?fromHash:currentTab);
 }
-$("passwordLogin").onclick=async()=>{try{const d=await api("/api/app/password/login",{method:"POST",body:JSON.stringify({email:$("email").value,password:$("loginPassword").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}};
-$("requestCode").onclick=async()=>{try{const d=await api("/api/app/email/request",{method:"POST",body:JSON.stringify({email:$("email").value})});$("emailStep").classList.add("hidden");$("codeStep").classList.remove("hidden");let m=d.message;if(d.debugCode)m+=" Código de teste: "+d.debugCode;else if(!d.emailConfigured)m+=" Atenção: envio de e-mail ainda não ligado nesta prévia.";$("loginMsg").textContent=m;$("confirmCode").focus()}catch(e){$("loginMsg").textContent=e.message}};
-$("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);if(d.needsPasswordSetup){$("codeStep").classList.add("hidden");$("passwordStep").classList.remove("hidden");$("loginMsg").textContent="Código confirmado. Crie sua senha ou entre agora sem senha.";$("newPassword").focus();return}await load()}catch(e){$("loginMsg").textContent=e.message}};
+function busy(id,on,label){const b=$(id);if(!b)return;b.disabled=!!on;if(label)b.textContent=label}
+async function requestLoginCode(){
+  const email=$("email").value.trim();
+  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){$("loginMsg").textContent="Informe um e-mail válido, o mesmo usado na compra.";$("email").focus();return}
+  busy("requestCode",true,"Enviando código...");busy("resendCode",true,"Enviando código...");
+  $("loginMsg").textContent="Enviando código para "+email+"...";
+  try{
+    const d=await api("/api/app/email/request",{method:"POST",body:JSON.stringify({email})});
+    $("emailStep").classList.add("hidden");$("passwordStep").classList.add("hidden");$("codeStep").classList.remove("hidden");
+    let m=d.message;
+    if(d.debugCode)m+=" Código de teste: "+d.debugCode;
+    else if(d.delivery==="cooldown")m="Código já enviado para "+email+". Confira a caixa de entrada e o spam, de app@ocodigoaguia.com.br. Para pedir outro, espere "+(d.retryAfterSeconds||60)+" segundos.";
+    else if(d.delivery==="sent")m="Código enviado para "+email+", de app@ocodigoaguia.com.br. Vale por 10 minutos. Confira a caixa de entrada e o spam.";
+    $("loginMsg").textContent=m;$("confirmCode").focus();
+  }catch(e){$("loginMsg").textContent=e.message}
+  finally{busy("requestCode",false,"Primeira vez ou esqueci a senha. Receber código no e-mail");busy("resendCode",false,"Não chegou? Reenviar código")}
+}
+$("passwordLogin").onclick=async()=>{busy("passwordLogin",true,"Entrando...");try{const d=await api("/api/app/password/login",{method:"POST",body:JSON.stringify({email:$("email").value.trim(),password:$("loginPassword").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}finally{busy("passwordLogin",false,"Entrar com e-mail e senha")}};
+$("requestCode").onclick=requestLoginCode;
+$("resendCode").onclick=requestLoginCode;
+$("verifyCode").onclick=async()=>{busy("verifyCode",true,"Confirmando...");try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value.trim(),code:$("confirmCode").value.trim()})});localStorage.setItem("aguiaSession",d.session);if(d.needsPasswordSetup){$("codeStep").classList.add("hidden");$("passwordStep").classList.remove("hidden");$("loginMsg").textContent="Código confirmado. Crie sua senha ou entre agora sem senha.";$("newPassword").focus();return}await load()}catch(e){$("loginMsg").textContent=e.message}finally{busy("verifyCode",false,"Confirmar e entrar")}};
+function enterOn(id,fn){$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();fn()}})}
+enterOn("email",()=>{if($("loginPassword").value)$("passwordLogin").click();else requestLoginCode()});
+enterOn("loginPassword",()=>$("passwordLogin").click());
+enterOn("confirmCode",()=>$("verifyCode").click());
+enterOn("newPassword2",()=>$("createPassword").click());
 $("createPassword").onclick=async()=>{if($("newPassword").value.length<8){$("loginMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("newPassword").value!==$("newPassword2").value){$("loginMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("newPassword").value})});$("newPassword").value="";$("newPassword2").value="";await load()}catch(e){$("loginMsg").textContent=e.message}};
 $("skipPassword").onclick=async()=>{try{await load()}catch(e){$("loginMsg").textContent=e.message}};
 $("savePassword").onclick=async()=>{if($("changePassword").value.length<8){$("passwordMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("changePassword").value!==$("changePassword2").value){$("passwordMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("changePassword").value,currentPassword:$("currentPassword").value})});$("currentPassword").value="";$("changePassword").value="";$("changePassword2").value="";$("passwordMsg").textContent="Senha salva. Na próxima, entre com e-mail e senha.";await load();showTab("conta")}catch(e){$("passwordMsg").textContent=e.message}};
@@ -2157,10 +2218,12 @@ $("backEmail").onclick=()=>{$("codeStep").classList.add("hidden");$("emailStep")
 $("saveDay").onclick=async()=>{
   const missing=[];
   if(!$("checkin").checked)missing.push("check-in da frase do dia");
-  if(!$("decision").value.trim())missing.push("decisão do dia");
-  if(!$("focusCut").value.trim())missing.push("corte de foco");
+  if(!$("weakDay").checked){
+    if(!$("decision").value.trim())missing.push("decisão do dia");
+    if(!$("focusCut").value.trim())missing.push("corte de foco");
+    if(!$("time").value)missing.push("hora");
+  }
   if(!$("execution").value.trim())missing.push("execução");
-  if(!$("time").value)missing.push("hora");
   if(missing.length){$("dayMsg").textContent="Falta preencher: "+missing.join(", ")+". Você pode navegar nas outras abas e voltar.";return}
   try{await api("/api/app/day",{method:"POST",body:JSON.stringify({checkin:$("checkin").checked,decision:$("decision").value,focusCut:$("focusCut").value,execution:$("execution").value,time:$("time").value,weakDay:$("weakDay").checked})});$("dayMsg").textContent="Dia salvo. Eu sou águia.";await load();showTab("hoje")}catch(e){$("dayMsg").textContent=e.message}};
 $("savePlan").onclick=async()=>{try{await api("/api/app/plan",{method:"POST",body:JSON.stringify({se:$("se").value,entao:$("entao").value,gatilho:$("gatilho").value})});$("planMsg").textContent="Plano salvo."}catch(e){$("planMsg").textContent=e.message}};
