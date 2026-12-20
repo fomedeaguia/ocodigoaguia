@@ -108,7 +108,7 @@ sigfail com o tamanho da assinatura recebida: s0 ausente, s40 SHA1
 que nao bateu, s64 SHA256 que nao bateu.
 
 Reteste exato na previa estavel, depois do build novo desta branch:
-1. Na Kiwify, Testar Webhook, evento compra aprovada, campo token
+Reteste pelo navegador em 20/dez/2026 com segredo reguardado na base de previas.1. Na Kiwify, Testar Webhook, evento compra aprovada, campo token
    identico ao segredo KIWIFY_WEBHOOK_TOKEN da base de previas, sem
    aspas e sem espacos. Enviar uma vez.
 2. Conferir app_events: order_approved novo e aluno de teste criado.
