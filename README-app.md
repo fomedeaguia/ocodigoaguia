@@ -44,6 +44,7 @@ houve envio real. Nunca ligar `APP_EMAIL_DEBUG` em produção.
 
 ## Para ligar de verdade, nesta ordem
 
+
 1. Criar o banco D1 na Cloudflare e ligar o binding `DB` no Worker.
    Sem D1, o app roda em memória efêmera, só para prévia.
 2. Ligar o envio de e-mail: conta no Resend, domínio ocodigoaguia.com.br
@@ -74,3 +75,6 @@ KIWIFY_WEBHOOK_TOKEN=token-de-teste \
 APP_OWNER_SECRET=segredo-de-teste \
 node scripts/test-app.mjs
 ```
+
+Status 20/dez/2026: D1 codigo-aguia-app ligado na previa, dominio verificado no Resend, segredos guardados no ambiente de previas e compradores pagos importados. Producao intocada.
+
