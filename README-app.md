@@ -174,3 +174,16 @@ do Instagram, TikTok e YouTube do @fomedeaguia, com data quando
 confirmada, link e ultima atualizacao. Sem item conferido da rede,
 a API devolve post nulo e a tela mostra Indisponivel agora, nunca
 post inventado nem zero fingido.
+
+Leitura completa no app 20/dez/2026, aprovada pelo Fome: aba Livro
+abre o capitulo e le dentro do app, so aluno logado ativo com
+O Codigo Aguia, com marcacao de lido e anotacao por capitulo.
+Texto completo nunca vai para o repositorio publico nem para rota
+publica. Ele mora em app_book_chapters, armazenamento privado
+ligado ao Worker, migracao 0006, servido em
+GET /api/app/book/chapter so com sessao valida. Sem login responde
+401, extra sozinho responde 403, reembolso corta sessao e leitura.
+Importacao so pelo dono em POST /api/app/admin/book com segredo do
+dono. Extrair do PDF dele fora do repo com
+scripts/extract-book.py e importar com scripts/import-book.mjs,
+JSON privado fora do repositorio, nunca commitar esse arquivo.

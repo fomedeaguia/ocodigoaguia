@@ -118,6 +118,9 @@ check(
     appHtml.includes("O que está no ar") &&
     appHtml.includes("Redes sociais") &&
     appHtml.includes("Último post de cada rede") &&
+    appHtml.includes("Leia o livro completo aqui dentro") &&
+    appHtml.includes("Marcar capítulo como lido") &&
+    appHtml.includes("Minha anotação") &&
     appHtml.includes("Indisponível agora") &&
     appHtml.includes("Notificações") &&
     appHtml.includes("Frase do dia") &&
@@ -264,6 +267,50 @@ check(
   `storage=${stateData.storage}`,
 );
 
+const bookNoSession = await fetch(`${base}/api/app/book/chapter?number=1`);
+check("sem login não lê capítulo do livro", bookNoSession.status === 401);
+
+const bookBeforeImport = await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth });
+check(
+  "capítulo ainda não importado declara indisponível, sem inventar texto",
+  [404, 200].includes(bookBeforeImport.status),
+);
+
+const bookImportNoOwner = await post("/api/app/admin/book", {
+  chapters: [{ number: 1, title: "Teste", body: "x".repeat(300) }],
+});
+check("importar livro sem segredo do dono recusa", bookImportNoOwner.status === 401);
+
+const syntheticBody = "Texto sintético de teste do leitor, sem nenhum trecho do ebook real. ".repeat(8);
+const bookImport = await post(
+  "/api/app/admin/book",
+  { chapters: [{ number: 1, title: "O Despertar da Águia", body: syntheticBody }] },
+  { "x-owner-secret": owner },
+);
+check("dono importa capítulo para armazenamento privado", bookImport.status === 200 && bookImport.data.saved === 1);
+
+const bookRead = await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth });
+const bookReadData = await bookRead.json().catch(() => ({}));
+check(
+  "aluno logado lê capítulo dentro do app",
+  bookRead.status === 200 && bookReadData.body === syntheticBody.trim() && bookReadData.number === 1,
+);
+
+const bookMark = await post(
+  "/api/app/book/mark",
+  { number: 1, marked: true, note: "Anotação de teste" },
+  auth,
+);
+const bookReadMarked = await (
+  await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth })
+).json();
+check(
+  "marcação e anotação do capítulo salvam e voltam",
+  bookMark.status === 200 &&
+    bookReadMarked.mark?.marked === true &&
+    bookReadMarked.mark?.note === "Anotação de teste",
+);
+
 const contentNoSession = await fetch(`${base}/api/app/content`);
 check("conteúdo sem sessão não entra", contentNoSession.status === 401);
 
@@ -361,6 +408,11 @@ check(
   Boolean(planilhaLogin.session) &&
     planilhaLogin.state.extras.find((b) => b.key === "planilha-financeira-aguia")?.owned === true,
 );
+const planilhaBook = await fetch(`${base}/api/app/book/chapter?number=1`, {
+  headers: { "x-student-session": planilhaLogin.session },
+});
+check("quem comprou só extra não lê o livro", planilhaBook.status === 403);
+
 const planilhaSet = await post(
   "/api/app/password/set",
   { password: "senha-planilha-1" },
@@ -450,6 +502,9 @@ check(
 
 const refund = await webhook({ order_id: orderId, order_status: "refunded", webhook_event_type: "order_refunded" });
 check("reembolso revoga", refund.status === 200 && refund.data.revoked === true);
+
+const bookAfterRefund = await fetch(`${base}/api/app/book/chapter?number=1`, { headers: auth });
+check("reembolso corta a leitura do livro", [401, 403].includes(bookAfterRefund.status));
 
 const afterRefund = await fetch(`${base}/api/app/state`, { headers: auth });
 check("sessão revogada após reembolso", [401, 403].includes(afterRefund.status));

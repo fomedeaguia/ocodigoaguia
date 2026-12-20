@@ -242,6 +242,8 @@ const mem = {
   sessions: new Map<string, Session>(),
   entitlements: new Map<string, Entitlement>(),
   passwords: new Map<string, PasswordRecord>(),
+  bookChapters: new Map<number, { title: string; body: string }>(),
+  bookMarks: new Map<string, { marked: boolean; note: string }>(),
 };
 
 const LOGIN_CODE_TTL_MS = 10 * 60 * 1000;
@@ -454,6 +456,15 @@ async function ensureSchema(env: AppEnv): Promise<void> {
     ),
     env.DB.prepare(
       "CREATE TABLE IF NOT EXISTS app_published_items (url TEXT PRIMARY KEY, platform TEXT NOT NULL, title TEXT NOT NULL, published_at TEXT, checked_at TEXT NOT NULL)",
+    ),
+    // Livro completo em armazenamento privado do Worker, nunca no
+    // repositório público nem em rota pública. Só sessão de aluno
+    // ativo com o principal lê. Reembolso corta sessão e leitura.
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_book_chapters (number INTEGER PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_book_marks (identity TEXT NOT NULL, chapter INTEGER NOT NULL, marked INTEGER NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL, PRIMARY KEY (identity, chapter))",
     ),
   ]);
   await healEventsTable(env);
@@ -1413,6 +1424,40 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     return json({ ok: true, saved, skipped, checkedAt });
   }
 
+  if (path === "/api/app/admin/book" && request.method === "POST") {
+    if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
+    if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
+      return json({ error: "Não autorizado." }, 401);
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      chapters?: { number?: number; title?: string; body?: string }[];
+    };
+    const list = Array.isArray(body.chapters) ? body.chapters.slice(0, 12) : [];
+    let saved = 0;
+    let skipped = 0;
+    if (env.DB) await ensureSchema(env);
+    for (const chapter of list) {
+      const number = Number(chapter.number);
+      const title = String(chapter.title ?? "").trim();
+      const text = String(chapter.body ?? "").trim();
+      if (!Number.isInteger(number) || number < 1 || number > 12 || !title || text.length < 200) {
+        skipped += 1;
+        continue;
+      }
+      if (env.DB) {
+        await env.DB.prepare(
+          "INSERT INTO app_book_chapters (number, title, body, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(number) DO UPDATE SET title = excluded.title, body = excluded.body, updated_at = excluded.updated_at",
+        )
+          .bind(number, title, text, new Date().toISOString())
+          .run();
+      } else {
+        mem.bookChapters.set(number, { title, body: text });
+      }
+      saved += 1;
+    }
+    return json({ ok: true, saved, skipped, storage: env.DB ? "d1-private" : "memory-preview" });
+  }
+
   if (path === "/api/app/admin/codes" && request.method === "POST") {
     if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
     if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
@@ -1474,6 +1519,65 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       }),
       socials: SOCIALS,
     });
+  }
+
+  if (path === "/api/app/book/chapter" && request.method === "GET") {
+    const number = Number(new URL(request.url).searchParams.get("number"));
+    if (!Number.isInteger(number) || number < 1 || number > 12) {
+      return json({ error: "Capítulo inválido." }, 400);
+    }
+    // Só aluno ativo com O Código Águia lê. Extra sozinho não libera
+    // o livro. Reembolso revoga acesso e sessão, então corta aqui.
+    const entitlements = student.email ? await entitlementsByEmail(env, student.email) : [];
+    const ownsPrincipal =
+      entitlements.some((e) => e.product_key === PRINCIPAL.key && e.status === "active") ||
+      Boolean(student.code_hash);
+    if (!ownsPrincipal) return json({ error: "Este capítulo é para quem comprou O Código Águia." }, 403);
+    let chapter: { title: string; body: string } | null = null;
+    let mark: { marked: boolean; note: string } = { marked: false, note: "" };
+    if (env.DB) {
+      await ensureSchema(env);
+      chapter = await env.DB.prepare("SELECT title, body FROM app_book_chapters WHERE number = ?")
+        .bind(number)
+        .first<{ title: string; body: string }>();
+      const row = await env.DB.prepare(
+        "SELECT marked, note FROM app_book_marks WHERE identity = ? AND chapter = ?",
+      )
+        .bind(student.identity, number)
+        .first<{ marked: number; note: string }>();
+      if (row) mark = { marked: Boolean(row.marked), note: row.note };
+    } else {
+      chapter = mem.bookChapters.get(number) ?? null;
+      mark = mem.bookMarks.get(`${student.identity}:${number}`) ?? mark;
+    }
+    if (!chapter) {
+      return json({ error: "Capítulo ainda não liberado no app. A leitura segue na área de membros da compra." }, 404);
+    }
+    return json({ ok: true, number, title: chapter.title, body: chapter.body, mark });
+  }
+
+  if (path === "/api/app/book/mark" && request.method === "POST") {
+    const body = (await request.json().catch(() => ({}))) as {
+      number?: number;
+      marked?: boolean;
+      note?: string;
+    };
+    const number = Number(body.number);
+    if (!Number.isInteger(number) || number < 1 || number > 12) {
+      return json({ error: "Capítulo inválido." }, 400);
+    }
+    const mark = { marked: Boolean(body.marked), note: String(body.note ?? "").slice(0, 2000) };
+    if (env.DB) {
+      await ensureSchema(env);
+      await env.DB.prepare(
+        "INSERT INTO app_book_marks (identity, chapter, marked, note, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(identity, chapter) DO UPDATE SET marked = excluded.marked, note = excluded.note, updated_at = excluded.updated_at",
+      )
+        .bind(student.identity, number, mark.marked ? 1 : 0, mark.note, new Date().toISOString())
+        .run();
+    } else {
+      mem.bookMarks.set(`${student.identity}:${number}`, mark);
+    }
+    return json({ ok: true, number, mark });
   }
 
   if (path === "/api/app/state" && request.method === "GET") {
@@ -1655,6 +1759,8 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 .social b{display:block;font-size:18px}
 .social span{color:var(--muted);font-weight:800}
 .social .go{margin-left:auto;color:var(--gold2);font-weight:950;font-size:22px}
+#readerBody p{font-size:17px;line-height:1.75;margin:14px 0}
+.chapter button{width:auto;margin:0;padding:12px 16px}
 @media(max-width:430px){h1{font-size:28px}.hero-bird{width:64px;height:64px}nav button{font-size:13px}.evo{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
 <header class="top">
@@ -1758,9 +1864,18 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 
 <div class="panel" id="panel-livro" role="tabpanel">
 <div class="card"><p class="kicker">Livro</p><h2>O Código Águia, 12 capítulos</h2>
-<p>Acompanhe a trilha capítulo a capítulo. A leitura completa segue na área de membros da compra.</p>
+<p>Leia o livro completo aqui dentro, capítulo a capítulo, só com seu acesso de aluno. Marque o capítulo e deixe sua anotação.</p>
 <div id="principalBuy"></div>
 <div id="chapters"></div></div>
+<div class="card flat hidden" id="reader">
+<p class="kicker" id="readerKicker">Capítulo</p><h2 id="readerTitle"></h2>
+<div id="readerBody"></div>
+<label class="check" style="margin-top:16px"><input type="checkbox" id="readerMarked"><span>Marcar capítulo como lido</span></label>
+<label for="readerNote">Minha anotação</label>
+<textarea id="readerNote" rows="4" placeholder="O que esse capítulo mexeu em você"></textarea>
+<button id="saveMark">Salvar marcação e anotação</button>
+<button id="closeReader" class="secondary">Voltar para os capítulos</button>
+<p class="msg" id="readerMsg"></p></div>
 <div class="card flat"><p class="kicker">Extras da compra</p><h2>Seus extras</h2>
 <p>Quem comprou um extra entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
 <div id="extras"></div></div>
@@ -1856,6 +1971,39 @@ function renderChallenge(done){
   }).join("");
 }
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-session":session(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro.");return d}
+let currentChapter=null;
+async function openChapter(number){
+  try{
+    const d=await api("/api/app/book/chapter?number="+number);
+    currentChapter=number;
+    $("readerKicker").textContent="Capítulo "+number+" de 12";
+    $("readerTitle").textContent=d.title;
+    $("readerBody").innerHTML="";
+    String(d.body).split(/\n\s*\n/).filter(Boolean).forEach(par=>{
+      const el=document.createElement("p");el.textContent=par.trim();$("readerBody").appendChild(el);
+    });
+    $("readerMarked").checked=!!d.mark?.marked;
+    $("readerNote").value=d.mark?.note||"";
+    $("readerMsg").textContent="";
+    $("reader").classList.remove("hidden");
+    $("reader").scrollIntoView({behavior:"smooth"});
+  }catch(e){
+    $("readerKicker").textContent="Capítulo "+number+" de 12";
+    $("readerTitle").textContent="Leitura do capítulo";
+    $("readerBody").innerHTML="";
+    $("readerMsg").textContent=e.message;
+    $("reader").classList.remove("hidden");
+    $("reader").scrollIntoView({behavior:"smooth"});
+  }
+}
+$("saveMark").onclick=async()=>{
+  if(!currentChapter)return;
+  try{
+    await api("/api/app/book/mark",{method:"POST",body:JSON.stringify({number:currentChapter,marked:$("readerMarked").checked,note:$("readerNote").value})});
+    $("readerMsg").textContent="Marcação e anotação salvas.";
+  }catch(e){$("readerMsg").textContent=e.message}
+};
+$("closeReader").onclick=()=>{$("reader").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})};
 let contentData=null,contentLoading=false;
 function fmtDate(value){
   if(!value)return "data não confirmada";
@@ -1983,8 +2131,9 @@ async function load(){
   $("levelName").textContent=s.progress.nivel;
   renderEvolution(s.progress.nivel);
   renderChallenge(s.progress.diasFeitos);
-  $("chapters").innerHTML=s.chapters.map((c,i)=>'<div class="chapter"><div class="num">'+(i+1)+"</div><p></p></div>").join("");
+  $("chapters").innerHTML=s.chapters.map((c,i)=>'<div class="chapter"><div class="num">'+(i+1)+'</div><p style="flex:1"></p><button type="button" data-chapter="'+(i+1)+'">Ler</button></div>').join("");
   [...$("chapters").querySelectorAll("p")].forEach((el,i)=>el.textContent=s.chapters[i]);
+  [...$("chapters").querySelectorAll("[data-chapter]")].forEach(b=>b.addEventListener("click",()=>openChapter(Number(b.dataset.chapter))));
   const preco=c=>"R$"+(c/100).toFixed(2).replace(".",",");
   $("principalBuy").innerHTML=s.principal&&!s.principal.owned?'<article class="post"><h3>O Código Águia ainda não consta neste e-mail</h3><p>Compre pelo site oficial e o acesso libera aqui pelo e-mail da compra.</p><a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar O Código Águia, R$29,90</a></article>':"";
   $("extras").innerHTML=(s.extras||[]).map(b=>'<div class="chapter"><div class="num">'+(b.owned?"✓":"○")+'</div><div style="flex:1"><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra.":"Não consta neste e-mail. Você pode comprar pelo site oficial e ele libera aqui pelo e-mail da compra.")+"</p>"+(b.owned?"":'<a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar este extra, '+preco(b.priceCents)+"</a>")+"</div></div>").join("");
