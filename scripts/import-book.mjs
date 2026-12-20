@@ -11,9 +11,10 @@ import { readFile } from "node:fs/promises";
 
 const base = process.env.APP_BASE;
 const owner = process.env.APP_OWNER_SECRET;
+const session = process.env.APP_SESSION;
 const file = process.argv[2];
-if (!base || !owner || !file) {
-  console.error("Informe APP_BASE, APP_OWNER_SECRET e o arquivo JSON privado dos capítulos.");
+if (!base || (!owner && !session) || !file) {
+  console.error("Informe APP_BASE, APP_OWNER_SECRET ou APP_SESSION do criador, e o arquivo JSON privado dos capítulos.");
   process.exit(1);
 }
 const data = JSON.parse(await readFile(file, "utf8"));
@@ -26,7 +27,7 @@ let saved = 0;
 for (const chapter of chapters) {
   const res = await fetch(`${base}/api/app/admin/book`, {
     method: "POST",
-    headers: { "content-type": "application/json", "x-owner-secret": owner },
+    headers: { "content-type": "application/json", ...(owner ? { "x-owner-secret": owner } : {}), ...(session ? { "x-student-session": session } : {}) },
     body: JSON.stringify({ chapters: [chapter] }),
   });
   const result = await res.json().catch(() => ({}));

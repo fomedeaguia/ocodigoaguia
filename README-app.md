@@ -186,3 +186,18 @@ Importacao so pelo dono em POST /api/app/admin/book com segredo do
 dono. Extrair do PDF dele fora do repo com
 scripts/extract-book.py e importar com scripts/import-book.mjs,
 JSON privado fora do repositorio, nunca commitar esse arquivo.
+
+Correcao 20/dez/2026, livro e extras clicaveis: criador
+fomedeaguia@gmail.com e aluno ativo importado da area de membros leem
+o ebook dentro do app mesmo sem registro de compra por item, sem
+botao de comprar o ebook dentro do app para quem ja tem acesso.
+Comprar dentro do app, logado, e so extra nao liberado, Kit de
+Validacao Rapida e Planilha Financeira da Aguia, clicavel para o
+site oficial. Extra liberado tambem e clicavel, abre no app pelo
+GET /api/app/extra e declara o limite honesto enquanto o arquivo do
+extra nao subir para o app, entrega segue na area de membros. Quem
+comprou so extra segue sem ler o livro. Importacao dos 12 capitulos
+aceita segredo do dono ou sessao valida do criador logado em
+POST /api/app/admin/book, para o arquivo privado e o segredo nao
+precisarem se encontrar. Ate importar, producao segue 0 de 12 e a
+tela declara acesso liberado com capitulos sendo liberados.

@@ -137,13 +137,18 @@ check(
     appHtml.includes("Quem comprou um extra entra pelo mesmo e-mail"),
 );
 check(
-  "comprar dentro do app pelo site oficial, sem cobrar quem já tem",
+  "dentro do app só vende extra, ebook só na tela de entrada",
   appHtml.includes("Ainda não comprou?") &&
-    appHtml.includes("Comprar O Código Águia, R$29,90") &&
+    appHtml.split("Comprar O Código Águia, R$29,90").length - 1 === 1 &&
+    !appHtml.includes("principalBuy") &&
+    !appHtml.includes("ainda não consta neste e-mail") &&
     appHtml.includes('href="https://ocodigoaguia.com.br"') &&
     appHtml.includes("Comprar este extra") &&
-    appHtml.includes("s.principal&&!s.principal.owned") &&
-    appHtml.includes("b.owned?\"\":"),
+    appHtml.includes("Abrir extra") &&
+    appHtml.includes("data-extra-card") &&
+    appHtml.includes('id="extraReader"') &&
+    appHtml.includes("openExtra") &&
+    appHtml.includes("Seu acesso ao livro está liberado"),
 );
 
 // Regressão 20/dez/2026: escape dentro do template do HTML servido
@@ -450,6 +455,29 @@ const planilhaBook = await fetch(`${base}/api/app/book/chapter?number=1`, {
   headers: { "x-student-session": planilhaLogin.session },
 });
 check("quem comprou só extra não lê o livro", planilhaBook.status === 403);
+check(
+  "quem comprou só extra não consta como dono do ebook",
+  planilhaLogin.state.principal?.owned === false && planilhaLogin.state.book?.owned === false,
+);
+const extraOwned = await fetch(`${base}/api/app/extra?key=planilha-financeira-aguia`, {
+  headers: { "x-student-session": planilhaLogin.session },
+});
+const extraOwnedData = await extraOwned.json().catch(() => ({}));
+const extraNotOwned = await fetch(`${base}/api/app/extra?key=kit-validacao-rapida`, {
+  headers: { "x-student-session": planilhaLogin.session },
+});
+const extraNotOwnedData = await extraNotOwned.json().catch(() => ({}));
+check(
+  "extra liberado abre no app com limite honesto, extra não liberado leva a comprar",
+  extraOwned.status === 200 &&
+    extraOwnedData.owned === true &&
+    extraOwnedData.contentAvailable === false &&
+    extraOwnedData.message.includes("liberado neste e-mail") &&
+    extraNotOwned.status === 200 &&
+    extraNotOwnedData.owned === false &&
+    extraNotOwnedData.buyUrl === "https://ocodigoaguia.com.br" &&
+    extraNotOwnedData.priceCents === 790,
+);
 
 const planilhaSet = await post(
   "/api/app/password/set",
@@ -508,6 +536,56 @@ const tudoRequest = await post("/api/app/email/request", { email: "tudo@example.
 check(
   "reembolso do principal revoga tudo, bump junto",
   tudoRefund.data.scope === "all" && [401, 403].includes(tudoAfter.status) && !tudoRequest.data.debugCode,
+);
+
+// Criador e aluno importado sem registro de compra por item: leem o
+// ebook, extras do criador liberados, sem venda do ebook dentro do app.
+await post(
+  "/api/app/admin/codes",
+  { email: "fomedeaguia@gmail.com", name: "Criador", orderId: `${orderId}-criador` },
+  { "x-owner-secret": owner },
+);
+const creatorLogin = await loginAs("fomedeaguia@gmail.com");
+const creatorBook = await fetch(`${base}/api/app/book/chapter?number=1`, {
+  headers: { "x-student-session": creatorLogin.session },
+});
+check(
+  "criador lê o ebook e tem os dois extras liberados",
+  Boolean(creatorLogin.session) &&
+    creatorLogin.state.principal?.owned === true &&
+    creatorLogin.state.book?.owned === true &&
+    creatorLogin.state.extras.every((b) => b.owned === true) &&
+    creatorBook.status === 200,
+);
+const creatorImport = await post(
+  "/api/app/admin/book",
+  { chapters: [{ number: 2, title: "A Visão da Altitude", body: syntheticBody }] },
+  { "x-student-session": creatorLogin.session },
+);
+const studentImport = await post(
+  "/api/app/admin/book",
+  { chapters: [{ number: 3, title: "Teste", body: syntheticBody }] },
+  { "x-student-session": kitLogin.session },
+);
+check(
+  "importação de capítulo aceita sessão do criador e recusa aluno comum",
+  creatorImport.status === 200 && creatorImport.data.saved === 1 && studentImport.status === 401,
+);
+await post(
+  "/api/app/admin/codes",
+  { email: "legado@example.com", name: "Legado", orderId: `${orderId}-legado` },
+  { "x-owner-secret": owner },
+);
+const legacyLogin = await loginAs("legado@example.com");
+const legacyBook = await fetch(`${base}/api/app/book/chapter?number=1`, {
+  headers: { "x-student-session": legacyLogin.session },
+});
+check(
+  "aluno importado sem registro por item lê o ebook",
+  Boolean(legacyLogin.session) &&
+    legacyLogin.state.principal?.owned === true &&
+    legacyLogin.state.book?.chaptersImported >= 2 &&
+    legacyBook.status === 200,
 );
 
 // Recuperação: código por e-mail permite trocar a senha esquecida.

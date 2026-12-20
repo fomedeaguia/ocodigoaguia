@@ -96,6 +96,10 @@ const BUMPS = [
   { key: "planilha-financeira-aguia", name: "Planilha Financeira da Águia", priceCents: 990 },
 ] as const;
 const PRINCIPAL = { key: "codigo-aguia", name: "O Código Águia", priceCents: 2990 };
+// Criador do app. Lê o livro e abre os extras sem precisar de registro
+// de compra no próprio e-mail, e nunca vê botão de comprar o ebook.
+const CREATOR_EMAIL = "fomedeaguia@gmail.com";
+const SITE_URL = "https://ocodigoaguia.com.br";
 
 const CHAPTERS = [
   "O Despertar da Águia",
@@ -704,6 +708,36 @@ async function revokeEntitlements(
     });
   }
   return targets.length;
+}
+
+function isCreator(email: string | null | undefined): boolean {
+  return normalizeEmail(email ?? "") === CREATOR_EMAIL;
+}
+
+// Quem lê o ebook: criador, quem tem O Código Águia ativo, ou aluno
+// ativo importado da área de membros antes de existir registro de
+// compra por item. Comprador importado e criador não podem cair como
+// "não comprou" nem ver venda do ebook dentro do app. Quem comprou só
+// um extra não tem cadastro de aluno do principal nem item principal,
+// então segue sem ler o livro. Principal revogado sem item ativo não lê.
+function ownsPrincipal(
+  student: { email: string | null; code_hash: string },
+  entitlements: Entitlement[],
+): boolean {
+  if (isCreator(student.email)) return true;
+  const principal = entitlements.filter((e) => e.product_key === PRINCIPAL.key);
+  if (principal.some((e) => e.status === "active")) return true;
+  if (principal.length > 0) return false;
+  return Boolean(student.code_hash);
+}
+
+function ownsExtra(
+  student: { email: string | null },
+  entitlements: Entitlement[],
+  key: string,
+): boolean {
+  if (isCreator(student.email)) return true;
+  return entitlements.some((e) => e.product_key === key && e.status === "active");
 }
 
 // Acesso ao app: aluno legado ativo, principal ativo ou bump ativo.
@@ -1456,8 +1490,27 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
   }
 
   if (path === "/api/app/admin/book" && request.method === "POST") {
-    if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
-    if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
+    // Importação dos capítulos: segredo do dono ou sessão válida do
+    // criador logado no app. Assim o arquivo privado desta máquina e o
+    // segredo guardado no painel não precisam se encontrar, e o texto
+    // nunca passa por rota pública nem pelo repositório.
+    const ownerOk = Boolean(
+      env.APP_OWNER_SECRET &&
+        timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET),
+    );
+    let creatorOk = false;
+    if (!ownerOk) {
+      const auth = request.headers.get("authorization") ?? "";
+      const token =
+        request.headers.get("x-student-session") ?? (auth.startsWith("Bearer ") ? auth.slice(7) : "");
+      if (token) {
+        const session = await getSession(env, await sha256(token));
+        creatorOk = Boolean(
+          session && Date.parse(session.expires_at) > Date.now() && isCreator(session.email),
+        );
+      }
+    }
+    if (!ownerOk && !creatorOk) {
       return json({ error: "Não autorizado." }, 401);
     }
     const body = (await request.json().catch(() => ({}))) as {
@@ -1560,10 +1613,9 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     // Só aluno ativo com O Código Águia lê. Extra sozinho não libera
     // o livro. Reembolso revoga acesso e sessão, então corta aqui.
     const entitlements = student.email ? await entitlementsByEmail(env, student.email) : [];
-    const ownsPrincipal =
-      entitlements.some((e) => e.product_key === PRINCIPAL.key && e.status === "active") ||
-      Boolean(student.code_hash);
-    if (!ownsPrincipal) return json({ error: "Este capítulo é para quem comprou O Código Águia." }, 403);
+    if (!ownsPrincipal(student, entitlements)) {
+      return json({ error: "Este capítulo é para quem comprou O Código Águia. Seu acesso neste e-mail é aos extras." }, 403);
+    }
     let chapter: { title: string; body: string } | null = null;
     let mark: { marked: boolean; note: string } = { marked: false, note: "" };
     if (env.DB) {
@@ -1582,7 +1634,7 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       mark = mem.bookMarks.get(`${student.identity}:${number}`) ?? mark;
     }
     if (!chapter) {
-      return json({ error: "Capítulo ainda não liberado no app. A leitura segue na área de membros da compra." }, 404);
+      return json({ error: "Seu acesso ao livro está liberado. Este capítulo ainda está sendo liberado aqui dentro do app, a leitura segue na área de membros da compra enquanto isso." }, 404);
     }
     return json({ ok: true, number, title: chapter.title, body: chapter.body, mark });
   }
@@ -1611,6 +1663,29 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     return json({ ok: true, number, mark });
   }
 
+  if (path === "/api/app/extra" && request.method === "GET") {
+    const key = new URL(request.url).searchParams.get("key") ?? "";
+    const extra = BUMPS.find((b) => b.key === key);
+    if (!extra) return json({ error: "Extra inválido." }, 400);
+    const entitlements = student.email ? await entitlementsByEmail(env, student.email) : [];
+    const owned = ownsExtra(student, entitlements, extra.key);
+    return json({
+      ok: true,
+      key: extra.key,
+      name: extra.name,
+      priceCents: extra.priceCents,
+      owned,
+      buyUrl: SITE_URL,
+      // Arquivo dos extras ainda não subiu para o app. Não inventar
+      // conteúdo: acesso liberado é marcado pelo e-mail da compra e a
+      // entrega segue na área de membros enquanto o arquivo não entra.
+      contentAvailable: false,
+      message: owned
+        ? "Extra liberado neste e-mail. O arquivo ainda não subiu para dentro do app, a entrega segue na área de membros da compra enquanto isso. Seu acesso aqui já está marcado."
+        : "Este extra ainda não consta neste e-mail. Compre pelo site oficial e ele libera aqui pelo e-mail da compra.",
+    });
+  }
+
   if (path === "/api/app/state" && request.method === "GET") {
     let days: Record<string, unknown>[] = [];
     let plan: Record<string, unknown> | null = null;
@@ -1633,9 +1708,15 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     const done = days.filter((d) => d.checkin).length;
     const level = LEVELS[Math.min(LEVELS.length - 1, Math.floor(done / 7))];
     const entitlements = student.email ? await entitlementsByEmail(env, student.email) : [];
-    const activeKeys = new Set(
-      entitlements.filter((e) => e.status === "active").map((e) => e.product_key),
-    );
+    const bookOwned = ownsPrincipal(student, entitlements);
+    let chaptersImported = 0;
+    if (env.DB) {
+      await ensureSchema(env);
+      const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM app_book_chapters").first<{ n: number }>();
+      chaptersImported = Number(row?.n ?? 0);
+    } else {
+      chaptersImported = mem.bookChapters.size;
+    }
     return json({
       ok: true,
       name: student.name,
@@ -1647,12 +1728,14 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       days,
       plan,
       progress: { diasFeitos: done, nivel: level },
-      principal: { key: PRINCIPAL.key, name: PRINCIPAL.name, owned: activeKeys.has(PRINCIPAL.key) },
+      principal: { key: PRINCIPAL.key, name: PRINCIPAL.name, owned: bookOwned },
+      book: { owned: bookOwned, chaptersImported, chaptersTotal: CHAPTERS.length },
       extras: BUMPS.map((b) => ({
         key: b.key,
         name: b.name,
         priceCents: b.priceCents,
-        owned: activeKeys.has(b.key),
+        owned: ownsExtra(student, entitlements, b.key),
+        buyUrl: SITE_URL,
       })),
       entitlements: entitlements.map((e) => ({
         key: e.product_key,
@@ -1902,7 +1985,7 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <div class="panel" id="panel-livro" role="tabpanel">
 <div class="card"><p class="kicker">Livro</p><h2>O Código Águia, 12 capítulos</h2>
 <p>Leia o livro completo aqui dentro, capítulo a capítulo, só com seu acesso de aluno. Marque o capítulo e deixe sua anotação.</p>
-<div id="principalBuy"></div>
+<p class="msg" id="bookStatus"></p>
 <div id="chapters"></div></div>
 <div class="card flat hidden" id="reader">
 <p class="kicker" id="readerKicker">Capítulo</p><h2 id="readerTitle"></h2>
@@ -1914,8 +1997,13 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <button type="button" id="closeReader" class="secondary">Voltar para os capítulos</button>
 <p class="msg" id="readerMsg"></p></div>
 <div class="card flat"><p class="kicker">Extras da compra</p><h2>Seus extras</h2>
-<p>Quem comprou um extra entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
-<div id="extras"></div></div>
+<p>Quem comprou um extra entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra. Toque no extra liberado para abrir. Extra que ainda não é seu, toque para comprar pelo site oficial.</p>
+<div id="extras"></div>
+<div class="hidden" id="extraReader" style="margin-top:14px">
+<h3 id="extraTitle"></h3>
+<p class="note" id="extraBody"></p>
+<button type="button" id="closeExtra" class="secondary">Voltar para os extras</button>
+</div></div>
 </div>
 
 <div class="panel" id="panel-progresso" role="tabpanel">
@@ -2041,6 +2129,20 @@ $("saveMark").onclick=async()=>{
   }catch(e){$("readerMsg").textContent=e.message}
 };
 $("closeReader").onclick=()=>{$("reader").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+async function openExtra(key){
+  try{
+    const d=await api("/api/app/extra?key="+encodeURIComponent(key));
+    $("extraTitle").textContent=d.name;
+    $("extraBody").textContent=d.message;
+    $("extraReader").classList.remove("hidden");
+    $("extraReader").scrollIntoView({behavior:"smooth"});
+  }catch(e){
+    $("extraTitle").textContent="Seus extras";
+    $("extraBody").textContent=e.message;
+    $("extraReader").classList.remove("hidden");
+  }
+}
+$("closeExtra").onclick=()=>{$("extraReader").classList.add("hidden")};
 let contentData=null,contentLoading=false;
 function fmtDate(value){
   if(!value)return "data não confirmada";
@@ -2173,9 +2275,17 @@ async function load(){
   [...$("chapters").querySelectorAll("p")].forEach((el,i)=>el.textContent=s.chapters[i]);
   [...$("chapters").querySelectorAll("[data-chapter]")].forEach(b=>b.addEventListener("click",()=>openChapter(Number(b.dataset.chapter))));
   const preco=c=>"R$"+(c/100).toFixed(2).replace(".",",");
-  $("principalBuy").innerHTML=s.principal&&!s.principal.owned?'<article class="post"><h3>O Código Águia ainda não consta neste e-mail</h3><p>Compre pelo site oficial e o acesso libera aqui pelo e-mail da compra.</p><a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar O Código Águia, R$29,90</a></article>':"";
-  $("extras").innerHTML=(s.extras||[]).map(b=>'<div class="chapter"><div class="num">'+(b.owned?"✓":"○")+'</div><div style="flex:1"><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra.":"Não consta neste e-mail. Você pode comprar pelo site oficial e ele libera aqui pelo e-mail da compra.")+"</p>"+(b.owned?"":'<a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar este extra, '+preco(b.priceCents)+"</a>")+"</div></div>").join("");
+  const bookOwned=!!(s.book?s.book.owned:s.principal&&s.principal.owned);
+  const imported=s.book?s.book.chaptersImported:0;
+  $("bookStatus").textContent=bookOwned?(imported>=12?"Seu acesso ao livro está liberado. Toque em Ler no capítulo.":"Seu acesso ao livro está liberado. Os capítulos ainda estão sendo liberados aqui dentro do app, "+imported+" de 12 prontos. Toque em Ler para conferir."):"Seu acesso neste e-mail é aos extras. Os capítulos são para quem comprou O Código Águia.";
+  $("extras").innerHTML=(s.extras||[]).map(b=>'<div class="chapter" data-extra-card="'+b.key+'" style="cursor:pointer"><div class="num">'+(b.owned?"✓":"○")+'</div><div style="flex:1"><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra. Toque para abrir.":"Não consta neste e-mail. Toque para comprar pelo site oficial, libera aqui pelo e-mail da compra.")+"</p>"+(b.owned?'<button type="button" data-extra="'+b.key+'">Abrir extra</button>':'<a class="btn" href="'+(b.buyUrl||"https://ocodigoaguia.com.br")+'" target="_blank" rel="noopener noreferrer">Comprar este extra, '+preco(b.priceCents)+"</a>")+"</div></div>").join("");
   [...$("extras").querySelectorAll(".chapter p:first-child")].forEach((el,i)=>el.textContent=s.extras[i].name);
+  [...$("extras").querySelectorAll("[data-extra]")].forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();openExtra(b.dataset.extra)}));
+  [...$("extras").querySelectorAll("[data-extra-card]")].forEach(card=>card.addEventListener("click",()=>{
+    const extra=(s.extras||[]).find(b=>b.key===card.dataset.extraCard);
+    if(extra&&extra.owned)openExtra(extra.key);
+    else window.open(extra&&extra.buyUrl?extra.buyUrl:"https://ocodigoaguia.com.br","_blank","noopener");
+  }));
   const days=[...(s.days||[])].sort((a,b)=>String(b.day).localeCompare(String(a.day)));
   $("history").innerHTML=days.length?days.map(d=>"<p><b>"+d.day+"</b> · "+(d.checkin?"check-in feito":"sem check-in")+(d.weakDay?" · dia fraco":"")+"</p>").join(""):"<p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p>";
   const today=s.days.find(d=>d.day===s.day);
