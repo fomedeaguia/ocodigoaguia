@@ -1721,6 +1721,7 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       ok: true,
       name: student.name,
       email: student.email,
+      isCreator: isCreator(student.email),
       hasPassword: student.email ? Boolean(await getPassword(env, student.email)) : false,
       day,
       frase: fraseDoDia(day),
@@ -1927,6 +1928,7 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <button type="button" class="secondary" data-top="publicados">Publicados</button>
 <button type="button" class="secondary" data-top="redes">Redes sociais</button>
 <button type="button" class="secondary" data-top="conta">Conta</button>
+<button type="button" class="secondary hidden" id="creatorTabBtn" data-top="criador">Criador</button>
 </div>
 <div class="panel" id="panel-blog" role="tabpanel">
 <div class="card"><p class="kicker">Blog</p><h2>Artigos do blog</h2>
@@ -2039,6 +2041,16 @@ a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-s
 <p class="msg" id="notifyMsg"></p></div>
 <div class="card flat"><h2>Sair</h2><button type="button" id="logout" class="secondary">Sair da conta</button></div>
 </div>
+
+<div class="panel" id="panel-criador" role="tabpanel">
+<div class="card"><p class="kicker">Só o criador</p><h2>Importar os capítulos do livro</h2>
+<p class="note">Tela só sua. Escolha o arquivo privado codigo-aguia-capitulos.json com os 12 capítulos. O texto vai direto para o armazenamento privado do app, sem aparecer nesta tela e sem passar por endereço público. Aluno comum não vê esta tela nem consegue importar.</p>
+<p class="msg" id="creatorBookStatus"></p>
+<label for="bookFile">Arquivo codigo-aguia-capitulos.json</label>
+<input id="bookFile" type="file" accept=".json,application/json">
+<button type="button" id="importBook">Importar os 12 capítulos</button>
+<p class="msg" id="importBookMsg"></p></div>
+</div>
 </section></main>
 
 <nav id="tabs" class="hidden" aria-label="Abas do app">
@@ -2060,7 +2072,9 @@ const CHALLENGE=[
 ["Revisão","Olhe o que travou e ajuste o plano se, então."],
 ["Voo","Feche a semana com check-in e próxima decisão."]];
 let currentTab="hoje";
+let isCreatorUser=false;
 function showTab(name){
+  if(name==="criador"&&!isCreatorUser)name="hoje";
   if(!document.getElementById("panel-"+name))name="hoje";
   currentTab=name;
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
@@ -2264,6 +2278,9 @@ $("downloadCalendar").onclick=()=>{
 };
 async function load(){
   const s=await api("/api/app/state");
+  isCreatorUser=!!s.isCreator;
+  $("creatorTabBtn").classList.toggle("hidden",!isCreatorUser);
+  $("creatorBookStatus").textContent=isCreatorUser?"Capítulos no app agora: "+(s.book?s.book.chaptersImported:0)+" de 12.":"";
   $("login").classList.add("hidden");$("app").classList.remove("hidden");$("tabs").classList.remove("hidden");
   $("frase").textContent=s.frase;
   $("passwordStatus").textContent=s.hasPassword?"Senha criada. Você já pode entrar com e-mail e senha. Para trocar, informe a atual ou entre com o código do e-mail.":"Você ainda não criou senha. Crie aqui para entrar depois com e-mail e senha.";
@@ -2337,6 +2354,27 @@ $("saveDay").onclick=async()=>{
   if(missing.length){$("dayMsg").textContent="Falta preencher: "+missing.join(", ")+". Você pode navegar nas outras abas e voltar.";return}
   try{await api("/api/app/day",{method:"POST",body:JSON.stringify({checkin:$("checkin").checked,decision:$("decision").value,focusCut:$("focusCut").value,execution:$("execution").value,time:$("time").value,weakDay:$("weakDay").checked})});$("dayMsg").textContent="Dia salvo. Eu sou águia.";await load();showTab("hoje")}catch(e){$("dayMsg").textContent=e.message}};
 $("savePlan").onclick=async()=>{try{await api("/api/app/plan",{method:"POST",body:JSON.stringify({se:$("se").value,entao:$("entao").value,gatilho:$("gatilho").value})});$("planMsg").textContent="Plano salvo."}catch(e){$("planMsg").textContent=e.message}};
+$("importBook").onclick=async()=>{
+  const msg=$("importBookMsg");
+  if(!isCreatorUser){msg.textContent="Esta tela é só do criador.";return}
+  const file=$("bookFile").files&&$("bookFile").files[0];
+  if(!file){msg.textContent="Escolha o arquivo codigo-aguia-capitulos.json antes de importar.";$("bookFile").focus();return}
+  if(file.name!=="codigo-aguia-capitulos.json"){msg.textContent="Arquivo errado. Escolha o codigo-aguia-capitulos.json, com esse nome.";return}
+  busy("importBook",true,"Importando...");
+  msg.textContent="Lendo o arquivo e importando os capítulos...";
+  try{
+    const data=JSON.parse(await file.text());
+    const chapters=Array.isArray(data.chapters)?data.chapters:[];
+    if(chapters.length!==12)throw new Error("Esperava 12 capítulos no arquivo, vieram "+chapters.length+". Nada importado.");
+    const d=await api("/api/app/admin/book",{method:"POST",body:JSON.stringify({chapters})});
+    if(d.saved!==12)throw new Error("Importação incompleta: "+d.saved+" de 12 capítulos salvos, "+(d.skipped||0)+" recusados. Confira o arquivo e tente de novo.");
+    $("bookFile").value="";
+    await load();showTab("criador");
+    msg.textContent="Pronto: 12 de 12 capítulos importados. Agora o aluno lê o livro aqui dentro do app.";
+  }catch(e){
+    msg.textContent=e instanceof SyntaxError?"Esse arquivo não é um JSON válido. Escolha o codigo-aguia-capitulos.json original.":e.message;
+  }finally{busy("importBook",false,"Importar os 12 capítulos")}
+};
 $("logout").onclick=async()=>{try{await api("/api/app/logout",{method:"POST",body:"{}"})}catch(e){}localStorage.removeItem("aguiaSession");location.reload()};
 if(session())load().catch(()=>localStorage.removeItem("aguiaSession"));
 </script></body></html>
