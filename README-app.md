@@ -4,10 +4,29 @@ Rota do aluno: `/app`. Rota invisível do Kiwify: `POST /api/kiwify-webhook`.
 O site de vendas, o blog, o preço e o checkout não mudam. O Worker só
 intercepta `/app`, `/api/app/*` e `/api/kiwify-webhook` em `src/server.ts`.
 
+## Acesso do aluno, e-mail da compra com confirmação
+
+Ordem do Fome em 20/dez/2026: nada de código da Kiwify nem número do
+pedido. O aluno entra com o e-mail usado na compra.
+
+1. Aluno informa o e-mail da compra em `/app`.
+2. Sistema confere compra ativa daquele e-mail no banco de alunos.
+   E-mail sem compra ativa recebe a mesma resposta genérica, sem confirmar
+   se o e-mail existe ou comprou.
+3. Com compra ativa, sistema envia código de confirmação de 6 dígitos para
+   o e-mail. Código vale 10 minutos, máximo de 5 tentativas, uso único.
+4. Só depois da confirmação o app libera sessão de 30 dias. Reembolso,
+   chargeback ou cancelamento revogam a compra e cortam a sessão.
+
+Limite declarado: o envio real de e-mail ainda não está ligado. O fluxo
+está pronto para o Resend, com segredo `RESEND_API_KEY` e variável
+`APP_EMAIL_FROM` de remetente verificado no domínio. Em prévia local,
+`APP_EMAIL_DEBUG=1` mostra o código de teste na tela e declara que não
+houve envio real. Nunca ligar `APP_EMAIL_DEBUG` em produção.
+
 ## O que já funciona
 
-- Entrada só com código de aluno. Código errado recusa, código revogado corta.
-- Comprador resgata o próprio código em /app com e-mail da compra e número do pedido.
+- Entrada só por e-mail da compra com código de confirmação no e-mail.
 - Frase do dia como check-in, plano do dia com decisão, corte de foco,
   execução e hora obrigatórios, plano vazio não salva.
 - Plano se, então com gatilho pessoal, os dois lados obrigatórios.
@@ -16,30 +35,40 @@ intercepta `/app`, `/api/app/*` e `/api/kiwify-webhook` em `src/server.ts`.
   de membros da compra, não é copiado para o repositório público.
 - Webhook validando a assinatura oficial do Kiwify: HMAC-SHA1 sobre o corpo
   cru, parâmetro `signature` na query, chave igual ao token do webhook.
-  Compra aprovada cria um código só por pedido, reenvio não duplica,
-  reembolso, chargeback e cancelamento revogam.
+  Compra aprovada alimenta o banco de alunos por e-mail e pedido, reenvio
+  não duplica, reembolso, chargeback e cancelamento revogam.
+- Importação do banco de alunos pelo dono em `POST /api/app/admin/import`,
+  com segredo do dono, para subir compradores antigos baixados do Kiwify
+  por e-mail, nome, pedido e situação. Sem esse passo, comprador antigo
+  não tem compra ativa no banco e não recebe código.
 
 ## Para ligar de verdade, nesta ordem
 
 1. Criar o banco D1 na Cloudflare e ligar o binding `DB` no Worker.
    Sem D1, o app roda em memória efêmera, só para prévia.
-2. Guardar os segredos no Worker, nunca no código:
+2. Ligar o envio de e-mail: conta no Resend, domínio ocodigoaguia.com.br
+   verificado, segredo `RESEND_API_KEY` e variável `APP_EMAIL_FROM` no
+   Worker. Testar recebimento real antes de anunciar.
+3. Guardar os demais segredos no Worker, nunca no código:
    `KIWIFY_WEBHOOK_TOKEN` com o mesmo token cadastrado no webhook do Kiwify
-   e `APP_OWNER_SECRET` para emissão manual de código.
-3. Testar em prévia com `scripts/test-app.mjs`.
-4. Só com aprovação do Fome: publicar e cadastrar no Kiwify a URL
+   e `APP_OWNER_SECRET` para importação e emissão manual.
+4. Importar o banco de alunos baixado do Kiwify e testar em prévia com
+   `scripts/test-app.mjs`.
+5. Só com aprovação do Fome: publicar e cadastrar no Kiwify a URL
    `https://ocodigoaguia.com.br/api/kiwify-webhook`, eventos compra
    aprovada, compra reembolsada e chargeback, com token longo e aleatório.
-5. Entrega do código ao comprador: resolvida no próprio /app. Quem comprou
-   informa o e-mail da compra e o número do pedido que vem no e-mail da
-   Kiwify, e o app mostra o código dele, só se a compra estiver ativa.
-   E-mail errado recusa sem confirmar se o pedido existe, reembolso corta
-   o resgate. Na área de membros, deixar a instrução apontando para
-   ocodigoaguia.com.br/app. Não anunciar antes da prévia testada.
+   Na área de membros, deixar a instrução apontando para
+   ocodigoaguia.com.br/app, entrar com o e-mail da compra.
 
 ## Teste local ou de prévia
 
 ```sh
+# Worker local com código de teste na prévia, sem envio real:
+npx wrangler dev --port 8787 \
+  --var KIWIFY_WEBHOOK_TOKEN:token-de-teste \
+  --var APP_OWNER_SECRET:segredo-de-teste \
+  --var APP_EMAIL_DEBUG:1
+
 APP_BASE=http://localhost:8787 \
 KIWIFY_WEBHOOK_TOKEN=token-de-teste \
 APP_OWNER_SECRET=segredo-de-teste \

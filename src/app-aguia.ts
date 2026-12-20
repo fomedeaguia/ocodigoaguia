@@ -2,7 +2,10 @@
 // Intercepta somente /app, /api/app/* e /api/kiwify-webhook em src/server.ts.
 // Dados de aluno: D1 (binding DB) quando ligado. Sem DB, cai para memória
 // efêmera do Worker, apenas para prévia e teste. Nunca guardar segredo aqui:
-// KIWIFY_WEBHOOK_TOKEN e APP_OWNER_SECRET são segredos do Worker.
+// KIWIFY_WEBHOOK_TOKEN, APP_OWNER_SECRET e RESEND_API_KEY são segredos do
+// Worker. Acesso do aluno: e-mail da compra + código de confirmação enviado
+// para esse e-mail. Sem serviço de e-mail ligado, só a prévia com
+// APP_EMAIL_DEBUG=1 mostra o código de teste na tela, sem fingir envio real.
 
 type D1 = {
   prepare: (sql: string) => {
@@ -22,8 +25,28 @@ export type AppEnv = {
   DB?: D1;
   KIWIFY_WEBHOOK_TOKEN?: string;
   APP_OWNER_SECRET?: string;
+  RESEND_API_KEY?: string;
+  APP_EMAIL_FROM?: string;
+  APP_EMAIL_DEBUG?: string;
   ASSETS?: { fetch: (r: Request) => Promise<Response> };
 };
+
+type LoginCode = {
+  email: string;
+  code_hash: string;
+  expires_at: string;
+  attempts: number;
+  created_at: string;
+};
+
+type Session = {
+  token_hash: string;
+  email: string;
+  expires_at: string;
+  created_at: string;
+};
+
+type AuthedStudent = Student & { identity: string };
 
 type Student = {
   code: string;
@@ -68,7 +91,15 @@ const mem = {
   days: new Map<string, Record<string, unknown>>(),
   plans: new Map<string, Record<string, unknown>>(),
   events: new Set<string>(),
+  loginCodes: new Map<string, LoginCode>(),
+  sessions: new Map<string, Session>(),
 };
+
+const LOGIN_CODE_TTL_MS = 10 * 60 * 1000;
+const LOGIN_CODE_COOLDOWN_MS = 60 * 1000;
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const GENERIC_EMAIL_MESSAGE =
+  "Se esse e-mail tiver uma compra ativa do Código Águia, enviamos um código de confirmação para ele. Confira a caixa de entrada e o spam.";
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -108,6 +139,55 @@ function newCode(): string {
   return `AGUIA-${part()}-${part()}`;
 }
 
+function normalizeEmail(value: unknown): string {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function isEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function newLoginCode(): string {
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
+  return String(n).padStart(6, "0");
+}
+
+function newSessionToken(): string {
+  return [...crypto.getRandomValues(new Uint8Array(32))]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function loginCodeHash(env: AppEnv, email: string, code: string): Promise<string> {
+  return sha256(`${email}:${code}:${env.APP_OWNER_SECRET ?? ""}`);
+}
+
+function emailConfigured(env: AppEnv): boolean {
+  return Boolean(env.RESEND_API_KEY && env.APP_EMAIL_FROM);
+}
+
+async function sendLoginEmail(env: AppEnv, email: string, code: string): Promise<boolean> {
+  if (!emailConfigured(env)) return false;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        from: env.APP_EMAIL_FROM,
+        to: [email],
+        subject: "Seu código de acesso ao App Código Águia",
+        text: `Seu código de confirmação é ${code}. Ele vale por 10 minutos. Se não foi você que pediu, ignore este e-mail.`,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 async function ensureSchema(env: AppEnv): Promise<void> {
   if (!env.DB) return;
   await env.DB.batch([
@@ -123,6 +203,13 @@ async function ensureSchema(env: AppEnv): Promise<void> {
     env.DB.prepare(
       "CREATE TABLE IF NOT EXISTS app_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, processed_at TEXT NOT NULL)",
     ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_login_codes (email TEXT PRIMARY KEY, code_hash TEXT NOT NULL, expires_at TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)",
+    ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at TEXT NOT NULL, created_at TEXT NOT NULL)",
+    ),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS app_students_email_idx ON app_students (email)"),
   ]);
 }
 
@@ -143,7 +230,7 @@ async function createStudent(
   const student: Student = {
     code,
     code_hash: await sha256(code),
-    email: input.email ?? null,
+    email: input.email ? normalizeEmail(input.email) : null,
     name: input.name ?? null,
     order_id: input.orderId ?? null,
     status: "active",
@@ -181,13 +268,127 @@ async function setStatusByOrder(env: AppEnv, orderId: string, status: string): P
   return true;
 }
 
-async function requireStudent(env: AppEnv, request: Request): Promise<Student | Response> {
-  const code = request.headers.get("x-student-code") ?? "";
-  if (!code) return json({ error: "Código de aluno obrigatório." }, 401);
-  const student = await findStudent(env, code);
-  if (!student) return json({ error: "Código não reconhecido." }, 401);
-  if (student.status !== "active") return json({ error: "Acesso revogado." }, 403);
+async function activeStudentByEmail(env: AppEnv, email: string): Promise<Student | null> {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return null;
+  if (env.DB) {
+    await ensureSchema(env);
+    return env.DB.prepare(
+      "SELECT * FROM app_students WHERE lower(email) = ? AND status = 'active' ORDER BY created_at DESC LIMIT 1",
+    )
+      .bind(normalized)
+      .first<Student>();
+  }
+  return (
+    [...mem.students.values()]
+      .filter((st) => normalizeEmail(st.email) === normalized && st.status === "active")
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null
+  );
+}
+
+async function saveLoginCode(env: AppEnv, record: LoginCode): Promise<void> {
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare(
+      "INSERT INTO app_login_codes (email, code_hash, expires_at, attempts, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET code_hash = excluded.code_hash, expires_at = excluded.expires_at, attempts = excluded.attempts, created_at = excluded.created_at",
+    )
+      .bind(record.email, record.code_hash, record.expires_at, record.attempts, record.created_at)
+      .run();
+  } else {
+    mem.loginCodes.set(record.email, record);
+  }
+}
+
+async function getLoginCode(env: AppEnv, email: string): Promise<LoginCode | null> {
+  if (env.DB) {
+    await ensureSchema(env);
+    return env.DB.prepare("SELECT * FROM app_login_codes WHERE email = ?").bind(email).first<LoginCode>();
+  }
+  return mem.loginCodes.get(email) ?? null;
+}
+
+async function deleteLoginCode(env: AppEnv, email: string): Promise<void> {
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare("DELETE FROM app_login_codes WHERE email = ?").bind(email).run();
+  } else {
+    mem.loginCodes.delete(email);
+  }
+}
+
+async function saveSession(env: AppEnv, record: Session): Promise<void> {
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare(
+      "INSERT INTO app_sessions (token_hash, email, expires_at, created_at) VALUES (?, ?, ?, ?)",
+    )
+      .bind(record.token_hash, record.email, record.expires_at, record.created_at)
+      .run();
+  } else {
+    mem.sessions.set(record.token_hash, record);
+  }
+}
+
+async function getSession(env: AppEnv, tokenHash: string): Promise<Session | null> {
+  if (env.DB) {
+    await ensureSchema(env);
+    return env.DB.prepare("SELECT * FROM app_sessions WHERE token_hash = ?").bind(tokenHash).first<Session>();
+  }
+  return mem.sessions.get(tokenHash) ?? null;
+}
+
+async function deleteSession(env: AppEnv, tokenHash: string): Promise<void> {
+  if (env.DB) {
+    await ensureSchema(env);
+    await env.DB.prepare("DELETE FROM app_sessions WHERE token_hash = ?").bind(tokenHash).run();
+  } else {
+    mem.sessions.delete(tokenHash);
+  }
+}
+
+async function upsertStudent(
+  env: AppEnv,
+  input: { email?: string | null; name?: string | null; orderId?: string | null; status?: string },
+): Promise<Student> {
+  const status = input.status === "revoked" ? "revoked" : "active";
+  if (input.orderId) {
+    const existing = await studentByOrder(env, input.orderId);
+    if (existing) {
+      existing.email = input.email ? normalizeEmail(input.email) : existing.email;
+      existing.name = input.name ?? existing.name;
+      existing.status = status;
+      if (env.DB) {
+        await ensureSchema(env);
+        await env.DB.prepare("UPDATE app_students SET email = ?, name = ?, status = ? WHERE order_id = ?")
+          .bind(existing.email, existing.name, existing.status, input.orderId)
+          .run();
+      }
+      return existing;
+    }
+  }
+  const student = await createStudent(env, input);
+  if (status !== "active") {
+    student.status = status;
+    if (env.DB) {
+      await env.DB.prepare("UPDATE app_students SET status = ? WHERE code_hash = ?")
+        .bind(status, student.code_hash)
+        .run();
+    }
+  }
   return student;
+}
+
+async function requireStudent(env: AppEnv, request: Request): Promise<AuthedStudent | Response> {
+  const auth = request.headers.get("authorization") ?? "";
+  const token = request.headers.get("x-student-session") ?? (auth.startsWith("Bearer ") ? auth.slice(7) : "");
+  if (!token) return json({ error: "Entre com o e-mail da compra para continuar." }, 401);
+  const session = await getSession(env, await sha256(token));
+  if (!session || Date.parse(session.expires_at) <= Date.now()) {
+    return json({ error: "Sessão expirada. Entre de novo com o e-mail da compra." }, 401);
+  }
+  const student = await activeStudentByEmail(env, session.email);
+  if (!student) return json({ error: "Acesso revogado." }, 403);
+  return { ...student, identity: await sha256(`email:${normalizeEmail(session.email)}`) };
 }
 
 function todayBelem(): string {
@@ -261,29 +462,112 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     return handleWebhook(env, request);
   }
 
-  if (path === "/api/app/login" && request.method === "POST") {
-    const body = (await request.json().catch(() => ({}))) as { code?: string };
-    if (!body.code?.trim()) return json({ error: "Informe o código de aluno." }, 400);
-    const student = await findStudent(env, body.code);
-    if (!student) return json({ error: "Código não reconhecido." }, 401);
-    if (student.status !== "active") return json({ error: "Acesso revogado." }, 403);
-    return json({ ok: true, name: student.name, storage: env.DB ? "d1" : "memory-preview" });
+  if (path === "/api/app/email/request" && request.method === "POST") {
+    const body = (await request.json().catch(() => ({}))) as { email?: string };
+    const email = normalizeEmail(body.email);
+    if (!isEmail(email)) return json({ error: "Informe um e-mail válido, o mesmo usado na compra." }, 400);
+    const debug = env.APP_EMAIL_DEBUG === "1";
+    const base = {
+      ok: true,
+      message: GENERIC_EMAIL_MESSAGE,
+      emailConfigured: emailConfigured(env),
+      previewDebug: debug,
+    };
+    const student = await activeStudentByEmail(env, email);
+    // Resposta genérica de propósito: não confirma se o e-mail comprou.
+    if (!student) return json(base);
+    const existing = await getLoginCode(env, email);
+    if (
+      existing &&
+      Date.now() - Date.parse(existing.created_at) < LOGIN_CODE_COOLDOWN_MS &&
+      Date.parse(existing.expires_at) > Date.now() &&
+      !debug
+    ) {
+      return json(base);
+    }
+    const code = newLoginCode();
+    await saveLoginCode(env, {
+      email,
+      code_hash: await loginCodeHash(env, email, code),
+      expires_at: new Date(Date.now() + LOGIN_CODE_TTL_MS).toISOString(),
+      attempts: 0,
+      created_at: new Date().toISOString(),
+    });
+    const sent = await sendLoginEmail(env, email, code);
+    if (debug && !sent) {
+      // Prévia sem serviço de e-mail: mostra o código de teste e declara
+      // que não houve envio real. Nunca ligar APP_EMAIL_DEBUG em produção.
+      return json({
+        ...base,
+        delivery: "preview-debug",
+        debugCode: code,
+        message: "Prévia sem envio real de e-mail. Use o código de teste abaixo.",
+      });
+    }
+    return json({ ...base, delivery: sent ? "sent" : "not-configured" });
   }
 
-  if (path === "/api/app/claim" && request.method === "POST") {
-    const body = (await request.json().catch(() => ({}))) as { email?: string; orderId?: string };
-    const email = String(body.email ?? "").trim().toLowerCase();
-    const orderId = String(body.orderId ?? "").trim();
-    if (!email || !orderId) {
-      return json({ error: "Informe o e-mail da compra e o número do pedido." }, 400);
+  if (path === "/api/app/email/verify" && request.method === "POST") {
+    const body = (await request.json().catch(() => ({}))) as { email?: string; code?: string };
+    const email = normalizeEmail(body.email);
+    const code = String(body.code ?? "").trim();
+    if (!isEmail(email) || !/^\d{6}$/.test(code)) {
+      return json({ error: "Informe o e-mail da compra e o código de 6 dígitos." }, 400);
     }
-    const student = await studentByOrder(env, orderId);
-    // Erro genérico de propósito: não confirma se o pedido existe.
-    if (!student || String(student.email ?? "").trim().toLowerCase() !== email) {
-      return json({ error: "Não encontrei compra ativa com esses dados. Confira o e-mail e o número do pedido no e-mail da Kiwify." }, 401);
+    const record = await getLoginCode(env, email);
+    const generic = "Código inválido ou expirado. Peça um novo código e tente de novo.";
+    if (!record || Date.parse(record.expires_at) <= Date.now() || record.attempts >= 5) {
+      if (record) await deleteLoginCode(env, email);
+      return json({ error: generic }, 401);
     }
-    if (student.status !== "active") return json({ error: "Acesso revogado." }, 403);
-    return json({ ok: true, code: student.code, name: student.name });
+    const expected = await loginCodeHash(env, email, code);
+    if (!timingSafeEqual(expected, record.code_hash)) {
+      record.attempts += 1;
+      if (record.attempts >= 5) await deleteLoginCode(env, email);
+      else await saveLoginCode(env, record);
+      return json({ error: generic }, 401);
+    }
+    const student = await activeStudentByEmail(env, email);
+    await deleteLoginCode(env, email);
+    if (!student) return json({ error: "Acesso revogado." }, 403);
+    const token = newSessionToken();
+    await saveSession(env, {
+      token_hash: await sha256(token),
+      email,
+      expires_at: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
+      created_at: new Date().toISOString(),
+    });
+    return json({ ok: true, session: token, name: student.name, storage: env.DB ? "d1" : "memory-preview" });
+  }
+
+  if (path === "/api/app/logout" && request.method === "POST") {
+    const auth = request.headers.get("authorization") ?? "";
+    const token = request.headers.get("x-student-session") ?? (auth.startsWith("Bearer ") ? auth.slice(7) : "");
+    if (token) await deleteSession(env, await sha256(token));
+    return json({ ok: true });
+  }
+
+  if (path === "/api/app/admin/import" && request.method === "POST") {
+    if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
+    if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
+      return json({ error: "Não autorizado." }, 401);
+    }
+    const body = (await request.json().catch(() => ({}))) as {
+      students?: { email?: string; name?: string; orderId?: string; status?: string }[];
+    };
+    const list = Array.isArray(body.students) ? body.students.slice(0, 500) : [];
+    let imported = 0;
+    let skipped = 0;
+    for (const item of list) {
+      const email = normalizeEmail(item.email);
+      if (!isEmail(email)) {
+        skipped += 1;
+        continue;
+      }
+      await upsertStudent(env, { email, name: item.name, orderId: item.orderId, status: item.status });
+      imported += 1;
+    }
+    return json({ ok: true, imported, skipped });
   }
 
   if (path === "/api/app/admin/codes" && request.method === "POST") {
@@ -310,18 +594,18 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     if (env.DB) {
       await ensureSchema(env);
       const rows = await env.DB.prepare("SELECT day, data FROM app_days WHERE code_hash = ? ORDER BY day")
-        .bind(student.code_hash)
+        .bind(student.identity)
         .all<{ day: string; data: string }>();
       days = rows.results.map((r) => ({ day: r.day, ...JSON.parse(r.data) }));
       const planRow = await env.DB.prepare("SELECT data FROM app_plans WHERE code_hash = ?")
-        .bind(student.code_hash)
+        .bind(student.identity)
         .first<{ data: string }>();
       plan = planRow ? JSON.parse(planRow.data) : null;
     } else {
       days = [...mem.days.entries()]
-        .filter(([k]) => k.startsWith(`${student.code_hash}:`))
+        .filter(([k]) => k.startsWith(`${student.identity}:`))
         .map(([k, v]) => ({ day: k.split(":")[1], ...v }));
-      plan = mem.plans.get(student.code_hash) ?? null;
+      plan = mem.plans.get(student.identity) ?? null;
     }
     const done = days.filter((d) => d.checkin).length;
     const level = LEVELS[Math.min(LEVELS.length - 1, Math.floor(done / 7))];
@@ -357,10 +641,10 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       await env.DB.prepare(
         "INSERT INTO app_days (code_hash, day, data, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(code_hash, day) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at",
       )
-        .bind(student.code_hash, day, JSON.stringify(data), new Date().toISOString())
+        .bind(student.identity, day, JSON.stringify(data), new Date().toISOString())
         .run();
     } else {
-      mem.days.set(`${student.code_hash}:${day}`, data);
+      mem.days.set(`${student.identity}:${day}`, data);
     }
     return json({ ok: true, day });
   }
@@ -376,10 +660,10 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       await env.DB.prepare(
         "INSERT INTO app_plans (code_hash, data, updated_at) VALUES (?, ?, ?) ON CONFLICT(code_hash) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at",
       )
-        .bind(student.code_hash, JSON.stringify(data), new Date().toISOString())
+        .bind(student.identity, JSON.stringify(data), new Date().toISOString())
         .run();
     } else {
-      mem.plans.set(student.code_hash, data);
+      mem.plans.set(student.identity, data);
     }
     return json({ ok: true });
   }
@@ -410,17 +694,19 @@ li{margin:10px 0}.hidden{display:none}
 </style></head><body><main>
 <p>🦅 Fome de Águia</p><h1>App Código Águia</h1>
 <section id="login" class="card">
-<p>Acesso só para aluno. Entre com o código que você recebeu na compra.</p>
-<label for="code">Código de aluno</label>
-<input id="code" autocomplete="off" placeholder="AGUIA-XXXX-XXXX">
-<button id="enter">Entrar</button><p class="msg" id="loginMsg"></p>
-<hr style="border-color:#444;margin:20px 0">
-<p>Comprou e ainda não tem o código? Pegue aqui com os dados da compra.</p>
-<label for="claimEmail">E-mail usado na compra</label>
-<input id="claimEmail" type="email" autocomplete="email" placeholder="seu@email.com">
-<label for="claimOrder">Número do pedido, no e-mail da Kiwify</label>
-<input id="claimOrder" autocomplete="off" placeholder="Número do pedido">
-<button id="claim" class="secondary">Pegar meu código</button><p class="msg" id="claimMsg"></p>
+<p>Acesso só para aluno. Entre com o e-mail usado na compra. Enviamos um código de confirmação para esse e-mail.</p>
+<div id="emailStep">
+<label for="email">E-mail usado na compra</label>
+<input id="email" type="email" autocomplete="email" placeholder="seu@email.com">
+<button id="requestCode">Receber código no e-mail</button>
+</div>
+<div id="codeStep" class="hidden">
+<label for="confirmCode">Código de confirmação, 6 dígitos</label>
+<input id="confirmCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+<button id="verifyCode">Confirmar e entrar</button>
+<button id="backEmail" class="secondary">Usar outro e-mail</button>
+</div>
+<p class="msg" id="loginMsg"></p>
 </section>
 <section id="app" class="hidden">
 <div class="card"><p>Frase do dia, seu check-in</p><p class="frase" id="frase"></p>
@@ -444,19 +730,20 @@ li{margin:10px 0}.hidden{display:none}
 <nav id="tabs" class="hidden"><button>Hoje</button><button>Desafio</button><button>Livro</button><button>Progresso</button></nav>
 <script>
 const $=id=>document.getElementById(id);
-const code=()=>localStorage.getItem("aguiaCode")||"";
-async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-code":code(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro.");return d}
+const session=()=>localStorage.getItem("aguiaSession")||"";
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-session":session(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro.");return d}
 async function load(){const s=await api("/api/app/state");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("tabs").classList.remove("hidden");
 $("frase").textContent=s.frase;$("progress").textContent=s.progress.diasFeitos+" dias feitos. Nível atual: "+s.progress.nivel+".";
 $("chapters").innerHTML=s.chapters.map(c=>"<li>"+c+"</li>").join("");
 const today=s.days.find(d=>d.day===s.day);if(today){$("checkin").checked=!!today.checkin;$("decision").value=today.decision||"";$("focusCut").value=today.focusCut||"";$("execution").value=today.execution||"";$("time").value=today.time||"";$("weakDay").checked=!!today.weakDay}
 if(s.plan){$("se").value=s.plan.se||"";$("entao").value=s.plan.entao||"";$("gatilho").value=s.plan.gatilho||""}}
-$("enter").onclick=async()=>{try{localStorage.setItem("aguiaCode",$("code").value.trim().toUpperCase());await api("/api/app/login",{method:"POST",body:JSON.stringify({code:code()})});await load()}catch(e){$("loginMsg").textContent=e.message}};
-$("claim").onclick=async()=>{try{const d=await api("/api/app/claim",{method:"POST",body:JSON.stringify({email:$("claimEmail").value,orderId:$("claimOrder").value})});localStorage.setItem("aguiaCode",d.code);$("code").value=d.code;$("claimMsg").textContent="Seu código: "+d.code+". Guarde ele. Entrando.";await load()}catch(e){$("claimMsg").textContent=e.message}};
+$("requestCode").onclick=async()=>{try{const d=await api("/api/app/email/request",{method:"POST",body:JSON.stringify({email:$("email").value})});$("emailStep").classList.add("hidden");$("codeStep").classList.remove("hidden");let m=d.message;if(d.debugCode)m+=" Código de teste: "+d.debugCode;else if(!d.emailConfigured)m+=" Atenção: envio de e-mail ainda não ligado nesta prévia.";$("loginMsg").textContent=m;$("confirmCode").focus()}catch(e){$("loginMsg").textContent=e.message}};
+$("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);await load()}catch(e){$("loginMsg").textContent=e.message}};
+$("backEmail").onclick=()=>{$("codeStep").classList.add("hidden");$("emailStep").classList.remove("hidden");$("loginMsg").textContent=""};
 $("saveDay").onclick=async()=>{try{await api("/api/app/day",{method:"POST",body:JSON.stringify({checkin:$("checkin").checked,decision:$("decision").value,focusCut:$("focusCut").value,execution:$("execution").value,time:$("time").value,weakDay:$("weakDay").checked})});$("dayMsg").textContent="Dia salvo. Eu sou águia.";await load()}catch(e){$("dayMsg").textContent=e.message}};
 $("savePlan").onclick=async()=>{try{await api("/api/app/plan",{method:"POST",body:JSON.stringify({se:$("se").value,entao:$("entao").value,gatilho:$("gatilho").value})});$("planMsg").textContent="Plano salvo."}catch(e){$("planMsg").textContent=e.message}};
-$("logout").onclick=()=>{localStorage.removeItem("aguiaCode");location.reload()};
-if(code())load().catch(()=>localStorage.removeItem("aguiaCode"));
+$("logout").onclick=async()=>{try{await api("/api/app/logout",{method:"POST",body:"{}"})}catch(e){}localStorage.removeItem("aguiaSession");location.reload()};
+if(session())load().catch(()=>localStorage.removeItem("aguiaSession"));
 </script></body></html>`;
 
 export function isAppPath(pathname: string): boolean {

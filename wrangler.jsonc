@@ -10,7 +10,10 @@
   }
   // App Código Águia: criar o D1 na Cloudflare e descomentar com o ID real
   // antes de publicar. Sem DB, o app roda em memória efêmera, só prévia.
-  // Segredos KIWIFY_WEBHOOK_TOKEN e APP_OWNER_SECRET vão no Worker, nunca aqui.
+  // Segredos KIWIFY_WEBHOOK_TOKEN, APP_OWNER_SECRET e RESEND_API_KEY vão no
+  // Worker, nunca aqui. Variável APP_EMAIL_FROM com o remetente verificado
+  // no serviço de e-mail. APP_EMAIL_DEBUG=1 só em prévia local, nunca em
+  // produção: mostra o código de teste na tela sem enviar e-mail real.
   // "d1_databases": [
   //   { "binding": "DB", "database_name": "codigo-aguia-app", "database_id": "PREENCHER" }
   // ]
