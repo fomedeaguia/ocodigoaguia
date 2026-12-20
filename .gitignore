@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Texto completo do ebook, nunca versionar
+codigo-aguia-capitulos*.json
+*capitulos-privado*.json

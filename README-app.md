@@ -18,9 +18,9 @@ pedido. O aluno entra com o e-mail usado na compra.
 4. Só depois da confirmação o app libera sessão de 30 dias. Reembolso,
    chargeback ou cancelamento revogam a compra e cortam a sessão.
 
-Limite declarado: o envio real de e-mail ainda não está ligado. O fluxo
-está pronto para o Resend, com segredo `RESEND_API_KEY` e variável
-`APP_EMAIL_FROM` de remetente verificado no domínio. Em prévia local,
+Envio real ligado em 20/dez/2026: Resend com domínio
+ocodigoaguia.com.br verificado, remetente app@ocodigoaguia.com.br,
+segredo `RESEND_API_KEY` no Worker. Em prévia local,
 `APP_EMAIL_DEBUG=1` mostra o código de teste na tela e declara que não
 houve envio real. Nunca ligar `APP_EMAIL_DEBUG` em produção.
 
@@ -31,8 +31,8 @@ houve envio real. Nunca ligar `APP_EMAIL_DEBUG` em produção.
   execução e hora obrigatórios, plano vazio não salva.
 - Plano se, então com gatilho pessoal, os dois lados obrigatórios.
 - Progresso com dias feitos e evolução Pombo até Águia-real.
-- Livro com os 12 capítulos para aluno logado. Texto completo segue na área
-  de membros da compra, não é copiado para o repositório público.
+- Livro completo com os 12 capítulos para aluno logado ativo, texto em
+  armazenamento privado do Worker, nunca no repositório público.
 - Webhook validando a assinatura oficial do Kiwify: HMAC-SHA1 sobre o corpo
   cru, parâmetro `signature` na query, chave igual ao token do webhook.
   Compra aprovada alimenta o banco de alunos por e-mail e pedido, reenvio
@@ -164,9 +164,8 @@ notificacoes com tres interruptores manuais, frase, plano e artigo,
 hora escolhivel, permissao so ao salvar ligado, banner no Hoje,
 aviso do aparelho com permissao e arquivo de calendario. Limite
 declarado na tela: aviso com app fechado depende do app nas lojas.
-Capitulos no app publico seguem com nomes do sumario, leitura
-completa na area de membros, sem copiar o PDF para o repositorio
-publico. Somados depois: senha, extras sem termo tecnico, comprar
+Leitura completa entrou depois, so para aluno logado, sem copiar o
+PDF para o repositorio publico. Somados depois: senha, extras sem termo tecnico, comprar
 dentro do app e navegacao livre sem plano do dia.
 
 Redes sociais 20/dez/2026: aba mostra sempre o ultimo post conferido
