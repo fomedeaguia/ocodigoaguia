@@ -78,3 +78,4 @@ node scripts/test-app.mjs
 
 Status 20/dez/2026: D1 codigo-aguia-app ligado na previa, dominio verificado no Resend, segredos guardados no ambiente de previas e compradores pagos importados. Producao intocada.
 
+Webhook de teste na previa estavel da branch, token alinhado ao painel da Kiwify.
