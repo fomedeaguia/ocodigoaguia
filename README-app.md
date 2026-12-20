@@ -96,3 +96,4 @@ Testar Webhook compra aprovada, depois reembolso e chargeback, token
 do formulario identico ao segredo da base de previas. Esperado:
 app_events ganha order_approved, order_refunded e chargeback, aluno
 de teste criado na aprovada e revogado nos outros dois.
+Token do webhook reguardado na base de previas em 20/dez/2026 para reteste.
