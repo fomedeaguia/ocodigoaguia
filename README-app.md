@@ -128,3 +128,49 @@ Order bumps no app 20/dez/2026: Kit de Validacao Rapida R$7,90 e Planilha Financ
 Reteste pelo navegador em 20/dez/2026 com segredo reguardado, excluido e recriado na base de previas.
 
 Senha do app 20/dez/2026: no primeiro acesso, depois do codigo por e-mail, o aluno pode criar senha, sem travar quem pular. Depois entra com e-mail e senha, inclusive comprador de order bump. Senha guardada so com hash PBKDF2-HMAC-SHA256, salt por aluno e 100 mil iteracoes, em app_passwords, migracao 0004, nunca texto puro. Codigo por e-mail segue como recuperacao e permite trocar a senha. Sessao de senha so troca informando a senha atual. Erro de login tem mensagem generica, com trava apos 5 tentativas. Reembolso que revoga todo o acesso apaga senha, sessoes e codigo pendente do e-mail.
+
+Conteudo e redes sociais 20/dez/2026, aprovados pelo Fome: botoes no
+topo do app, sem mudar a barra inferior Hoje, Desafio, Livro e
+Progresso. Conteudo junta Blog e Publicados. Blog le o RSS oficial
+https://ocodigoaguia.com.br/rss.xml no servidor, lista titulo, data,
+categoria, busca e resumo no app, com link para o artigo completo no
+site. Publicados mostra Instagram, TikTok e YouTube com links
+conferidos em 19 e 20/dez/2026, data quando confirmada, data nao
+confirmada declarada quando nao, e ultima atualizacao. O dono atualiza
+a lista em POST /api/app/admin/published com segredo do dono, gravando
+em app_published_items, migracao 0005. Redes sociais com links
+oficiais @fomedeaguia: Instagram, TikTok, YouTube, X e Substack.
+Navegacao livre, sem plano do dia travando Conteudo ou redes.
+
+Linguagem do aluno 20/dez/2026: nenhuma tela visivel ao aluno mostra
+termo tecnico de compra. A aba Livro mostra Seus extras e Quem
+comprou um extra entra pelo mesmo e-mail, mantendo os nomes Kit de
+Validacao Rapida e Planilha Financeira da Aguia.
+
+Comprar dentro do app 20/dez/2026: tela de entrada mostra Comprar
+O Codigo Aguia, R$29,90, levando ao site oficial
+ocodigoaguia.com.br, sem link novo inventado. Extra nao liberado
+mostra botao de compra do extra pelo site oficial, Kit de Validacao
+Rapida R$7,90 e Planilha Financeira da Aguia R$9,90. Quem ja tem
+principal ou extra liberado nao ve cobranca repetida do que ja tem.
+Principal nao liberado na aba Livro tambem mostra a compra.
+
+Versao aprovada reproduzida 20/dez/2026, correcao do Fome: Blog,
+Publicados, Redes sociais e Conta separados no topo, sem juntar em
+Conteudo. Embaixo Hoje, Desafio, Livro e Progresso. Plano se, entao
+dentro do Hoje, frase diaria como check-in, desafio de 7 dias,
+capitulos, evolucao Pombo ate Aguia-real em adesivo. Conta com senha,
+notificacoes com tres interruptores manuais, frase, plano e artigo,
+hora escolhivel, permissao so ao salvar ligado, banner no Hoje,
+aviso do aparelho com permissao e arquivo de calendario. Limite
+declarado na tela: aviso com app fechado depende do app nas lojas.
+Capitulos no app publico seguem com nomes do sumario, leitura
+completa na area de membros, sem copiar o PDF para o repositorio
+publico. Somados depois: senha, extras sem termo tecnico, comprar
+dentro do app e navegacao livre sem plano do dia.
+
+Redes sociais 20/dez/2026: aba mostra sempre o ultimo post conferido
+do Instagram, TikTok e YouTube do @fomedeaguia, com data quando
+confirmada, link e ultima atualizacao. Sem item conferido da rede,
+a API devolve post nulo e a tela mostra Indisponivel agora, nunca
+post inventado nem zero fingido.

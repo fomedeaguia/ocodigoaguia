@@ -108,6 +108,39 @@ check(
     appHtml.includes("Águia-real") &&
     appHtml.includes("box-shadow:7px 7px 0 var(--gold)"),
 );
+check(
+  "versão aprovada: Blog, Publicados, Redes sociais e Conta no topo, 4 abas embaixo",
+  ["blog", "publicados", "redes", "conta"].every(
+    (t) => appHtml.includes(`data-top="${t}"`) && appHtml.includes(`id="panel-${t}"`),
+  ) &&
+    !appHtml.includes('data-top="conteudo"') &&
+    appHtml.includes("Buscar no blog") &&
+    appHtml.includes("O que está no ar") &&
+    appHtml.includes("Redes sociais") &&
+    appHtml.includes("Último post de cada rede") &&
+    appHtml.includes("Indisponível agora") &&
+    appHtml.includes("Notificações") &&
+    appHtml.includes("Frase do dia") &&
+    appHtml.includes("Plano do dia") &&
+    appHtml.includes("Artigo do dia") &&
+    appHtml.includes("Baixar lembretes para o calendário") &&
+    ["hoje", "desafio", "livro", "progresso"].every((t) => appHtml.includes(`data-tab="${t}"`)),
+);
+check(
+  "tela do aluno sem termo técnico de compra, extras em linguagem de aluno",
+  !/bump|checkout/i.test(appHtml) &&
+    appHtml.includes("Seus extras") &&
+    appHtml.includes("Quem comprou um extra entra pelo mesmo e-mail"),
+);
+check(
+  "comprar dentro do app pelo site oficial, sem cobrar quem já tem",
+  appHtml.includes("Ainda não comprou?") &&
+    appHtml.includes("Comprar O Código Águia, R$29,90") &&
+    appHtml.includes('href="https://ocodigoaguia.com.br"') &&
+    appHtml.includes("Comprar este extra") &&
+    appHtml.includes("s.principal&&!s.principal.owned") &&
+    appHtml.includes("b.owned?\"\":"),
+);
 
 const unknown = await post("/api/app/email/request", { email: "ninguem@example.com" });
 check(
@@ -231,6 +264,34 @@ check(
   `storage=${stateData.storage}`,
 );
 
+const contentNoSession = await fetch(`${base}/api/app/content`);
+check("conteúdo sem sessão não entra", contentNoSession.status === 401);
+
+const content = await fetch(`${base}/api/app/content`, { headers: auth });
+const contentData = await content.json().catch(() => ({}));
+check(
+  "conteúdo traz blog do RSS oficial, publicados conferidos e redes oficiais",
+  content.status === 200 &&
+    contentData.blog?.source === "https://ocodigoaguia.com.br/rss.xml" &&
+    contentData.blog?.posts?.length > 0 &&
+    contentData.blog.posts.every((p) => p.title && p.url && p.summary && p.category && p.publishedAt) &&
+    contentData.published?.items?.length >= 9 &&
+    contentData.published.items.every((i) => i.platform && i.title && i.url.startsWith("https://")) &&
+    ["Instagram", "TikTok", "YouTube"].every((platform) =>
+      contentData.published.items.some((i) => i.platform === platform),
+    ) &&
+    Boolean(contentData.published?.updatedAt) &&
+    contentData.latestByPlatform?.length === 3 &&
+    contentData.latestByPlatform.every(
+      (entry) =>
+        ["Instagram", "TikTok", "YouTube"].includes(entry.platform) &&
+        (entry.post === null || (entry.post.title && entry.post.url.startsWith("https://") && entry.post.checkedAt)),
+    ) &&
+    contentData.socials?.length === 5 &&
+    contentData.socials.every((s) => s.handle === "@fomedeaguia" && s.url.startsWith("https://")),
+  `posts=${contentData.blog?.posts?.length} erro=${contentData.blog?.error ?? "nenhum"}`,
+);
+
 // Order bumps: principal com Kit, reembolso só do Kit mantém acesso,
 // bump sozinho entra pelo e-mail, reembolso do principal revoga tudo.
 async function loginAs(emailToLogin) {
@@ -262,8 +323,8 @@ const kitLogin = await loginAs("com.kit@example.com");
 check(
   "comprador com bump entra e vê Kit liberado, Planilha não",
   Boolean(kitLogin.session) &&
-    kitLogin.state.bumps.find((b) => b.key === "kit-validacao-rapida")?.owned === true &&
-    kitLogin.state.bumps.find((b) => b.key === "planilha-financeira-aguia")?.owned === false,
+    kitLogin.state.extras.find((b) => b.key === "kit-validacao-rapida")?.owned === true &&
+    kitLogin.state.extras.find((b) => b.key === "planilha-financeira-aguia")?.owned === false,
 );
 const kitRefund = await webhook({
   order_id: bumpOrder,
@@ -280,7 +341,7 @@ const kitAfterData = await kitAfter.json().catch(() => ({}));
 check(
   "após reembolso do bump, principal segue com acesso e Kit cai",
   kitAfter.status === 200 &&
-    kitAfterData.bumps.find((b) => b.key === "kit-validacao-rapida")?.owned === false,
+    kitAfterData.extras.find((b) => b.key === "kit-validacao-rapida")?.owned === false,
 );
 const bumpOnly = await webhook({
   order_id: `${orderId}-so-planilha`,
@@ -298,7 +359,7 @@ const planilhaLogin = await loginAs("so.planilha@example.com");
 check(
   "comprador só de bump entra pelo e-mail e vê Planilha liberada",
   Boolean(planilhaLogin.session) &&
-    planilhaLogin.state.bumps.find((b) => b.key === "planilha-financeira-aguia")?.owned === true,
+    planilhaLogin.state.extras.find((b) => b.key === "planilha-financeira-aguia")?.owned === true,
 );
 const planilhaSet = await post(
   "/api/app/password/set",

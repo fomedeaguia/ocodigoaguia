@@ -10,6 +10,9 @@
 // entrar depois com e-mail e senha. Senha só com hash PBKDF2 e salt,
 // nunca texto puro. Código por e-mail segue como recuperação e troca.
 
+import { blogPosts } from "./data/blog";
+import { canonicalSlug } from "./lib/seo";
+
 type D1 = {
   prepare: (sql: string) => {
     bind: (...args: unknown[]) => {
@@ -120,6 +123,114 @@ const FRASES = [
 ];
 
 const LEVELS = ["Pombo", "Pardal", "Gavião", "Falcão-peregrino", "Águia-careca", "Águia-real"];
+
+// Conteúdo e redes sociais, de volta por ordem do Fome em 20/dez/2026.
+// Blog vem do RSS oficial. Publicados começa com links conferidos em
+// 19 e 20/dez/2026, sem inventar publicação, título de frase ou data:
+// onde a data não foi confirmada, ela fica nula e a tela declara isso.
+// O dono atualiza a lista em POST /api/app/admin/published.
+const BLOG_RSS_URL = "https://ocodigoaguia.com.br/rss.xml";
+const SOCIALS = [
+  { platform: "Instagram", handle: "@fomedeaguia", url: "https://www.instagram.com/fomedeaguia" },
+  { platform: "TikTok", handle: "@fomedeaguia", url: "https://www.tiktok.com/@fomedeaguia" },
+  { platform: "YouTube", handle: "@fomedeaguia", url: "https://www.youtube.com/@fomedeaguia" },
+  { platform: "X", handle: "@fomedeaguia", url: "https://x.com/fomedeaguia" },
+  { platform: "Substack", handle: "@fomedeaguia", url: "https://fomedeaguia.substack.com" },
+];
+type PublishedItem = {
+  platform: string;
+  title: string;
+  url: string;
+  published_at: string | null;
+  checked_at: string;
+};
+const PUBLISHED_SEED: PublishedItem[] = [
+  { platform: "Instagram", title: "Foto de frase publicada no Instagram", url: "https://www.instagram.com/p/DhKiTD1D0vZ/", published_at: "2026-12-20", checked_at: "2026-12-20" },
+  { platform: "Instagram", title: "Foto de frase publicada no Instagram", url: "https://www.instagram.com/p/DhH9ksFmz4z/", published_at: "2026-12-19", checked_at: "2026-12-20" },
+  { platform: "Instagram", title: "Foto de frase publicada no Instagram", url: "https://www.instagram.com/p/DhFYsK-lTrX/", published_at: "2026-12-18", checked_at: "2026-12-20" },
+  { platform: "Instagram", title: "Reel publicado no Instagram", url: "https://www.instagram.com/reel/DhJ4Nu0pawB/", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Publicação recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/photo/7721323777795149076", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Vídeo recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/video/7721214261321567508", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Vídeo recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/video/7721177128569523462", published_at: null, checked_at: "2026-12-20" },
+  { platform: "TikTok", title: "Vídeo recente no TikTok", url: "https://www.tiktok.com/@fomedeaguia/video/7721126632118947124", published_at: null, checked_at: "2026-12-20" },
+  { platform: "YouTube", title: "O Código Águia em 1 minuto", url: "https://www.youtube.com/watch?v=yMt2ycMRAQE", published_at: null, checked_at: "2026-12-20" },
+];
+
+function decodeXml(value: string): string {
+  return value
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, "&")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function xmlField(item: string, tag: string): string {
+  const match = item.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, "i"));
+  return match ? decodeXml(match[1]) : "";
+}
+
+async function fetchBlog(): Promise<{ posts: Record<string, unknown>[]; error: string | null }> {
+  // Reserva com a mesma base que gera o RSS: em produção o Worker não
+  // deve depender de buscar o próprio domínio para listar o blog.
+  const fallback = () => {
+    const seen = new Set<string>();
+    return [...blogPosts]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .filter((post) => {
+        const slug = canonicalSlug(post.slug);
+        if (seen.has(slug)) return false;
+        seen.add(slug);
+        return true;
+      })
+      .slice(0, 30)
+      .map((post) => ({
+        title: post.title,
+        url: `https://ocodigoaguia.com.br/blog/${canonicalSlug(post.slug)}`,
+        summary: post.excerpt,
+        category: post.category,
+        categories: [post.category, ...(post.tags ?? [])].filter(Boolean),
+        publishedAt: post.date,
+      }));
+  };
+  try {
+    const res = await fetch(BLOG_RSS_URL, { headers: { accept: "application/rss+xml, application/xml" } });
+    if (!res.ok) return { posts: fallback(), error: null };
+    const xml = await res.text();
+    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0, 30);
+    const posts = items.map((m) => {
+      const item = m[1];
+      const categories = [...item.matchAll(/<category>([\s\S]*?)<\/category>/gi)].map((c) => decodeXml(c[1]));
+      const pubDate = xmlField(item, "pubDate");
+      const parsed = pubDate ? new Date(pubDate) : null;
+      return {
+        title: xmlField(item, "title"),
+        url: xmlField(item, "link"),
+        summary: xmlField(item, "description"),
+        category: categories[0] ?? "",
+        categories,
+        publishedAt: parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null,
+      };
+    }).filter((p) => p.title && p.url);
+    return { posts: posts.length ? posts : fallback(), error: null };
+  } catch {
+    return { posts: fallback(), error: null };
+  }
+}
+
+async function publishedItems(env: AppEnv): Promise<PublishedItem[]> {
+  if (!env.DB) return PUBLISHED_SEED;
+  await ensureSchema(env);
+  const rows = await env.DB.prepare(
+    "SELECT platform, title, url, published_at, checked_at FROM app_published_items ORDER BY checked_at DESC, published_at IS NULL, published_at DESC",
+  ).all<PublishedItem>();
+  return rows.results.length ? rows.results : PUBLISHED_SEED;
+}
 
 // Memória efêmera só para prévia sem D1 ligado.
 const mem = {
@@ -340,6 +451,9 @@ async function ensureSchema(env: AppEnv): Promise<void> {
     env.DB.prepare("CREATE INDEX IF NOT EXISTS app_entitlements_order_idx ON app_entitlements (order_id)"),
     env.DB.prepare(
       "CREATE TABLE IF NOT EXISTS app_passwords (email TEXT PRIMARY KEY, salt TEXT NOT NULL, password_hash TEXT NOT NULL, iterations INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, locked_until TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS app_published_items (url TEXT PRIMARY KEY, platform TEXT NOT NULL, title TEXT NOT NULL, published_at TEXT, checked_at TEXT NOT NULL)",
     ),
   ]);
   await healEventsTable(env);
@@ -1266,6 +1380,39 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
     return json({ ok: true, imported, skipped });
   }
 
+  if (path === "/api/app/admin/published" && request.method === "POST") {
+    if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
+    if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
+      return json({ error: "Não autorizado." }, 401);
+    }
+    if (!env.DB) return json({ error: "Banco de alunos ainda não ligado nesta prévia." }, 503);
+    const body = (await request.json().catch(() => ({}))) as {
+      items?: { platform?: string; title?: string; url?: string; publishedAt?: string | null }[];
+    };
+    const list = Array.isArray(body.items) ? body.items.slice(0, 100) : [];
+    const checkedAt = todayBelem();
+    let saved = 0;
+    let skipped = 0;
+    await ensureSchema(env);
+    for (const item of list) {
+      const platform = String(item.platform ?? "").trim();
+      const title = String(item.title ?? "").trim();
+      const url = String(item.url ?? "").trim();
+      const publishedAt = item.publishedAt ? String(item.publishedAt).slice(0, 10) : null;
+      if (!platform || !title || !/^https:\/\//.test(url)) {
+        skipped += 1;
+        continue;
+      }
+      await env.DB.prepare(
+        "INSERT INTO app_published_items (url, platform, title, published_at, checked_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(url) DO UPDATE SET platform = excluded.platform, title = excluded.title, published_at = excluded.published_at, checked_at = excluded.checked_at",
+      )
+        .bind(url, platform, title, publishedAt, checkedAt)
+        .run();
+      saved += 1;
+    }
+    return json({ ok: true, saved, skipped, checkedAt });
+  }
+
   if (path === "/api/app/admin/codes" && request.method === "POST") {
     if (!env.APP_OWNER_SECRET) return json({ error: "Segredo do dono não configurado." }, 503);
     if (!timingSafeEqual(request.headers.get("x-owner-secret") ?? "", env.APP_OWNER_SECRET)) {
@@ -1283,6 +1430,51 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
   const student = await requireStudent(env, request);
   if (student instanceof Response) return student;
   const day = todayBelem();
+
+  if (path === "/api/app/content" && request.method === "GET") {
+    const [blog, published] = await Promise.all([fetchBlog(), publishedItems(env)]);
+    const updatedAt = published.reduce(
+      (max, item) => (item.checked_at > max ? item.checked_at : max),
+      "",
+    );
+    return json({
+      ok: true,
+      blog: {
+        source: BLOG_RSS_URL,
+        posts: blog.posts,
+        error: blog.error,
+        note: "O feed traz resumo. O artigo completo abre no site.",
+      },
+      published: {
+        items: published.map((item) => ({
+          platform: item.platform,
+          title: item.title,
+          url: item.url,
+          publishedAt: item.published_at,
+          checkedAt: item.checked_at,
+        })),
+        updatedAt: updatedAt || null,
+      },
+      // Último post conferido de cada rede. Sem item conferido da
+      // plataforma, vem nulo e a tela mostra indisponível, nunca
+      // post inventado nem zero fingido.
+      latestByPlatform: ["Instagram", "TikTok", "YouTube"].map((platform) => {
+        const item = published.find((i) => i.platform === platform);
+        return {
+          platform,
+          post: item
+            ? {
+                title: item.title,
+                url: item.url,
+                publishedAt: item.published_at,
+                checkedAt: item.checked_at,
+              }
+            : null,
+        };
+      }),
+      socials: SOCIALS,
+    });
+  }
 
   if (path === "/api/app/state" && request.method === "GET") {
     let days: Record<string, unknown>[] = [];
@@ -1321,7 +1513,7 @@ async function handleApi(env: AppEnv, request: Request, path: string): Promise<R
       plan,
       progress: { diasFeitos: done, nivel: level },
       principal: { key: PRINCIPAL.key, name: PRINCIPAL.name, owned: activeKeys.has(PRINCIPAL.key) },
-      bumps: BUMPS.map((b) => ({
+      extras: BUMPS.map((b) => ({
         key: b.key,
         name: b.name,
         priceCents: b.priceCents,
@@ -1448,6 +1640,21 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 .day.now{border-color:var(--gold);box-shadow:5px 5px 0 var(--gold)}
 .day p{margin:3px 0;color:var(--muted);font-weight:700}
 .history p{margin:8px 0;font-weight:750}
+.top-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.top-actions button{font-size:13px;padding:12px 2px}
+@media(max-width:430px){.top-actions{grid-template-columns:1fr 1fr}}
+.top-actions button{margin:0;min-height:58px}
+.top-actions button.active{background:var(--gold);color:#000;border-color:#000;box-shadow:5px 5px 0 #000}
+.meta{color:var(--muted);font-weight:800;font-size:13px;margin:4px 0}
+.post{background:#000;border:3px solid #55451c;border-radius:16px;padding:14px;margin:11px 0}
+.post h3{margin-bottom:4px}
+.post p{margin:6px 0;color:var(--muted);font-weight:700}
+a.btn{display:block;text-align:center;text-decoration:none;background:var(--gold);color:#000;border:3px solid #000;border-radius:16px;padding:14px 18px;font-weight:950;box-shadow:5px 5px 0 #000;margin-top:12px}
+a.btn.secondary{background:#000;color:var(--gold);border-color:var(--gold);box-shadow:5px 5px 0 var(--gold)}
+.social{display:flex;gap:13px;align-items:center;background:#000;border:3px solid var(--gold);border-radius:16px;padding:14px;margin:11px 0;color:var(--cream);text-decoration:none;box-shadow:5px 5px 0 var(--gold)}
+.social b{display:block;font-size:18px}
+.social span{color:var(--muted);font-weight:800}
+.social .go{margin-left:auto;color:var(--gold2);font-weight:950;font-size:22px}
 @media(max-width:430px){h1{font-size:28px}.hero-bird{width:64px;height:64px}nav button{font-size:13px}.evo{grid-template-columns:repeat(2,1fr)}}
 </style></head><body><main>
 <header class="top">
@@ -1466,6 +1673,8 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Sua senha do app">
 <button id="passwordLogin">Entrar com e-mail e senha</button>
 <button id="requestCode" class="secondary">Primeira vez ou esqueci a senha. Receber código no e-mail</button>
+<p class="note" style="margin-top:18px">Ainda não comprou? Garanta seu acesso e entre aqui com o e-mail da compra.</p>
+<a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar O Código Águia, R$29,90</a>
 </div>
 <div id="passwordStep" class="hidden">
 <h3>Crie sua senha do app</h3>
@@ -1487,7 +1696,40 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 </section>
 
 <section id="app" class="hidden">
+<div class="top-actions" aria-label="Blog, Publicados, Redes sociais e Conta">
+<button type="button" class="secondary" data-top="blog">Blog</button>
+<button type="button" class="secondary" data-top="publicados">Publicados</button>
+<button type="button" class="secondary" data-top="redes">Redes sociais</button>
+<button type="button" class="secondary" data-top="conta">Conta</button>
+</div>
+<div class="panel" id="panel-blog" role="tabpanel">
+<div class="card"><p class="kicker">Blog</p><h2>Artigos do blog</h2>
+<p class="note">Artigos recentes do blog, pelo feed oficial. O resumo fica aqui, o artigo completo abre no site.</p>
+<label for="blogSearch">Buscar no blog</label>
+<input id="blogSearch" type="search" placeholder="Buscar por título, categoria ou resumo">
+<p class="msg" id="blogMsg">Carregando artigos...</p>
+<div id="blogPosts"></div></div>
+</div>
+
+<div class="panel" id="panel-publicados" role="tabpanel">
+<div class="card"><p class="kicker">Publicados</p><h2>O que está no ar</h2>
+<p class="note">O que está publicado no Instagram, TikTok e YouTube, só link conferido, sem inventar publicação.</p>
+<p class="meta" id="publishedUpdated"></p>
+<div id="publishedItems"></div></div>
+</div>
+
+<div class="panel" id="panel-redes" role="tabpanel">
+<div class="card"><p class="kicker">Fome de Águia</p><h2>Redes sociais</h2>
+<p>Segue a águia onde ela voa todo dia. Seja a águia, não o bando.</p>
+<div id="socialLinks"></div></div>
+<div class="card flat"><p class="kicker">Redes sociais</p><h2>Último post de cada rede</h2>
+<p class="note">Sempre o último post conferido do Instagram, TikTok e YouTube. Sem fonte confirmada, aparece indisponível, nunca post inventado.</p>
+<p class="meta" id="latestUpdated"></p>
+<div id="latestPosts"></div></div>
+</div>
+
 <div class="panel active" id="panel-hoje" role="tabpanel">
+<div class="card flat hidden" id="notifyBanner"><p class="kicker">Lembrete de hoje</p><p class="frase" style="font-size:20px" id="notifyBannerText"></p><button id="notifyDismiss" class="secondary">Entendi, fechar</button></div>
 <div class="card"><p class="kicker">Frase do dia, seu check-in</p><p class="frase" id="frase"></p>
 <label class="check"><input type="checkbox" id="checkin"><span>Eu sou águia. Fiz o check-in de hoje.</span></label></div>
 <div class="card"><p class="kicker">Hoje</p><h2>Plano do dia</h2>
@@ -1517,10 +1759,11 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <div class="panel" id="panel-livro" role="tabpanel">
 <div class="card"><p class="kicker">Livro</p><h2>O Código Águia, 12 capítulos</h2>
 <p>Acompanhe a trilha capítulo a capítulo. A leitura completa segue na área de membros da compra.</p>
+<div id="principalBuy"></div>
 <div id="chapters"></div></div>
-<div class="card flat"><p class="kicker">Seus extras</p><h2>Order bumps no app</h2>
-<p>Quem comprou bump no checkout entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
-<div id="bumps"></div></div>
+<div class="card flat"><p class="kicker">Extras da compra</p><h2>Seus extras</h2>
+<p>Quem comprou um extra entra pelo mesmo e-mail e acessa o que comprou aqui, marcado pelo e-mail da compra.</p>
+<div id="extras"></div></div>
 </div>
 
 <div class="panel" id="panel-progresso" role="tabpanel">
@@ -1529,8 +1772,10 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <div class="stat"><b id="levelName" style="font-size:23px">Pombo</b><span>nível atual</span></div></div>
 <div class="evo" id="evolution"></div>
 <p class="note">De Pombo até Águia-real. Nome real, desenho nosso, sem foto real.</p></div>
-<div class="card flat history"><h2>Histórico</h2><div id="history"><p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p></div>
-<button id="logout" class="secondary">Sair</button></div>
+<div class="card flat history"><h2>Histórico</h2><div id="history"><p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p></div></div>
+</div>
+
+<div class="panel" id="panel-conta" role="tabpanel">
 <div class="card flat"><p class="kicker">Conta</p><h2>Senha do app</h2>
 <p id="passwordStatus" class="note">Entre depois com e-mail e senha. Esqueceu, o código enviado para o e-mail da compra recupera e permite trocar.</p>
 <label for="currentPassword">Senha atual, só para trocar já logado com senha</label>
@@ -1540,6 +1785,19 @@ nav .ico{display:block;font-size:21px;line-height:1;margin-bottom:4px}
 <label for="changePassword2">Repita a nova senha</label>
 <input id="changePassword2" type="password" autocomplete="new-password" placeholder="Repita para confirmar">
 <button id="savePassword" class="secondary">Salvar senha</button><p class="msg" id="passwordMsg"></p></div>
+
+<div class="card flat"><p class="kicker">Conta</p><h2>Notificações</h2>
+<p class="note">Ative manualmente só o que quiser. Aviso com o app fechado depende do app nas lojas, fase seguinte. Aqui o lembrete aparece no app, avisa no aparelho com sua permissão e pode ir para o calendário do celular.</p>
+<label class="check" style="margin-top:14px"><input type="checkbox" id="notifyFrase"><span>Frase do dia</span></label>
+<label for="notifyFraseTime">Hora da frase</label><input id="notifyFraseTime" type="time" value="06:00">
+<label class="check" style="margin-top:14px"><input type="checkbox" id="notifyPlano"><span>Plano do dia</span></label>
+<label for="notifyPlanoTime">Hora do plano</label><input id="notifyPlanoTime" type="time" value="07:00">
+<label class="check" style="margin-top:14px"><input type="checkbox" id="notifyArtigo"><span>Artigo do dia</span></label>
+<label for="notifyArtigoTime">Hora do artigo</label><input id="notifyArtigoTime" type="time" value="20:00">
+<button id="saveNotify">Salvar notificações</button>
+<button id="downloadCalendar" class="secondary">Baixar lembretes para o calendário</button>
+<p class="msg" id="notifyMsg"></p></div>
+<div class="card flat"><h2>Sair</h2><button id="logout" class="secondary">Sair da conta</button></div>
 </div>
 </section></main>
 
@@ -1571,10 +1829,13 @@ function showTab(name){
     b.classList.toggle("active",on);
     b.setAttribute("aria-selected",on?"true":"false");
   });
+  document.querySelectorAll("[data-top]").forEach(b=>b.classList.toggle("active",b.dataset.top===name));
+  if(name==="blog"||name==="publicados"||name==="redes")loadContent();
   try{history.replaceState(null,"","#"+name)}catch(e){}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.top)));
 $("goToday").addEventListener("click",()=>showTab("hoje"));
 function birdSvg(i){
   const body=["#9a9a9a","#b08968","#7f5539","#4361ee","#f7ecd2","#d4af37"][i];
@@ -1595,6 +1856,124 @@ function renderChallenge(done){
   }).join("");
 }
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"content-type":"application/json","x-student-session":session(),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Erro.");return d}
+let contentData=null,contentLoading=false;
+function fmtDate(value){
+  if(!value)return "data não confirmada";
+  const d=new Date(value.length===10?value+"T12:00:00":value);
+  return Number.isNaN(d.getTime())?"data não confirmada":d.toLocaleDateString("pt-BR");
+}
+function renderBlog(){
+  const q=($("blogSearch").value||"").toLowerCase().trim();
+  const posts=(contentData?.blog?.posts||[]).filter(p=>!q||(p.title+" "+p.category+" "+p.summary).toLowerCase().includes(q));
+  $("blogMsg").textContent=contentData?.blog?.error?contentData.blog.error+" Fonte: "+contentData.blog.source:(posts.length?posts.length+" artigos recentes. "+contentData.blog.note:"Nenhum artigo encontrado nessa busca.");
+  $("blogPosts").innerHTML=posts.map(()=>'<article class="post"><p class="meta"></p><h3></h3><p class="summary"></p><a class="btn secondary" target="_blank" rel="noopener noreferrer">Ler artigo completo no site</a></article>').join("");
+  [...$("blogPosts").children].forEach((el,i)=>{
+    const p=posts[i];
+    el.querySelector(".meta").textContent=fmtDate(p.publishedAt)+(p.category?" · "+p.category:"");
+    el.querySelector("h3").textContent=p.title;
+    el.querySelector(".summary").textContent=p.summary;
+    el.querySelector("a").href=p.url;
+  });
+}
+function renderPublished(){
+  const items=contentData?.published?.items||[];
+  $("publishedUpdated").textContent=contentData?.published?.updatedAt?"Última atualização conferida em "+fmtDate(contentData.published.updatedAt)+".":"";
+  $("publishedItems").innerHTML=items.length?items.map(()=>'<article class="post"><p class="meta"></p><h3></h3><a class="btn secondary" target="_blank" rel="noopener noreferrer">Abrir publicação</a></article>').join(""):'<p class="note">Nenhuma publicação conferida ainda.</p>';
+  [...$("publishedItems").children].forEach((el,i)=>{
+    if(!items[i])return;
+    el.querySelector(".meta").textContent=items[i].platform+" · "+fmtDate(items[i].publishedAt);
+    el.querySelector("h3").textContent=items[i].title;
+    el.querySelector("a").href=items[i].url;
+  });
+}
+function renderLatest(){
+  const latest=contentData?.latestByPlatform||[];
+  $("latestUpdated").textContent=contentData?.published?.updatedAt?"Última atualização conferida em "+fmtDate(contentData.published.updatedAt)+".":"";
+  $("latestPosts").innerHTML=latest.map(()=>'<article class="post"><p class="meta"></p><h3></h3><p class="note latest-note"></p><a class="btn secondary hidden" target="_blank" rel="noopener noreferrer">Abrir último post</a></article>').join("");
+  [...$("latestPosts").children].forEach((el,i)=>{
+    const entry=latest[i];
+    el.querySelector(".meta").textContent=entry.platform+" · @fomedeaguia";
+    if(entry.post){
+      el.querySelector("h3").textContent=entry.post.title;
+      el.querySelector(".latest-note").textContent="Publicado em "+fmtDate(entry.post.publishedAt)+". Conferido em "+fmtDate(entry.post.checkedAt)+".";
+      const a=el.querySelector("a");a.href=entry.post.url;a.classList.remove("hidden");
+    }else{
+      el.querySelector("h3").textContent="Indisponível agora";
+      el.querySelector(".latest-note").textContent="A fonte não retornou o último post conferido desta rede.";
+    }
+  });
+}
+function renderSocials(){
+  const socials=contentData?.socials||[];
+  $("socialLinks").innerHTML=socials.map(()=>'<a class="social" target="_blank" rel="noopener noreferrer"><div><b></b><span></span></div><span class="go">›</span></a>').join("");
+  [...$("socialLinks").children].forEach((el,i)=>{
+    el.href=socials[i].url;
+    el.querySelector("b").textContent=socials[i].platform;
+    el.querySelector("span").textContent=socials[i].handle;
+  });
+}
+async function loadContent(){
+  if(contentData||contentLoading)return;
+  contentLoading=true;
+  try{
+    contentData=await api("/api/app/content");
+    renderBlog();renderPublished();renderSocials();renderLatest();
+  }catch(e){
+    $("blogMsg").textContent=e.message;
+  }finally{contentLoading=false}
+}
+$("blogSearch").addEventListener("input",renderBlog);
+const NOTIFY_KEY="aguiaNotify";
+function notifyPrefs(){try{return JSON.parse(localStorage.getItem(NOTIFY_KEY)||"{}")}catch(e){return{}}}
+function applyNotifyPrefs(){
+  const p=notifyPrefs();
+  $("notifyFrase").checked=!!p.frase;$("notifyFraseTime").value=p.fraseTime||"06:00";
+  $("notifyPlano").checked=!!p.plano;$("notifyPlanoTime").value=p.planoTime||"07:00";
+  $("notifyArtigo").checked=!!p.artigo;$("notifyArtigoTime").value=p.artigoTime||"20:00";
+  showNotifyBanner();
+}
+function notifyItems(p){
+  return [
+    p.frase&&{key:"frase",time:p.fraseTime||"06:00",title:"Frase do dia",text:"Faça o check-in da frase do dia. Eu sou águia."},
+    p.plano&&{key:"plano",time:p.planoTime||"07:00",title:"Plano do dia",text:"Decisão, corte de foco e execução com hora. Sem plano vazio."},
+    p.artigo&&{key:"artigo",time:p.artigoTime||"20:00",title:"Artigo do dia",text:"Tem artigo novo no blog para ler na aba Blog."},
+  ].filter(Boolean);
+}
+function showNotifyBanner(){
+  const p=notifyPrefs(),now=new Date(),today=now.toISOString().slice(0,10);
+  const due=notifyItems(p).find(i=>{
+    const [h,m]=i.time.split(":").map(Number);
+    const at=new Date(now);at.setHours(h,m,0,0);
+    return now>=at&&localStorage.getItem("aguiaNotifySeen:"+i.key)!==today;
+  });
+  if(!due){$("notifyBanner").classList.add("hidden");return}
+  $("notifyBannerText").textContent=due.title+": "+due.text;
+  $("notifyBanner").classList.remove("hidden");
+  $("notifyDismiss").onclick=()=>{localStorage.setItem("aguiaNotifySeen:"+due.key,today);$("notifyBanner").classList.add("hidden")};
+  if("Notification" in window&&Notification.permission==="granted"&&localStorage.getItem("aguiaNotifySent:"+due.key)!==today){
+    try{new Notification("App Código Águia",{body:due.text});localStorage.setItem("aguiaNotifySent:"+due.key,today)}catch(e){}
+  }
+}
+$("saveNotify").onclick=async()=>{
+  const p={frase:$("notifyFrase").checked,fraseTime:$("notifyFraseTime").value||"06:00",plano:$("notifyPlano").checked,planoTime:$("notifyPlanoTime").value||"07:00",artigo:$("notifyArtigo").checked,artigoTime:$("notifyArtigoTime").value||"20:00"};
+  localStorage.setItem(NOTIFY_KEY,JSON.stringify(p));
+  if((p.frase||p.plano||p.artigo)&&"Notification" in window&&Notification.permission==="default"){
+    try{await Notification.requestPermission()}catch(e){}
+  }
+  $("notifyMsg").textContent="Notificações salvas neste aparelho.";
+  showNotifyBanner();
+};
+$("downloadCalendar").onclick=()=>{
+  const items=notifyItems(notifyPrefs());
+  if(!items.length){$("notifyMsg").textContent="Ative pelo menos um lembrete e salve antes de baixar.";return}
+  const stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const events=items.map(i=>{
+    const [h,m]=i.time.split(":");
+    return ["BEGIN:VEVENT","UID:aguia-"+i.key+"@ocodigoaguia.com.br","DTSTAMP:"+stamp,"DTSTART;TZID=America/Belem:20261221T"+h+m+"00","RRULE:FREQ=DAILY","SUMMARY:App Código Águia, "+i.title,"DESCRIPTION:"+i.text,"END:VEVENT"].join("\r\n");
+  }).join("\r\n");
+  const blob=new Blob([["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Fome de Águia//App Código Águia//PT-BR",events,"END:VCALENDAR"].join("\r\n")],{type:"text/calendar"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="lembretes-codigo-aguia.ics";a.click();URL.revokeObjectURL(a.href);
+};
 async function load(){
   const s=await api("/api/app/state");
   $("login").classList.add("hidden");$("app").classList.remove("hidden");$("tabs").classList.remove("hidden");
@@ -1606,13 +1985,16 @@ async function load(){
   renderChallenge(s.progress.diasFeitos);
   $("chapters").innerHTML=s.chapters.map((c,i)=>'<div class="chapter"><div class="num">'+(i+1)+"</div><p></p></div>").join("");
   [...$("chapters").querySelectorAll("p")].forEach((el,i)=>el.textContent=s.chapters[i]);
-  $("bumps").innerHTML=(s.bumps||[]).map(b=>'<div class="chapter"><div class="num">'+(b.owned?"✓":"○")+'</div><div><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra.":"Não consta neste e-mail.")+"</p></div></div>").join("");
-  [...$("bumps").querySelectorAll(".chapter p:first-child")].forEach((el,i)=>el.textContent=s.bumps[i].name);
+  const preco=c=>"R$"+(c/100).toFixed(2).replace(".",",");
+  $("principalBuy").innerHTML=s.principal&&!s.principal.owned?'<article class="post"><h3>O Código Águia ainda não consta neste e-mail</h3><p>Compre pelo site oficial e o acesso libera aqui pelo e-mail da compra.</p><a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar O Código Águia, R$29,90</a></article>':"";
+  $("extras").innerHTML=(s.extras||[]).map(b=>'<div class="chapter"><div class="num">'+(b.owned?"✓":"○")+'</div><div style="flex:1"><p></p><p class="note">'+(b.owned?"Liberado no seu acesso pelo e-mail da compra.":"Não consta neste e-mail. Você pode comprar pelo site oficial e ele libera aqui pelo e-mail da compra.")+"</p>"+(b.owned?"":'<a class="btn" href="https://ocodigoaguia.com.br" target="_blank" rel="noopener noreferrer">Comprar este extra, '+preco(b.priceCents)+"</a>")+"</div></div>").join("");
+  [...$("extras").querySelectorAll(".chapter p:first-child")].forEach((el,i)=>el.textContent=s.extras[i].name);
   const days=[...(s.days||[])].sort((a,b)=>String(b.day).localeCompare(String(a.day)));
   $("history").innerHTML=days.length?days.map(d=>"<p><b>"+d.day+"</b> · "+(d.checkin?"check-in feito":"sem check-in")+(d.weakDay?" · dia fraco":"")+"</p>").join(""):"<p>Nenhum dia salvo ainda. Comece pela aba Hoje quando quiser.</p>";
   const today=s.days.find(d=>d.day===s.day);
   if(today){$("checkin").checked=!!today.checkin;$("decision").value=today.decision||"";$("focusCut").value=today.focusCut||"";$("execution").value=today.execution||"";$("time").value=today.time||"";$("weakDay").checked=!!today.weakDay}
   if(s.plan){$("se").value=s.plan.se||"";$("entao").value=s.plan.entao||"";$("gatilho").value=s.plan.gatilho||""}
+  applyNotifyPrefs();
   const fromHash=(location.hash||"").replace("#","");
   showTab(document.getElementById("panel-"+fromHash)?fromHash:currentTab);
 }
@@ -1621,7 +2003,7 @@ $("requestCode").onclick=async()=>{try{const d=await api("/api/app/email/request
 $("verifyCode").onclick=async()=>{try{const d=await api("/api/app/email/verify",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("confirmCode").value})});localStorage.setItem("aguiaSession",d.session);if(d.needsPasswordSetup){$("codeStep").classList.add("hidden");$("passwordStep").classList.remove("hidden");$("loginMsg").textContent="Código confirmado. Crie sua senha ou entre agora sem senha.";$("newPassword").focus();return}await load()}catch(e){$("loginMsg").textContent=e.message}};
 $("createPassword").onclick=async()=>{if($("newPassword").value.length<8){$("loginMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("newPassword").value!==$("newPassword2").value){$("loginMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("newPassword").value})});$("newPassword").value="";$("newPassword2").value="";await load()}catch(e){$("loginMsg").textContent=e.message}};
 $("skipPassword").onclick=async()=>{try{await load()}catch(e){$("loginMsg").textContent=e.message}};
-$("savePassword").onclick=async()=>{if($("changePassword").value.length<8){$("passwordMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("changePassword").value!==$("changePassword2").value){$("passwordMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("changePassword").value,currentPassword:$("currentPassword").value})});$("currentPassword").value="";$("changePassword").value="";$("changePassword2").value="";$("passwordMsg").textContent="Senha salva. Na próxima, entre com e-mail e senha.";await load();showTab("progresso")}catch(e){$("passwordMsg").textContent=e.message}};
+$("savePassword").onclick=async()=>{if($("changePassword").value.length<8){$("passwordMsg").textContent="Crie uma senha com pelo menos 8 caracteres.";return}if($("changePassword").value!==$("changePassword2").value){$("passwordMsg").textContent="As senhas não conferem. Repita igual nos dois campos.";return}try{await api("/api/app/password/set",{method:"POST",body:JSON.stringify({password:$("changePassword").value,currentPassword:$("currentPassword").value})});$("currentPassword").value="";$("changePassword").value="";$("changePassword2").value="";$("passwordMsg").textContent="Senha salva. Na próxima, entre com e-mail e senha.";await load();showTab("conta")}catch(e){$("passwordMsg").textContent=e.message}};
 $("backEmail").onclick=()=>{$("codeStep").classList.add("hidden");$("emailStep").classList.remove("hidden");$("loginMsg").textContent=""};
 $("saveDay").onclick=async()=>{
   const missing=[];
