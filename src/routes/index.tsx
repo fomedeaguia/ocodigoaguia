@@ -4,9 +4,9 @@ import { formatDate } from "@/data/blog";
 import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, canonicalSlug, getLatestPosts } from "@/lib/seo";
 
 const HOME_URL = SITE_URL + "/";
-const TITLE = "O Código Águia — Mentalidade, Disciplina e Riqueza na Era Digital";
+const TITLE = "O Código Águia: mente, disciplina e construção no digital";
 const DESCRIPTION =
-  "Desenvolva a mentalidade, disciplina e visão estratégica para construir riqueza e liberdade na era digital.";
+  "Você acorda decidido. Às 9h, já negociou consigo três vezes. O Código Águia é o caminho em 3 partes para sair do piloto automático: mente, disciplina e construção no digital. R$29,90, garantia de 7 dias.";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -14,10 +14,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "O Código Águia — eBook Premium" },
+      { property: "og:title", content: "O Código Águia: mente, disciplina e construção no digital" },
       {
         property: "og:description",
-        content: "Um sistema para construir liberdade e prosperidade na era digital.",
+        content: "12 capítulos em 3 partes, mente, disciplina e riqueza no digital, checklist do dia e plano se, então. Sem promessa de renda rápida.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: HOME_URL },
