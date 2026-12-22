@@ -5,21 +5,38 @@ import cover960 from "@/assets/codigo-aguia-cover-960.webp";
 import eagle from "@/assets/eagle-flight-1280.webp";
 import { Nav } from "@/components/landing/Nav";
 import {
-  Brain, Target, Flame, Eye, Crown, TrendingUp, Shield, Compass,
-  Zap, Mountain, Lock, Sparkles, ChevronDown, Check, X, Quote, Play,
+  Shield, Lock, Sparkles, ChevronDown, Check, X, Quote, Play,
 } from "lucide-react";
 import { useState } from "react";
 
-const learnings = [
-  { icon: Brain, title: "Mentalidade Forte", desc: "Identifique crenças que travam sua ação e troque por decisão." },
-  { icon: Flame, title: "Disciplina de Alta Performance", desc: "Construa rotinas que separam águias de galinhas." },
-  { icon: Target, title: "Foco Extremo", desc: "Mire onde poucos olham. Acerte o que poucos atingem." },
-  { icon: TrendingUp, title: "Execução no Digital", desc: "Organize ideias e transforme plano em ação diária." },
-  { icon: Crown, title: "Posicionamento", desc: "Construa presença com consistência, sem depender de aprovação." },
-  { icon: Compass, title: "Visão Estratégica", desc: "Pense em décadas, age em minutos." },
-  { icon: Shield, title: "Resiliência Mental", desc: "Aja mesmo quando o medo gritar mais alto." },
-  { icon: Zap, title: "Execução Implacável", desc: "Transforme intenção em resultado mensurável." },
-  { icon: Mountain, title: "Constância", desc: "Repita o básico bem feito até virar identidade." },
+const parts = [
+  {
+    title: "Parte I, A Mente da Águia",
+    chapters: [
+      "1. O Despertar da Águia",
+      "2. A Visão da Altitude",
+      "3. Os 5 Arquivos Mentais que Bloqueiam a Riqueza",
+      "4. A Mentalidade do Empreendedor Digital",
+    ],
+  },
+  {
+    title: "Parte II, A Disciplina da Águia",
+    chapters: [
+      "5. Hábitos de Alta Performance",
+      "6. O Poder do Foco Singular",
+      "7. Disciplina Financeira: O Fundamento da Riqueza",
+      "8. Resiliência: Voando na Tempestade",
+    ],
+  },
+  {
+    title: "Parte III, A Riqueza da Águia",
+    chapters: [
+      "9. Construindo Seu Negócio Digital do Zero",
+      "10. Autoridade Digital: Tornando-se Referência",
+      "11. Múltiplas Fontes de Renda no Digital",
+      "12. O Voo Contínuo: Legado e Liberdade",
+    ],
+  },
 ];
 
 const before = [
@@ -28,15 +45,15 @@ const before = [
   "Falta de direção e propósito",
   "Vida no automático",
   "Foco disperso, energia drenada",
-  "Baixa autoestima financeira",
+  "Agenda cheia dos outros, resto para você",
 ];
 const after = [
-  "Mentalidade estratégica e expansiva",
-  "Disciplina de elite, ação diária",
-  "Clareza absoluta sobre seu próximo passo",
-  "Vida intencional e desenhada",
-  "Foco laser em alavancagem",
-  "Identidade de quem executa",
+  "Mente organizada para decidir sem negociar consigo",
+  "Disciplina no dia comum, mesmo sem vontade",
+  "Foco singular na prioridade que importa",
+  "Dinheiro tratado com fundamento, sem fantasia",
+  "Construção no digital com os pés no chão",
+  "Constância para repetir até virar identidade",
 ];
 
 const quotes = [
@@ -47,12 +64,14 @@ const quotes = [
 ];
 
 const faqs = [
-  { q: "Isso é só mais um ebook motivacional?", a: "Não. A proposta é trocar frase bonita por decisão prática. Você lê, escolhe a frente que está travando sua vida e aplica no mesmo dia." },
-  { q: "Posso pagar no Pix?", a: "Sim. O checkout aceita Pix, cartão e boleto. Você escolhe a forma de pagamento na tela final." },
-  { q: "Como recebo o eBook?", a: "A entrega é digital. Após a confirmação do pagamento, o acesso chega no seu e-mail e na área de membros." },
-  { q: "E se eu não tiver tempo?", a: "Você não precisa terminar tudo de uma vez. Comece pelo capítulo da dor que mais pesa hoje e avance em blocos curtos. Leitura no celular, tablet ou computador." },
-  { q: "E se eu não gostar?", a: "Você tem 7 dias de garantia. Leia com calma. Se não fizer sentido para você, peça o reembolso dentro do prazo." },
-  { q: "Serve para quem está começando?", a: "Sim. O conteúdo parte da base: mentalidade, foco, disciplina e execução diária." },
+  { q: "É só mais um ebook de motivação?", a: "Não. Motivação acaba. O Código Águia organiza mente, disciplina e construção no digital em 3 partes, com checklist do dia e plano se, então para aplicar no mesmo dia." },
+  { q: "Eu já comprei ebook e não li. Por que esse seria diferente?", a: "Pode acontecer de novo se você só comprar e não usar. Por isso o bônus é ferramenta de uso diário, não enfeite. Você tem 7 dias de garantia para ler, testar o checklist e decidir com calma." },
+  { q: "Preciso de muito tempo por dia?", a: "Não. A proposta é caber no dia real. Você lê, marca a decisão do dia, corta um roubo de foco e executa uma ação com hora. Constância vence intensidade que dura dois dias." },
+  { q: "Como recebo o acesso?", a: "O acesso digital é liberado após a confirmação do pagamento, pelo e-mail usado na compra. Guarde esse e-mail, porque ele é a sua chave de entrada." },
+  { q: "Quais formas de pagamento aceita?", a: "Pix, cartão ou boleto. Pagamento único de R$29,90, sem mensalidade." },
+  { q: "E se eu não gostar?", a: "Você tem 7 dias de garantia. Se não fizer sentido para você, peça reembolso dentro do prazo." },
+  { q: "Isso promete dinheiro ou resultado rápido?", a: "Não. Não é promessa de dinheiro fácil. É mentalidade e disciplina primeiro, porque sem isso nenhum negócio digital se sustenta. A parte de construção vem depois, com os pés no chão. Resultado depende do que você faz com isso." },
+  { q: "Para quem não serve?", a: "Não serve para quem procura promessa de renda rápida, fórmula mágica ou alguém para fazer a sua parte. Aqui não tem milagre. Tem código, repetição e responsabilidade." },
 ];
 
 function FAQItem({ q, a }: { q: string; a: string }) {
@@ -90,28 +109,26 @@ export function CodigoAguiaLanding() {
           <div className="animate-fade-up text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/30 bg-gold/5 mb-8">
               <Sparkles className="w-3.5 h-3.5 text-gold" />
-              <span className="text-[10px] tracking-[0.3em] text-gold uppercase">Disciplina · Foco · Resiliência · Propósito</span>
+              <span className="text-[10px] tracking-[0.3em] text-gold uppercase">Mente · Disciplina · Construção no digital</span>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.05] mb-5">
-              Daqui a um ano, você vai desejar{" "}
-              <span className="shimmer-gold">ter começado hoje.</span>
+              Você acorda decidido.{" "}
+              <span className="shimmer-gold">Às 9h, já negociou consigo três vezes.</span>
             </h1>
             <p className="text-lg lg:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0 mb-6 leading-relaxed">
-              Comece hoje a montar seu código de decisão, foco e execução para parar de negociar consigo na hora que importa. O Código Águia é um ebook direto para sair do piloto automático com decisão, foco e execução.
-              Sem motivação vazia.
-              <span className="text-gold"> Sem promessa mágica. </span>
-              153 páginas, 12 capítulos e acesso digital imediato após a confirmação do pagamento.
+              O Código Águia é o caminho em 3 partes para sair do piloto automático: mente, disciplina e construção no digital. Sem promessa de renda rápida. Com decisão, foco e execução para parar de negociar consigo e começar a construir.
+              <span className="text-gold"> 153 páginas, 12 capítulos em 3 partes, mente, disciplina e riqueza no digital, acesso digital imediato, checklist do dia e plano se, então. R$29,90, pagamento único. Pix, cartão ou boleto. Garantia de 7 dias.</span>
             </p>
             <p className="mb-5 text-base text-foreground/90">
               Pagamento único. Pix, cartão ou boleto. Preço final <span className="font-display text-3xl text-gold-gradient align-middle">R$29,90</span> à vista
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
-                <GoldButton size="lg">Quero começar hoje</GoldButton>
+                <GoldButton size="lg">Quero parar de negociar comigo</GoldButton>
               </a>
             </div>
             <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
-              Leitura no celular, tablet ou computador · Você tem 7 dias de garantia para ler e decidir com calma
+              R$29,90, pagamento único. Pix, cartão ou boleto. Você tem 7 dias de garantia para ler e decidir com calma
             </p>
           </div>
 
@@ -158,11 +175,11 @@ export function CodigoAguiaLanding() {
           </div>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
             <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
-              <GoldButton size="lg">Quero começar hoje</GoldButton>
+              <GoldButton size="lg">Quero parar de negociar comigo</GoldButton>
             </a>
           </div>
           <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
-            Leitura no celular, tablet ou computador · Você tem 7 dias de garantia para ler e decidir com calma
+            R$29,90, pagamento único. Pix, cartão ou boleto. Você tem 7 dias de garantia para ler e decidir com calma
           </p>
         </div>
       </section>
@@ -170,16 +187,16 @@ export function CodigoAguiaLanding() {
       {/* REFLEXÃO */}
       <section className="relative py-24 lg:py-36 border-t border-border/40">
         <div className="max-w-4xl mx-auto px-6 text-center">
-          <p className="text-xs tracking-[0.4em] text-gold uppercase mb-6">A verdade que ninguém te conta</p>
+          <p className="text-xs tracking-[0.4em] text-gold uppercase mb-6">O problema</p>
           <h2 className="font-display text-3xl sm:text-5xl leading-tight mb-12">
-            A maioria vive como galinha. <br />
-            <span className="text-gold-gradient">Poucos aprendem a voar como águia.</span>
+            Você não está parado por falta de informação. <br />
+            <span className="text-gold-gradient">Você negocia na hora de executar.</span>
           </h2>
           <div className="grid sm:grid-cols-3 gap-6 text-left">
             {[
-              "Você sente que merece mais, mas não sabe exatamente o que mudar.",
-              "Tenta ser disciplinado, mas o medo e a procrastinação vencem.",
-              "Vê outros decolando enquanto você ainda gira em círculos.",
+              "Você sabe que precisa treinar, trabalhar, estudar e organizar o dinheiro.",
+              "Na hora de executar, você negocia, adia e promete amanhã.",
+              "Termina o dia com a sensação de que andou sem sair do lugar.",
             ].map((t, i) => (
               <div key={i} className="border border-border/60 rounded-lg p-6 bg-card/30">
                 <Quote className="w-5 h-5 text-gold mb-3" />
@@ -188,7 +205,7 @@ export function CodigoAguiaLanding() {
             ))}
           </div>
           <p className="mt-16 font-display text-2xl sm:text-3xl text-foreground/90">
-            Seu maior inimigo não está lá fora. <span className="text-gold">Está dentro da sua mente.</span>
+            Motivação não resolve isso. Ela dura pouco. <span className="text-gold">Código fica.</span>
           </p>
         </div>
       </section>
@@ -210,8 +227,8 @@ export function CodigoAguiaLanding() {
               Motivação acaba. <span className="text-gold-gradient">Código fica</span>.
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-6 text-lg">
-              Você não precisa de mais motivação. Precisa de um código simples para decidir, focar e executar todos os dias.
-              O Código Águia organiza a mudança em três frentes:
+              Decisão. Foco. Execução. Decisão é o que você para de negociar consigo mesmo. Foco é o que sai da rotina para a prioridade caber. Execução é o que você faz hoje, mesmo sem vontade.
+              Não é promessa de dinheiro fácil. É mentalidade e disciplina primeiro, porque sem isso nenhum negócio digital se sustenta. A parte de construção vem depois, com os pés no chão.
               
             </p>
             <ul className="space-y-3">
@@ -219,7 +236,7 @@ export function CodigoAguiaLanding() {
                 "Decisão: o que você para de negociar consigo mesmo",
                 "Foco: o que sai da rotina para a prioridade caber",
                 "Execução: o que você faz hoje, mesmo sem vontade",
-                "153 páginas, 12 capítulos e acesso digital imediato",
+                "153 páginas, 12 capítulos em 3 partes: mente, disciplina e riqueza no digital",
               ].map((it) => (
                 <li key={it} className="flex items-start gap-3">
                   <Check className="w-5 h-5 text-gold mt-0.5 shrink-0" />
@@ -235,25 +252,32 @@ export function CodigoAguiaLanding() {
       <section id="pilares" className="relative py-24 lg:py-32">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
-            <p className="text-xs tracking-[0.4em] text-gold uppercase mb-4">O que você vai dominar</p>
+            <p className="text-xs tracking-[0.4em] text-gold uppercase mb-4">Índice real</p>
             <h2 className="font-display text-3xl sm:text-5xl">
-              12 pilares de uma <span className="text-gold-gradient">mente vencedora</span>
+              12 capítulos em <span className="text-gold-gradient">3 partes</span>
             </h2>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {learnings.map(({ icon: Icon, title, desc }) => (
+          <div className="grid md:grid-cols-3 gap-6">
+            {parts.map((part) => (
               <div
-                key={title}
-                className="group relative border border-border/60 rounded-xl p-8 bg-card/40 hover:border-gold/50 hover:bg-card/60 transition-all duration-500 hover:-translate-y-1"
+                key={part.title}
+                className="border border-border/60 rounded-xl p-8 bg-card/40 hover:border-gold/50 transition"
               >
-                <div className="w-12 h-12 rounded-lg bg-gradient-gold flex items-center justify-center mb-5 shadow-gold">
-                  <Icon className="w-6 h-6 text-ink" />
-                </div>
-                <h3 className="font-display text-xl mb-2 text-foreground">{title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{desc}</p>
+                <h3 className="font-display text-xl mb-5 text-gold-gradient">{part.title}</h3>
+                <ul className="space-y-3">
+                  {part.chapters.map((chapter) => (
+                    <li key={chapter} className="flex items-start gap-3">
+                      <Check className="w-5 h-5 text-gold mt-0.5 shrink-0" />
+                      <span className="text-foreground/90">{chapter}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
+          <p className="mt-10 text-center text-muted-foreground leading-relaxed">
+            Mais checklist do dia em 1 página, plano se, então preenchível e garantia de 7 dias.
+          </p>
         </div>
       </section>
 
@@ -319,12 +343,14 @@ export function CodigoAguiaLanding() {
             </h2>
             <p className="text-muted-foreground leading-relaxed mb-4 text-lg">
               Escreve sobre mentalidade, disciplina e execução. Criou
-              O Código Águia para quem quer sair do piloto automático com foco,
-              silêncio e constância.
+              O Código Águia em 3 partes, mente, disciplina e riqueza no
+              digital, para quem quer sair do piloto automático sem promessa
+              de dinheiro fácil.
             </p>
             <p className="text-foreground/90 italic max-w-2xl mx-auto">
-              "Escrevi este livro para quem está pronto para abandonar a vida
-              comum. Se você chegou até aqui, você é um dos poucos."
+              "É para você se você sabe o que precisa fazer, mas negocia
+              consigo na hora de executar. Não é para quem procura fórmula
+              mágica."
             </p>
           </div>
         </div>
@@ -399,11 +425,11 @@ export function CodigoAguiaLanding() {
               O Código Águia junta essas peças num caminho simples: decidir o que não se negocia, cortar o que rouba foco e executar hoje, mesmo sem vontade.
             </p>
             <p className="mt-4 font-display text-2xl leading-snug text-foreground sm:text-3xl">
-              Sem promessa mágica. Sem frase vazia. Um código para usar no dia comum.
+              Mente primeiro. Disciplina no dia comum. Construção no digital depois, com os pés no chão.
             </p>
             <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="mt-8 block sm:inline-flex">
               <GoldButton size="lg" className="w-full px-10 py-7 text-base font-bold uppercase tracking-wider sm:w-auto sm:text-lg">
-                Quero começar hoje
+                Quero parar de negociar comigo
               </GoldButton>
             </a>
             <p className="mt-4 text-sm text-muted-foreground">
@@ -429,14 +455,16 @@ export function CodigoAguiaLanding() {
               <img src={cover480} srcSet={`${cover480} 480w, ${cover720} 720w, ${cover960} 960w`} sizes="(max-width: 640px) 90vw, 384px" loading="lazy" decoding="async" alt="" className="w-full max-w-[240px] mx-auto rounded-md shadow-deep ring-gold" />
               <div>
                 <p className="text-xs tracking-widest text-muted-foreground uppercase mb-3">
-                  Leitura direta, sem promessa de renda
+                  Mente, disciplina e riqueza no digital, sem promessa de dinheiro fácil
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl mb-4">
                   Ebook O Código Águia
                 </h3>
                 <ul className="space-y-2 mb-8">
                   {[
-                    "Ebook O Código Águia, 153 páginas", "12 capítulos",
+                    "Ebook O Código Águia, 153 páginas", "12 capítulos em 3 partes: mente, disciplina e riqueza no digital",
+                    "Parte I, A Mente da Águia. Parte II, A Disciplina da Águia. Parte III, A Riqueza da Águia",
+                    "Checklist do dia em 1 página e plano se, então preenchível",
                     "Acesso digital imediato após a confirmação do pagamento",
                     "Pagamento único de R$29,90", "Pix, cartão ou boleto", "Garantia de 7 dias",
                   ].map((b) => (
@@ -457,11 +485,11 @@ export function CodigoAguiaLanding() {
 
                 <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="block">
                   <GoldButton size="lg" className="w-full">
-                    Quero começar hoje
+                    Quero parar de negociar comigo
                   </GoldButton>
                 </a>
                 <div className="mt-4 flex flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
-                  <span>Bônus de uso incluído: checklist do dia de 1 página e plano se, então para executar sem negociar consigo.</span><span>R$29,90, pagamento único. Pix, cartão ou boleto. Garantia de 7 dias.</span><span>Leia por 7 dias. Se não fizer sentido para você, peça reembolso dentro do prazo.</span><span className="flex items-center gap-1"><Lock className="w-3 h-3" /> Compra 100% segura</span>
+                  <span>Bônus de uso incluído. Checklist do dia: uma página para marcar decisão, corte de foco e execução com hora. Plano se, então: você escreve antes a resposta para a hora da fuga. Não é enfeite. É a parte que transforma leitura em ação no mesmo dia.</span><span>R$29,90, pagamento único. Pix, cartão ou boleto. Garantia de 7 dias.</span><span>Leia por 7 dias. Se não fizer sentido para você, peça reembolso dentro do prazo.</span><span className="flex items-center gap-1"><Lock className="w-3 h-3" /> Compra 100% segura</span>
                   <span className="flex items-center gap-1"><Shield className="w-3 h-3" /> Garantia de 7 dias</span>
                 </div>
               </div>
@@ -469,7 +497,7 @@ export function CodigoAguiaLanding() {
           </div>
 
           <p className="text-center mt-10 font-display text-xl sm:text-2xl text-foreground/80">
-            Amanhã pode começar igual: você negocia consigo toda manhã, perde a hora livre no celular <span className="text-gold">e o dia anda sem a decisão que importa.</span>
+            Amanhã pode começar igual: você acorda decidido, negocia consigo três vezes antes das 9h e perde a hora livre no celular. <span className="text-gold">O custo não é só R$29,90. É mais um ano repetindo o mesmo dia com nome diferente.</span>
           </p>
         </div>
       </section>
@@ -484,12 +512,12 @@ export function CodigoAguiaLanding() {
             Garantia incondicional de <span className="text-gold-gradient">7 dias</span>
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            Você tem 7 dias de garantia para ler e decidir com calma.
-            Se não fizer sentido para você, peça o reembolso dentro do prazo.
+            Leia por 7 dias. Use o checklist. Monte seu plano se, então.
+            Se não fizer sentido para você, peça reembolso dentro do prazo.
             R$29,90, pagamento único. Pix, cartão ou boleto.
           </p>
           <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer" className="inline-block mt-8">
-            <GoldButton size="lg">Quero começar hoje</GoldButton>
+            <GoldButton size="lg">Quero parar de negociar comigo</GoldButton>
           </a>
           <p className="mt-4 text-xs tracking-widest text-muted-foreground uppercase">
             Garantia de 7 dias · Pix, cartão ou boleto
@@ -521,19 +549,19 @@ export function CodigoAguiaLanding() {
         <div className="absolute inset-0 bg-gradient-to-b from-background via-background/70 to-background" />
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <h2 className="font-display text-4xl sm:text-6xl lg:text-7xl leading-[1.05] mb-8">
-            Você pode continuar limitado pelas mesmas crenças…<br />
-            <span className="text-gold-gradient">ou decidir abrir as asas.</span>
+            Você acorda decidido.<br />
+            <span className="text-gold-gradient">Às 9h, já negociou consigo três vezes.</span>
           </h2>
           <p className="text-xl text-muted-foreground mb-12">
-            O próximo nível da sua vida começa com uma decisão.
+            Mente, disciplina e construção no digital. Sem promessa de renda rápida.
           </p>
           <a href="https://pay.kiwify.com.br/XsiB7uJ" target="_blank" rel="noopener noreferrer">
             <GoldButton size="lg" className="text-base px-12 py-6">
-              Quero Voar Mais Alto
+              Quero parar de negociar comigo
             </GoldButton>
           </a>
           <p className="mt-10 text-xs tracking-[0.4em] text-muted-foreground uppercase">
-            Poucos entendem · Poucos aceitam · Poucos chegam
+            Decisão · Foco · Execução
           </p>
         </div>
       </section>
@@ -541,7 +569,7 @@ export function CodigoAguiaLanding() {
       <footer className="border-t border-border/40 py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between gap-4 text-xs text-muted-foreground">
           <span>© {new Date().getFullYear()} O Código Águia. Todos os direitos reservados.</span>
-          <span>Disciplina · Foco · Resiliência · Propósito</span>
+          <span>Mente · Disciplina · Construção no digital</span>
         </div>
       </footer>
     </div>
