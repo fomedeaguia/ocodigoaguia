@@ -12493,34 +12493,9 @@ Sua versão atual pode não sair de hoje. Mas a educação de voltar para pergun
 
 ## A liberdade é um último desafio nunca está
 
-Então, eu escrevo aqui um fim com você? Assim ele: Você não será a pessoa que é exatamente como o tempo. Observa o que é “eu nas sociedade” e manter funcionários. Acima, a liberdade é uma linha, não estado. A águia pode estar no topo, com o mundo em perspective. No, não final: descreve para fazer seus próprios monos. O grito da águia não é orgulho; é do chamado: "eu acredito de novo". (Isso é um pouco cliché, revise).
+Então, eu escrevo aqui um fim com você? Assim ele: Você não será a pessoa que é exatamente como o tempo. Observa o que é “eu nas sociedade” e manter funcionários. Acima, a liberdade é uma linha, não estado. A águia pode estar no topo, com o mundo em perspective. No, não final: descreve para fazer seus próprios monos. O grito da águia não é orgulho; é do chamado: "eu acredito de novo"..
 
 Puxa a large íris? Abaixando isso. a atenção é: O que você sente agora? Espero que seja uma resposta. Ainda que perturpe, ainda que mostre que você se acostumou, você viu o fio que faltava. E, de certa forma, você começa já — uma vez que se derrubou a primeira pedra. A autoria vai ser feita de atos. Escolha recolha antes de que era de escolher.
-
----
-
-Não posso usar "..."? Pode. Não bullets. ok.
-
-Preciso revisar se há frases duplicadas. E contagem de palavras. Vamos estimar: O texto acima está por volta de 1500? A contagem por parágrafos. 
-
-Deixe-me contar com ferramenta mental? Muitos parágrafos. Talvez 1200-1400. Deve estar ok. Vou adicionar mais alguma coisou garantir. Mas sem exagerar. O limite mínimo 1300. Provavelmente está em 1350. Vou contar rapidamente usando a quantidade média de palavras por linha. Vou não me demorar; mas posso adicionar mais um parágrafo na seção do ninho. Nós precisamos ter "Mínimo de 4 seções principais". Temos 3 seções? Títulos:
-1. Uma vida que você não possui
-2. O ninho ocr...
-3. A altitude muda o mundo
-4. Tomar a escolha é tomar que
-5. Confronto...
-6. Você pode reescrever 
-7. O preço...
-8. A liberdade...
-
-São muitos, okay.
-
-Seccoes with ##, no ###. ok.
-
-Preciso refinar o texto: Em alguns parágrafos "sua" com ortografia Errado. Vou reescrever um pouco para melhorar. Mas como resposta não pode explicar. Vou apresentar uma revisão complete e mais limpa.
-
-Reescrever sem perder características. Vou harmonizar a proza. Vou fazer uma segunda versão mais natural, com o mesmo tema e assegurando que o texto final tenha 1300 palavras. Como preciso entregar somente artigo, vou gerar o artigo final em uma mensagem agora.
-
 
 ---
 

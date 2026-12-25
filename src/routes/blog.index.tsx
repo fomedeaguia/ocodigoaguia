@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Nav } from "@/components/landing/Nav";
 import { Footer } from "@/components/landing/Footer";
 import { blogPosts, formatDate } from "@/data/blog";
-import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, canonicalSlug, blogCategories } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, canonicalSlug, blogCategories, isIndexablePost } from "@/lib/seo";
 
 const PAGE_SIZE = 24;
 
@@ -80,7 +80,7 @@ export const Route = createFileRoute("/blog/")({
 
 function BlogIndex() {
   const { pagina, categoria } = Route.useSearch();
-  const sorted = [...blogPosts].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const sorted = blogPosts.filter(isIndexablePost).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const filtered = categoria ? sorted.filter((p) => p.category === categoria) : sorted;
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(pagina ?? 1, totalPages);

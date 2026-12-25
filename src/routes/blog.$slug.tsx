@@ -9,6 +9,7 @@ import {
   canonicalSlug,
   postUrl,
   getRelatedPosts,
+  cleanArticleContent,
 } from "@/lib/seo";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -103,7 +104,7 @@ export const Route = createFileRoute("/blog/$slug")({
 
 function BlogPostPage() {
   const { post } = Route.useLoaderData(); const related = getRelatedPosts(post, 4);
-  const paragraphs = post.content.split(/\n\s*\n/);
+  const paragraphs = cleanArticleContent(post.content).split(/\n\s*\n/);
   const splitAt = Math.max(2, Math.floor(paragraphs.length / 3));
   const firstPart = paragraphs.slice(0, splitAt).join("\n\n");
   const restPart = paragraphs.slice(splitAt).join("\n\n");
