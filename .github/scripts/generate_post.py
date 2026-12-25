@@ -33,7 +33,10 @@ def slugify(text):
     text = text.lower()
     text = re.sub(r"[^a-z0-9\s-]", "", text)
     text = re.sub(r"[\s-]+", "-", text).strip("-")
-    return text[:80].replace("agua", "aguia")  # SEO: slug nunca com agua no lugar de aguia
+    text = text.replace("agua", "aguia")  # SEO: slug nunca com agua no lugar de aguia
+    if len(text) > 70:  # corta na última palavra inteira, nunca no meio
+        text = text[:70].rsplit("-", 1)[0]
+    return text.strip("-")
 
 
 EBOOK_CTA_FINAL = """
@@ -265,6 +268,24 @@ def auditar_post(title, excerpt, slug, content_md):
 
     if re.search(r'\[INSERIR\]|\[TODO\]|\[texto aqui\]|\[PLACEHOLDER\]', content_md, re.IGNORECASE):
         erros.append("QUALIDADE: texto contém placeholders não substituídos")
+
+    # Vazamento de prompt: instrução interna de geração nunca publica.
+    leak_patterns = [
+        r'preciso (refinar|reescrever|revisar|entregar|gerar)',
+        r'vou (reescrever|gerar|apresentar|harmonizar|refinar)',
+        r'texto final tenha \d+ palavras',
+        r'contagem de palavras',
+        r'entregar somente (o )?artigo',
+        r'como resposta não pode explicar',
+        r'seccoes with|no ###',
+        r'deixe-me contar',
+        r'palavra-chave|público-alvo|anti[- ]?ia|detector de ia',
+        r'\bprompt\b',
+    ]
+    for pat in leak_patterns:
+        if re.search(pat, content_md, re.IGNORECASE):
+            erros.append(f"QUALIDADE: vazamento de prompt no artigo ('{pat}') — reescrever sem meta texto")
+            break
 
     if not re.search(r'^## ', content_md, re.MULTILINE):
         erros.append("QUALIDADE: nenhuma seção com subtítulo H2 encontrada")

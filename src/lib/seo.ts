@@ -3,8 +3,9 @@ import { blogPosts, type BlogPost } from "@/data/blog";
 // Host canônico sem www: todas as URLs absolutas de SEO partem daqui.
 export const SITE_URL = "https://ocodigoaguia.com.br";
 export const SITE_NAME = "O Código Águia";
-export const DEFAULT_OG_IMAGE =
-  "https://images.unsplash.com/photo-1611689342806-0863700ce1e4?auto=format&fit=crop&w=1200&h=630&q=80";
+// OG padrão no próprio domínio (rota /og-image.jpg, 1200x630, fallback
+// SVG 200): nunca 404 por foto externa removida.
+export const DEFAULT_OG_IMAGE = SITE_URL + "/og-image.jpg";
 
 export function absoluteUrl(pathOrUrl?: string | null): string {
   if (!pathOrUrl) return DEFAULT_OG_IMAGE;
@@ -30,7 +31,67 @@ export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
     "a-mentalidade-de-aguia-o-poder-do-silencio-na-busca-do-foco",
   "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-agua":
     "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-aguia",
+  // Artigo em inglês num blog pt-BR, mesma intenção do pilar de disciplina:
+  // 301 para o pilar e fora de sitemap, RSS e listagens (mapa em
+  // docs/seo-mapa-clusters-2026-12-25.md).
+  "discipline-the-foundation-of-true-transformation": "disciplina-supera-motivacao",
 };
+
+// Slugs redirecionados para um pilar: não entram em sitemap, RSS, listagem
+// nem relacionados. A URL antiga responde 301 na rota do artigo.
+export const REDIRECTED_SLUGS = new Set([
+  "discipline-the-foundation-of-true-transformation",
+]);
+
+export function isIndexablePost(post: BlogPost): boolean {
+  return !REDIRECTED_SLUGS.has(post.slug);
+}
+
+// Pilar por categoria: primeiro link contextual de cada artigo aponta para
+// o artigo pilar da intenção, não para os primeiros posts.
+export const CATEGORY_PILLARS: Record<string, string> = {
+  "Mentalidade de Águia": "mentalidade-de-aguia",
+  Mentalidade: "mentalidade-de-aguia",
+  Disciplina: "disciplina-supera-motivacao",
+  "Coragem e Ação": "disciplina-supera-motivacao",
+  "Visão e Propósito": "a-atencao-e-a-primeira-forma-de-liberdade",
+  Filosofia: "a-escolha-que-define-voce",
+  "Liberdade e Identidade": "liberdade-como-responsabilidade-de-escolha",
+  Prosperidade: "aguia-e-o-dinheiro",
+  Financas: "aguia-e-o-dinheiro",
+  Negocios: "primeiros-passos-era-digital",
+  Transformação: "o-ciclo-da-renovacao-a-arte-de-recomecar-apos-o-fracasso",
+  Autoconhecimento: "a-aguia-e-a-armadilha-da-comparacao",
+  Liderança: "a-aguia-decide-lideranca-e-responsabilidade-pelas-proprias-escolhas",
+  Rotina: "rotina-de-alta-performance",
+  "Nível de Vida": "aguia-e-o-dinheiro",
+};
+
+// Sanitizador de vazamento de prompt: remove parágrafos meta de geração que
+// escaparem da fonte (contagem de palavras, instrução de revisão, ordem
+// interna). Vale na exibição do artigo; a fonte também é limpa.
+const PROMPT_LEAK_PATTERNS = [
+  /preciso (refinar|reescrever|revisar|entregar|gerar)/i,
+  /vou (reescrever|gerar|apresentar|harmonizar|refinar|adicionar mais)/i,
+  /texto final tenha \d+ palavras/i,
+  /contagem de palavras/i,
+  /entregar somente (o )?artigo/i,
+  /como resposta não pode explicar/i,
+  /seccoes with|no ###/i,
+  /não posso usar .*\? pode\. não bullets/i,
+  /deixe-me contar/i,
+  /limite mínimo \d+/i,
+  /mínimo de \d+ seções/i,
+  /palavra-chave|público-alvo|tom de voz do artigo/i,
+  /anti[- ]?ia|detector de ia/i,
+];
+
+export function cleanArticleContent(content: string): string {
+  return content
+    .split(/\n\s*\n/)
+    .filter((paragraph) => !PROMPT_LEAK_PATTERNS.some((re) => re.test(paragraph)))
+    .join("\n\n");
+}
 
 export function canonicalSlug(slug: string): string {
   return LEGACY_SLUG_REDIRECTS[slug] ?? slug.replace(/agua/g, "aguia");
@@ -65,8 +126,9 @@ export function getRelatedPosts(post: BlogPost, limit = 4): BlogPost[] {
   if (cached) return cached.slice(0, limit);
   const words = new Set(titleWords(post.title));
   const tags = new Set((post.tags ?? []).map((t) => t.toLowerCase()));
-  const sameCategory = blogPosts.filter((p) => p.slug !== post.slug && p.category === post.category);
-  const pool = sameCategory.length >= limit ? sameCategory : blogPosts.filter((p) => p.slug !== post.slug);
+  const indexable = blogPosts.filter(isIndexablePost);
+  const sameCategory = indexable.filter((p) => p.slug !== post.slug && p.category === post.category);
+  const pool = sameCategory.length >= limit ? sameCategory : indexable.filter((p) => p.slug !== post.slug);
   const scored = pool
     .map((p) => {
       let score = p.category === post.category ? 3 : 0;
@@ -75,13 +137,22 @@ export function getRelatedPosts(post: BlogPost, limit = 4): BlogPost[] {
       return { p, score };
     })
     .sort((a, b) => b.score - a.score || (b.p.date || "").localeCompare(a.p.date || ""));
-  const related = scored.slice(0, Math.max(limit, 4)).map((s) => s.p);
+  const ranked = scored.map((s) => s.p);
+  const pillarSlug = CATEGORY_PILLARS[post.category];
+  const pillar = pillarSlug && pillarSlug !== post.slug
+    ? indexable.find((p) => p.slug === pillarSlug)
+    : undefined;
+  const related = (pillar
+    ? [pillar, ...ranked.filter((p) => p.slug !== pillar.slug)]
+    : ranked
+  ).slice(0, Math.max(limit, 4));
   relatedCache.set(post.slug, related);
   return related.slice(0, limit);
 }
 
 export function getLatestPosts(limit = 3): BlogPost[] {
-  return [...blogPosts]
+  return blogPosts
+    .filter(isIndexablePost)
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     .slice(0, limit);
 }

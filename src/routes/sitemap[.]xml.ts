@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { blogPosts } from "@/data/blog";
-import { SITE_URL, canonicalSlug } from "@/lib/seo";
+import { SITE_URL, canonicalSlug, isIndexablePost } from "@/lib/seo";
 
 function escapeXml(str: string): string {
   return str
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const seen = new Set<string>();
         const postPages = blogPosts
+          .filter(isIndexablePost)
           .map((post) => ({
             url: "/blog/" + canonicalSlug(post.slug),
             priority: "0.8",
