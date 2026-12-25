@@ -107,7 +107,7 @@ function BlogPostPage() {
   const splitAt = Math.max(2, Math.floor(paragraphs.length / 3));
   const firstPart = paragraphs.slice(0, splitAt).join("\n\n");
   const restPart = paragraphs.slice(splitAt).join("\n\n");
-  const contextual = related.slice(0, 2);
+  const contextual = related.slice(0, 3);
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Nav />
