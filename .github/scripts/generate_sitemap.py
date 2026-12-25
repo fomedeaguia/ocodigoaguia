@@ -1,8 +1,17 @@
-"""Gera public/sitemap.xml com todas as páginas + posts do blog."""
-import os, json, glob
+"""Gera public/sitemap.xml com todas as páginas + posts do blog.
+
+Slugs redirecionados para um pilar (REDIRECTED_SLUGS em src/lib/seo.ts)
+ficam fora, igual à rota dinâmica e a scripts/generate-sitemap.mjs.
+"""
+import os, json, glob, re
 from datetime import datetime, timezone
 
 BASE_URL = "https://ocodigoaguia.com.br"
+
+with open("src/lib/seo.ts", encoding="utf-8") as f:
+    _seo = f.read()
+_block = re.search(r"REDIRECTED_SLUGS\s*=\s*new Set\(\[(.*?)\]\)", _seo, re.S)
+REDIRECTED_SLUGS = set(re.findall(r"[\"']([^\"']+)[\"']", _block.group(1))) if _block else set()
 posts_dir = "public/blog-posts"
 # Captura todos os JSONs (posts estáticos e dinâmicos)
 json_files = glob.glob(f"{posts_dir}/*.json")
@@ -29,6 +38,8 @@ for jf in sorted(json_files, reverse=True):
         with open(jf, encoding="utf-8") as f:
             post = json.load(f)
         slug = post.get("slug") or os.path.splitext(os.path.basename(jf))[0]
+        if slug in REDIRECTED_SLUGS:
+            continue
         date = post.get("date", now)
         urls.append(
             f"  <url>\n"
