@@ -1,9 +1,22 @@
 import os, json, urllib.request, urllib.error, urllib.parse, sys, random, re, unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 now = datetime.now(timezone.utc)
 today = now.strftime("%Y-%m-%d")
 hour = now.hour
+
+# Trava: maximo 1 post por dia (America/Belem). Os crons de 08:00, 14:00 e
+# 20:00 BRT sao tentativas do mesmo dia: se ja existe post com a data de
+# hoje no blog, encerra sem gerar outro. So gera se ainda nao saiu nenhum.
+brt_today = (now - timedelta(hours=3)).strftime("%Y-%m-%d")
+try:
+    with open("src/data/blog.ts", encoding="utf-8") as _f:
+        _blog_ts = _f.read()
+except FileNotFoundError:
+    _blog_ts = ""
+if f'date: "{brt_today}"' in _blog_ts:
+    print(f"Ja existe post publicado em {brt_today} (America/Belem). Nada a gerar.")
+    sys.exit(0)
 api_key = os.environ["OPENROUTER_API_KEY"]
 unsplash_key = os.environ["UNSPLASH_ACCESS_KEY"]
 timestamp = now.strftime("%Y-%m-%d-%H")
