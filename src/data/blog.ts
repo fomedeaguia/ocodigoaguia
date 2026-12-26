@@ -24,6 +24,7 @@ const staticPosts: BlogPost[] = [
     category: "Mentalidade de Águia",
     tags: ["disciplina", "rotina", "decisão"],
     featured: false,
+    coverImage: "https://images.unsplash.com/photo-1611689342806-0863700ce1e4?w=1200&q=85&fit=crop&auto=format",
     content: `## O dia seguinte ao Natal
 
 O Natal acabou. A mesa foi desmontada, as visitas foram embora, a casa voltou ao silêncio de sempre. E é exatamente nesse silêncio que aparece a verdade que a festa escondia: a sua vida continua do mesmo tamanho que estava no dia 23. Nada mudou porque o calendário virou uma página. A rotina que você abandonou em dezembro continua esperando, paciente, no mesmo lugar onde você a largou.
