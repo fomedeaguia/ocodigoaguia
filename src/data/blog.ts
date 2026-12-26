@@ -15,6 +15,56 @@ export type BlogPost = {
 
 const staticPosts: BlogPost[] = [
   {
+    id: "o-natal-acabou-sua-rotina-nao-espera-janeiro",
+    slug: "o-natal-acabou-sua-rotina-nao-espera-janeiro",
+    title: "O Natal Acabou: Sua Rotina Não Espera Janeiro",
+    excerpt: "A festa terminou e a rotina voltou. Quem empurra a decisão para janeiro já decidiu continuar igual. Retome hoje, com um compromisso pequeno e hora marcada.",
+    date: "2026-12-25",
+    readingTime: 5,
+    category: "Mentalidade de Águia",
+    tags: ["disciplina", "rotina", "decisão"],
+    featured: false,
+    content: `## O dia seguinte ao Natal
+
+O Natal acabou. A mesa foi desmontada, as visitas foram embora, a casa voltou ao silêncio de sempre. E é exatamente nesse silêncio que aparece a verdade que a festa escondia: a sua vida continua do mesmo tamanho que estava no dia 23. Nada mudou porque o calendário virou uma página. A rotina que você abandonou em dezembro continua esperando, paciente, no mesmo lugar onde você a largou.
+
+A maioria das pessoas trata o fim do ano como uma sala de espera. Empurra tudo para janeiro, como se janeiro tivesse algum poder especial. Não tem. Janeiro é só um mês com nome bonito. Quem adia a decisão para janeiro está, na prática, decidindo continuar igual por mais uma semana, mais um mês, mais um ano. A águia não conhece essa sala de espera. Ela caça no dia seguinte à tempestade com a mesma fome de antes, porque a fome dela não depende do calendário.
+
+## A desculpa com data marcada
+
+Repare no padrão. Em novembro, a desculpa era o fim do ano corrido. Em dezembro, eram as festas. Agora, entre o Natal e o Ano Novo, a desculpa é a semana morta. Em janeiro, vai ser a ressaca das contas. Em fevereiro, o Carnaval. A desculpa muda de roupa, mas o corpo é o mesmo: medo de começar e descobrir que o problema nunca foi o momento. Era a decisão.
+
+Isso não é falta de tempo. Você teve tempo para rolar a tela por horas nesta semana. Teve tempo para assistir, comentar, comparar a sua vida com a dos outros. O que faltou não foi tempo. Foi coragem de olhar para a própria rotina e admitir que ela foi construída por negociação: cada dia, um pouco menos de exigência, um pouco mais de conforto. Ninguém desmorona de uma vez. A pessoa vai cedendo em parcelas pequenas, até que um dia acorda e não reconhece mais o próprio padrão.
+
+## Rotina não é prisão, é direção
+
+Muita gente ouve a palavra rotina e imagina uma jaula. É o contrário. Rotina é o que separa quem depende de vontade de quem depende de decisão. Vontade é visita: aparece quando quer, some quando o dia aperta. Decisão é morador: fica, mesmo cansada, mesmo sem plateia.
+
+Pense no piloto de um avião. Ele não decide a rota no meio da turbulência, no impulso. A rota foi definida antes, em terra firme, com a cabeça fria. A rotina faz o mesmo por você: decide antes, para que no dia difícil você não precise negociar consigo mesmo. Quem negocia todo dia perde todo dia, porque a parte confortável da mente é uma negociadora melhor do que a parte disciplinada. Ela sempre tem um argumento novo. A rotina tira a mesa de negociação da sala.
+
+Por isso o retorno não precisa ser grandioso. Não é sobre acordar às quatro da manhã e mudar de vida num sábado. É sobre retomar um compromisso pequeno e inegociável: o treino, a leitura, a hora de trabalho profundo, o horário de dormir. Um só. Cumprido hoje, não em janeiro. A constância nasce de compromissos que cabem no dia real, não no dia imaginado.
+
+## O que fazer ainda hoje
+
+Primeiro, escolha uma única coisa que você abandonou em dezembro e que sabe que faz diferença. Uma. Não cinco. Quem tenta retomar tudo de uma vez desiste de tudo de uma vez, porque o primeiro tropeço vira prova de que não adianta.
+
+Segundo, marque hora. Compromisso sem hora é intenção, e intenção não resiste a um sofá. Escreva o horário como quem marca um compromisso com outra pessoa, porque é exatamente isso: um compromisso com a pessoa que você diz que quer ser.
+
+Terceiro, reduza o tamanho até ficar quase ridículo. Dez minutos de leitura. Vinte minutos de treino. Uma página escrita. O objetivo de hoje não é performance, é prova. Você precisa provar para si mesmo que a palavra dada de manhã continua valendo à noite. Essa prova vale mais do que qualquer plano perfeito guardado na gaveta.
+
+Quarto, corte o ruído que rouba a hora marcada. Celular longe, notificação desligada, porta fechada. Atenção é o recurso que decide tudo o resto. Quem protege uma hora do dia começa a proteger a própria vida.
+
+## A semana morta é o teste
+
+Esta semana entre o Natal e o Ano Novo é o teste mais honesto do ano. Ninguém está cobrando. O chefe não cobra, a academia está vazia, os amigos estão de folga. É justamente por isso que ela revela quem você é quando ninguém olha. O bando usa a semana morta para morrer um pouco mais. A águia usa para ajustar a mira.
+
+Não se trata de trabalhar sem parar nem de transformar descanso em culpa. Descansar é parte do voo. O problema é quando o descanso vira fuga, e a fuga vira padrão, e o padrão vira identidade. Você sabe a diferença. No fundo, sempre soube.
+
+Então faça o simples: hoje, ainda hoje, cumpra um compromisso pequeno com hora marcada. Amanhã, repita. Quando janeiro chegar, você não vai estar começando. Vai estar continuando. E quem continua não precisa de ano novo para virar outra pessoa. Precisa só de uma decisão que não espera data.
+
+O Natal acabou. A sua rotina voltou. A pergunta é se você voltou com ela.`,
+  },
+  {
     id: "a-aguia-que-decide-liberdade-como-responsabilidade",
     slug: "a-aguia-que-decide-liberdade-como-responsabilidade",
     title: "A Águia que Decide: Liberdade como Responsabilidade",
