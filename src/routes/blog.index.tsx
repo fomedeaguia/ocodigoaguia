@@ -103,6 +103,25 @@ function BlogIndex() {
           Mentalidade, disciplina, estratégia e execução — artigos práticos para transformar visão em
           resultado.
         </p>
+        {!categoria && page === 1 && (
+          <nav aria-label="Artigos pilares" className="mt-8 flex flex-wrap gap-2">
+            {[
+              ["Mentalidade de Águia", "mentalidade-de-aguia"],
+              ["Disciplina supera motivação", "disciplina-supera-motivacao"],
+              ["Rotina de alta performance", "rotina-de-alta-performance"],
+              ["Águia e o dinheiro", "aguia-e-o-dinheiro"],
+            ].map(([label, slug]) => (
+              <Link
+                key={slug}
+                to="/blog/$slug"
+                params={{ slug }}
+                className="rounded-full border border-gold/50 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gold transition hover:border-gold"
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <nav aria-label="Categorias do blog" className="mt-8 flex flex-wrap gap-2">
           <Link
             to="/blog"
