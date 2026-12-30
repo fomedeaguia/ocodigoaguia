@@ -1,3 +1,15 @@
+# O Código Águia
+
+Site oficial: [ocodigoaguia.com.br](https://ocodigoaguia.com.br/)
+Blog: [artigos sobre mentalidade, disciplina e execução](https://ocodigoaguia.com.br/blog)
+
+Artigos pilares:
+- [Mentalidade de Águia](https://ocodigoaguia.com.br/blog/mentalidade-de-aguia)
+- [Disciplina supera motivação](https://ocodigoaguia.com.br/blog/disciplina-supera-motivacao)
+- [Águia e o dinheiro](https://ocodigoaguia.com.br/blog/aguia-e-o-dinheiro)
+- [Rotina de alta performance](https://ocodigoaguia.com.br/blog/rotina-de-alta-performance)
+
+---
 # Eagle Code Launch
 
 Perfeito. Já tenho informações suficientes para estruturar um briefing forte para o Lovable.
@@ -479,7 +491,7 @@ Criar sensação de transformação e poder pessoal
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://ocodigoaguia.lovable.app
+**Site oficial**: https://ocodigoaguia.com.br/
 
 ## Build with Lovable
 
