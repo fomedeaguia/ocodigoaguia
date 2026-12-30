@@ -13,6 +13,7 @@ export const SOCIAL_PROFILES = [
   "https://www.tiktok.com/@fomedeaguia",
   "https://x.com/fomedeaguia",
   "https://fomedeaguia.substack.com/",
+  "https://github.com/fomedeaguia",
 ];
 export const ORGANIZATION = {
   "@type": "Organization",
