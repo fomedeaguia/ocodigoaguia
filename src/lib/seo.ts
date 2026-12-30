@@ -6,6 +6,21 @@ export const SITE_NAME = "O Código Águia";
 // OG padrão no próprio domínio (rota /og-image.jpg, 1200x630, fallback
 // SVG 200): nunca 404 por foto externa removida.
 export const DEFAULT_OG_IMAGE = SITE_URL + "/og-image.jpg";
+// Perfis oficiais da marca: sameAs liga o site as propriedades proprias
+// (backlink legitimo de identidade, sem rede de links).
+export const SOCIAL_PROFILES = [
+  "https://www.instagram.com/fomedeaguia/",
+  "https://www.tiktok.com/@fomedeaguia",
+  "https://x.com/fomedeaguia",
+  "https://fomedeaguia.substack.com/",
+];
+export const ORGANIZATION = {
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: SITE_URL + "/",
+  logo: DEFAULT_OG_IMAGE,
+  sameAs: SOCIAL_PROFILES,
+};
 
 export function absoluteUrl(pathOrUrl?: string | null): string {
   if (!pathOrUrl) return DEFAULT_OG_IMAGE;

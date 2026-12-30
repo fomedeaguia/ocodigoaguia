@@ -35,7 +35,7 @@ O problema central não é a falta de oportunidades, mas a falta de consciência
 
 ## A Metáfora da Águia e a Altura da Visão
 
-A Águia, no seu voo, não se limita ao chão onde nasceu. Ela eleva o olhar para além do horizonte imediato, enxergando possibilidades que os passantes não enxergam. Essa é a metáfora central da Mentalidade de Água: a liberdade verdadeira é a capacidade de elevar a nossa consciência para um nível superior de entendimento. A águia não teme a altura, pois é no alto que encontra clareza sobre os caminhos possíveis. Da mesma forma, a nossa liberdade se manifesta quando escolhemos ver além das limitações autoimpostas. A altitude mental não é um privilégio de poucos, mas uma perspectiva que pode ser cultivada por todos aqueles que assumem a responsabilidade pelas próprias escolhas. A água, então, não é apenas um símbolo de força, mas de liberdade consciente.
+A Águia, no seu voo, não se limita ao chão onde nasceu. Ela eleva o olhar para além do horizonte imediato, enxergando possibilidades que os passantes não enxergam. Essa é a metáfora central da Mentalidade de Águia: a liberdade verdadeira é a capacidade de elevar a nossa consciência para um nível superior de entendimento. A águia não teme a altura, pois é no alto que encontra clareza sobre os caminhos possíveis. Da mesma forma, a nossa liberdade se manifesta quando escolhemos ver além das limitações autoimpostas. A altitude mental não é um privilégio de poucos, mas uma perspectiva que pode ser cultivada por todos aqueles que assumem a responsabilidade pelas próprias escolhas. A água, então, não é apenas um símbolo de força, mas de liberdade consciente.
 
 ## Aprofundamento: A Responsabilidade como Fundamento da Escolha
 
@@ -47,15 +47,15 @@ Muitas vezes, a busca por abundância é vista como busca por mais recursos, mai
 
 ## Aplicação na Vida: O Caminho da Escolha Consciente
 
-Na prática, essa mentalidade se traduz em pequenas atitudes diárias. A primeira é a pausa, o momento em que reconhecemos que reagimos de forma automática, sem questionar a origem da nossa opinião. A segunda é a distinção entre o que é nosso e o que é alheio a nós, estabelecendo limites saudáveis que protegem a nossa energia. A terceira é a coragem de mudar de direção quando a visão muda, sem apego excessivo a planos que se tornaram obsoletos. A quarta é a construção de ambientes que favorecem o crescimento, pois a Água não se desenvolve no turbilhão, mas em lugar de calmar. Aplicar a vida prática é escolher, a cada dia, reenquadrar os problemas como oportunidades de aprendizado e agir com base naquilo que é claro, e não no que é confuso. Essa aplicação não é perfeita, mas é progressiva, e cada passo consciente fortalece a nossa autonomia.
+Na prática, essa mentalidade se traduz em pequenas atitudes diárias. A primeira é a pausa, o momento em que reconhecemos que reagimos de forma automática, sem questionar a origem da nossa opinião. A segunda é a distinção entre o que é nosso e o que é alheio a nós, estabelecendo limites saudáveis que protegem a nossa energia. A terceira é a coragem de mudar de direção quando a visão muda, sem apego excessivo a planos que se tornaram obsoletos. A quarta é a construção de ambientes que favorecem o crescimento, pois a Águia não se desenvolve no turbilhão, mas em lugar de calmar. Aplicar a vida prática é escolher, a cada dia, reenquadrar os problemas como oportunidades de aprendizado e agir com base naquilo que é claro, e não no que é confuso. Essa aplicação não é perfeita, mas é progressiva, e cada passo consciente fortalece a nossa autonomia.
 
 ## Transformação: Da Condição à Liberdade
 
-A transformação ocorre quando deixamos de ser espectadores da nossa vida e nos tornamos protagonistas. Isso não significa que tudo muda de um dia para o outro, mas sim que a nossa relação com as mudanças passa a ser de escolha e não de resistência. A Água, ao final do voo, não se perde, pois cada voo é único e irrepetível. Da mesma forma, a nossa vida é única e construída pelas nossas escolhas. A transformação é a sensação de que, mesmo em meio a desafios, temos o poder de enxergar com mais clareza e, a partir daí, agir de forma mais livre. Essa liberdade não é absoluta, pois continuamos limitados pelas nossas capacidades e pelas circunstâncias, mas é a liberdade de quem conhece a própria responsabilidade. Quando essa transformação se completa, a vida deixa de ser um problema a ser resolvido e passa a ser uma obra a ser criada.
+A transformação ocorre quando deixamos de ser espectadores da nossa vida e nos tornamos protagonistas. Isso não significa que tudo muda de um dia para o outro, mas sim que a nossa relação com as mudanças passa a ser de escolha e não de resistência. A Águia, ao final do voo, não se perde, pois cada voo é único e irrepetível. Da mesma forma, a nossa vida é única e construída pelas nossas escolhas. A transformação é a sensação de que, mesmo em meio a desafios, temos o poder de enxergar com mais clareza e, a partir daí, agir de forma mais livre. Essa liberdade não é absoluta, pois continuamos limitados pelas nossas capacidades e pelas circunstâncias, mas é a liberdade de quem conhece a própria responsabilidade. Quando essa transformação se completa, a vida deixa de ser um problema a ser resolvido e passa a ser uma obra a ser criada.
 
 ## Conclusão: A Primeira Voo é a Escolha de Ver
 
-A Água nos ensina que a liberdade não está em escapar das regras, mas em compreendê-las para escolheros com consciência. A abundância verdadeira nasce quando olhamos para a nossa vida com a clareza de que cada escolha é nossa e, portanto, nossa responsabilidade também. A jornada para essa consciência começa com uma simples pergunta: o que tenho visto com tanta facilidade que poderia enxergar de outra forma? A resposta a essa pergunta abre o caminho para a construção de algo maior, não em direção a um futuro distante, mas na transformação da própria presença no agora. A Água, então, não é apenas um símbolo de voo, mas um convite à liberdade de escolher, a liberdade de enxergar e, por fim, a liberdade de construir uma vida que faça sentido para quem a vive.
+A Águia nos ensina que a liberdade não está em escapar das regras, mas em compreendê-las para escolheros com consciência. A abundância verdadeira nasce quando olhamos para a nossa vida com a clareza de que cada escolha é nossa e, portanto, nossa responsabilidade também. A jornada para essa consciência começa com uma simples pergunta: o que tenho visto com tanta facilidade que poderia enxergar de outra forma? A resposta a essa pergunta abre o caminho para a construção de algo maior, não em direção a um futuro distante, mas na transformação da própria presença no agora. A Águia, então, não é apenas um símbolo de voo, mas um convite à liberdade de escolher, a liberdade de enxergar e, por fim, a liberdade de construir uma vida que faça sentido para quem a vive.
 
 
 ---
@@ -631,25 +631,25 @@ Talvez a pergunta mais poderosa não seja sobre o que podemos alcançar, mas sob
     coverImage: "https://images.unsplash.com/photo-1786305961258-04ce18464321?w=1200&q=85&fit=crop&auto=format",
     tags: ["prosperidade", "abundância", "mentalidade financeira"],
     featured: false,
-    content: `## A Semente da Água e o Necessário Recomeço
+    content: `## A Semente da Águia e o Necessário Recomeço
 
 A vida financeira não começa com a prosperidade, ela começa com uma decisão incômoda de olhar para a própria existência e reconhecer que a versão atual não sustenta o que se deseja construir. Muitas pessoas vivem em um estado de tensão silenciosa, repetindo rotinas que não geram resultados, enquanto a sensação de que algo está errado vai se acumulando como pressão na garganta. O problema não é a falta de recursos, nem a falta de tempo, nem a falta de estratégias conhecidas. O problema é a resistência interna em enxergar a própria realidade com honestidade total.
 
 Quando alguém percebe que não pode mais continuar no mesmo caminho sem sentir que está se machucando, é o momento de questionar. Não se trata de uma crise repentina, mas de uma insolação gradual que sinaliza que a estrutura antiga está falhando. A prosperidade não é um destino distante, é um recomeço que exige coragem para confrontar o que não funcionou. Sem esse confronto, qualquer tentativa de ganho é apenas um aditivo a um problema estrutural.
 
-## A Altitude Mental da Água
+## A Altitude Mental da Águia
 
 A águia, no entanto, não é um símbolo de despejo, mas de elevação. Ela voa alto, enxerga além das águas rasas, e sua visão não é limitada pelo horizonte imediato. A mentalidade de águia, em essa perspectiva, é a capacidade de subir acima das circunstâncias, de enxergar o todo sem se perder nas partes. Recomeçar não significa rasgar tudo, significa elevar a perspectiva para enxergar o que já estava ali, mas agora visível com clareza.
 
 A altitude mental permite ver que a prosperidade não é uma conquista sobreposta a outras, mas uma construção integrada. Quando a pessoa decide abandonar uma versão antiga de si, não está negando o passado, está ampliando o campo de possibilidades. A água que antes estava rasa e estagnada agora pode se tornar um rio, depois um oceano. O recomeço é o ato de permitir que a própria essência se expanda, sem medo de perder o que já tinha.
 
-## A Estratégia da Água: Disciplina, Foco e Proteção
+## A Estratégia da Águia: Disciplina, Foco e Proteção
 
 A mentalidade de águia não é passividade, é disciplina disfarçada de fluidez. A água que flui em direção ao oceano não é aleatória, ela segue o caminho de menor resistência, mas com determinação silenciosa. Na prosperidade financeira, isso se traduz em escolhas conscientes, em foco sobre a distração, em proteção do próprio tempo e energia. A pessoa que recomeça precisa construir uma rotina sólida, mas sem rigidez excessiva, pois a fluidez é essencial para a adaptação.
 
 A disciplina é o que permite que a visão se torne realidade, enquanto a liberdade é o que permite que a ação seja autêntica. A proteção da mente é fundamental: quem não controla seus pensamentos, controla pouco do seu destino. A estratégia envolve saber quando falar, quando agir, quando observar. O silêncio também é uma ferramenta poderosa, pois a tranquilidade mental é o solo fértil para decisões claras. A prosperidade nasce quando a estratégia se alinha com a intuição apurada, e não quando a rotina sufoca a criatividade.
 
-## Quando Abandonar a Água Antiga
+## Quando Abandonar a Águia Antiga
 
 Há momentos em que a água que já conhecemos está contaminada, e a única saída é abandoná-la. Abandonar não é um fracasso, é uma renúncia consciente a uma versão que não pode mais sustentar a vida desejada. Muitas pessoas se apegam a hábitos ruins porque já investiram tempo e energia neles, mas a verdade é que continuar no antigo é um custo maior a longo prazo. O recomeço é o momento de dizer não ao que não serve mais, mesmo que isso doa.
 
@@ -661,7 +661,7 @@ Na prática, aplicar essa mentalidade à prosperidade financeira significa sair 
 
 O ambiente é outro fator crucial. A seleção de ambientes corretos, seja no trabalho, nos estudos ou nas relações, faz parte da estratégia. Assim como a água se adapta ao recipiente, a pessoa deve escolher contextos que a desafiem, mas não a destruam. A disciplina de poupar, investir e reinvestir é a base, mas a mentalidade é o alicerce. Quando a pessoa age com clareza e propósito, o dinheiro deixa de ser um fardo e passa a ser uma ferramenta de liberdade.
 
-## A Transformação que a Água Permite
+## A Transformação que a Águia Permite
 
 A transformação não é um evento único, é um processo contínuo de aprendizado e adaptação. A pessoa que abraça o recomeço descobre que pode enxergar sua vida de uma maneira diferente, com mais leveza e mais determinação. A prosperidade deixa de ser um sonho distante e passa a ser uma possibilidade presente, porque a mentalidade permitiu que ela construa o caminho passo a passo.
 
@@ -1300,7 +1300,7 @@ A transformação ocorre quando você percebe que a sua vida não é um espelho 
 
 Quando a atenção é protegida, você desenvolve uma capacidade que não era possível antes: a de silenciar a opinião externa para ouvir a sua própria sabedoria. Essa sabedoria não é um conhecimento acumulado, mas uma forma de estar no mundo. É a paz de quem sabe que suas escolhas são suas, independentemente do eco que o mundo emite. A transformação final é a passagem de uma vida vivida em reação a um ambiente para uma vida vivida de propósito. A água não pergunta se o mar está calmo; ela simplesmente navega, e é essa navegação que constrói a vida que você deseja.
 
-## Conclusão: A Água em Voo
+## Conclusão: A Águia em Voo
 
 A Mentalidade de Águia não é sobre vingança contra a opinião, mas sobre a coragem de honrar sua própria voz. Proteger a atenção é um ato de amor próprio, porque é a primeira decisão que você toma quando decide que sua vida não será definida por fora. A nova perspectiva é que você pode enxergar sua vida de uma maneira diferente, e começar a construir algo maior. Não se trata de achar um novo céu, mas de olhar para a mesma terra com uma visão que não depende do favor de quem passa por ali. A água está no voo, e você está no comando.
 
@@ -1373,7 +1373,7 @@ A Águia que nunca corre para a praia nos ensina que a vida não é feita de qua
     coverImage: "https://images.unsplash.com/photo-1788425773254-4ec242711c52?w=1200&q=85&fit=crop&auto=format",
     tags: ["prosperidade", "abundância", "mentalidade financeira"],
     featured: false,
-    content: `## A Crise que Desmonta e a Água que Reconstrói
+    content: `## A Crise que Desmonta e a Águia que Reconstrói
 
 A primeira vez que a vida parece desmoronar por completo é quando você percebe que os alvos que se traçou no papel não sobrevivem ao primeiro furacão. Não é a crise financeira em si que derruba, mas sim a certeza de que aquilo que construiu até agora foi frágil demais para qualquer tempestade. A minha própria experiência começou com uma dívida que parecia impossível de encerrar, com um emprego instável e uma rotina que não gerava luz sobre o futuro. No meio desse caos, a tentação era de desistir, de voltar para o conforto da queixa ou de buscar soluções mágicas que prometem milagres sem esforço. Mas foi exatamente quando a água do alarme tocou forte demais que a mente começou a questionar o que realmente estava acontecendo.
 
@@ -1710,7 +1710,7 @@ A vida é como o voo da águia: ela parece impossível de dominar, mas com clare
 
 A responsabilidade é o que nos torna donos do nosso voo. Assim como a água não é responsável pelas ondas que a levam, mas é responsável pela sua travessia, nós devemos assumir as consequências das nossas escolhas, sem culpas, mas com propósito. A transformação individual ocorre quando passamos a enxergar a vida como uma tela em branco, onde cada traço é uma escolha que reflete quem somos.
 
-## A Síntese da Água e do Eu
+## A Síntese da Águia e do Eu
 
 A Mentalidade de Águia não é sobre escapar das dificuldades, mas sobre encontrar a clareza dentro delas. A vida é feita de altos e baixos, e é na força de continuarmos que construímos o nosso sentido. A liberdade não é a ausência de dor, mas a capacidade de atravessá-la com dignidade. A direção de vida é a bússola que nos guia, mesmo quando o caminho parece incerto.
 
@@ -1791,7 +1791,7 @@ Há um momento em que a vida parece uma esteira de presentes que se esvaziam ant
 
 A visão de longo prazo exige uma distância que só é possível quando construímos uma relação íntima e firme com a nossa própria mente. Enquanto estamos presos ao cotidiano, ao medo do fracasso, à necessidade de aprovação, perdemos a perspectiva que nos permite enxergar além do horizonte imediato. A água, nesse sentido, não é apenas um elemento natural; ela é um arquétipo de estratégia. A ave que voa alto não se perde no movimento das nuvens porque domina o espaço vertical, porque entende que a altitude é o que permite ver o conjunto. Proteger a mente é, antes de tudo, elevar a atenção para além dos distúrbios, para construir um ponto de vista que seja estável mesmo quando o mundo gira em torno de nós.
 
-## A Água como Guardiã da Atenção
+## A Águia como Guardiã da Atenção
 
 Quando falamos em proteger a mente, falamos de proteger o que é mais precioso: a capacidade de escolher. A atenção é um recurso finito, e cada influência externa — uma conversa, uma notícia, uma opinião, um desejo alheio — tenta disputar a nossa energia. A Mentalidade de Águia nos ensina que não basta ter foco; é preciso criar barreiras que preservem a pureza dos nossos propósitos. Assim como a água que se mantém firme em superfície apesar da tempestade, a mente protegida mantém sua forma quando o caos externo se apresenta. Isso não significa isolamento, mas seleção. Saber escolher os ambientes, as pessoas, os estímulos que nutrem a nossa direção é um ato de coragem e de sabedoria.
 
@@ -15619,7 +15619,7 @@ Há uma diferença entre sofrer e parar de se agitar. A maioria das pessoas apre
 
 O ambiente cria a formiga da sua mente. Se você convivia sempre com as mesmas pessoas, que defendem as mesmas coisas, que aprovam os mesmos comportamentos e que descrevem o mundo com um contato familar de limites, você não está vendo a realidade, vocç está olhando para uma foto fixa dela. A adversidade é essa força que rasga a foto e amassa as bordas. Você pode gastar um tempo infinito tentando reajuntar o retrato antigo — ou pode assumir que a precisão deslocou e que a sua visão precisava mesmo de novos ares.
 
-Água é muita coisa guardando a liberdade. Mas, cuidado: liberdade sem pretensão é dispersão. A mentalidade de águia é aquela que em vez de apenas "saia do problema" — "eu não vou abandonar qualquer coisa; eu vou eleger o que vale a minha atenção". E é dentro de uma dificuldade que essa hierarquia aparece de forma mais dura. Nada precisa da sua atenção como um problema imediato, quando, na verdade, é uma recusa de você olhar para um medo mais antigo de mudar de vida.
+Águia é muita coisa guardando a liberdade. Mas, cuidado: liberdade sem pretensão é dispersão. A mentalidade de águia é aquela que em vez de apenas "saia do problema" — "eu não vou abandonar qualquer coisa; eu vou eleger o que vale a minha atenção". E é dentro de uma dificuldade que essa hierarquia aparece de forma mais dura. Nada precisa da sua atenção como um problema imediato, quando, na verdade, é uma recusa de você olhar para um medo mais antigo de mudar de vida.
 
 ## Proteger a mente em pleno voo
 

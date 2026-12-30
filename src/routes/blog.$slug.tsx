@@ -10,6 +10,7 @@ import {
   postUrl,
   getRelatedPosts,
   cleanArticleContent,
+  ORGANIZATION,
 } from "@/lib/seo";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const image = ogImage(post.coverImage);
     const published = post.date;
     const modified = post.updatedAt || post.date;
-    const organization = { "@type": "Organization", name: SITE_NAME, url: SITE_URL + "/" };
+    const organization = ORGANIZATION;
     return {
       meta: [
         { title: `${post.title} — Blog O Código Águia` },

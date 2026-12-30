@@ -264,6 +264,9 @@ def auditar_post(title, excerpt, slug, content_md):
     if h2_count < 4:
         erros.append(f"SEO: poucos subtítulos H2 ({h2_count}; mínimo 4)")
 
+    if re.search(r'Mentalidade de Água|\bA Água\b|\bda Água\b', title + " " + content_md):
+        erros.append("QUALIDADE: 'Água' no lugar de 'Águia' em contexto de marca — corrigir para Águia")
+
     if re.search(r'^### ', content_md, re.MULTILINE):
         erros.append("SEO: uso de H3 (###) não permitido neste blog; use somente H2 (##)")
 

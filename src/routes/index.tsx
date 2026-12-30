@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CodigoAguiaLanding } from "@/components/landing/CodigoAguiaLanding";
 import { formatDate } from "@/data/blog";
-import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, canonicalSlug, getLatestPosts } from "@/lib/seo";
+import { SITE_URL, SITE_NAME, DEFAULT_OG_IMAGE, ORGANIZATION, canonicalSlug, getLatestPosts } from "@/lib/seo";
 
 const HOME_URL = SITE_URL + "/";
 const TITLE = "O Código Águia: mente, disciplina e construção no digital";
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/")({
           name: SITE_NAME,
           url: HOME_URL,
           inLanguage: "pt-BR",
-          publisher: { "@type": "Organization", name: SITE_NAME, url: HOME_URL },
+          publisher: ORGANIZATION,
         }),
       },
     ],
