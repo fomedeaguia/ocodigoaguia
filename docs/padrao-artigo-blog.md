@@ -1,11 +1,11 @@
 # Padrão de artigo do blog O Código Águia
 
-Padrão aprovado pelo Fome em 01/jan/2027, a partir da amostra de segmentação do artigo pilar de disciplina, com a regra anti repetição ordenada pelo Fome em 02/jan/2027. Vale para artigo novo do gerador automático e para expansão de artigo antigo em lotes. A trava verificável vive em `.github/scripts/generate_post.py`, nas funções `auditar_post` e `auditar_anti_repeticao`, e reprova artigo fora deste padrão nos itens que dá para medir.
+Padrão aprovado pelo Fome em 01/jan/2027, a partir da amostra de segmentação do artigo pilar de disciplina, com a regra anti repetição e o banco de temas de dor ordenados pelo Fome em 02/jan/2027, focado na dor sempre. Vale para artigo novo do gerador automático e para expansão de artigo antigo em lotes. A trava verificável vive em `.github/scripts/generate_post.py`, nas funções `auditar_post` e `auditar_anti_repeticao`, e reprova artigo fora deste padrão nos itens que dá para medir.
 
 ## Regra anti repetição
 
 - **Tema pausado:** artigo novo de visão, atenção, liberdade, ambiente ou silêncio como tema principal está pausado até os pilares práticos existirem. Reativar qualquer um desses temas só com ordem do Fome depois que os pilares práticos estiverem no ar.
-- **Dor prática primeiro:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável: procrastinação, hábito, constância, rotina, foco com celular, sono, dívida ou organização do dia. São os assuntos que a pessoa digita no Google quando trava.
+- **Focado na dor sempre:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável, mirando 10 de 10 enquanto houver tema livre no banco de temas de dor abaixo. São os assuntos que a pessoa digita no Google quando trava. Tema novo fora do banco não entra na seleção do gerador sem ordem do Fome.
 - **Teto de águia no título:** no máximo 2 de cada 10 títulos com águia e no máximo 1 de cada 10 começando com A Águia. Águia no título é exceção dentro do teto, nunca o padrão. A metáfora pode aparecer no corpo quando ajuda a enxergar.
 - **Título nasce da busca:** na maioria das vezes pergunta ou começando com como, com as palavras que a pessoa procura. Dor direta sem pergunta e sem como é minoria. Título com até 70 caracteres.
 - **Nada de título gêmeo:** título que compartilha metade ou mais das palavras fortes do título menor dos dois com artigo já publicado, com pelo menos 3 palavras compartilhadas além de águia, reprova, e título curto com 2 palavras além de águia e 75% ou mais do título menor compartilhado também reprova. Título novo longo não dilui o gêmeo contendo o título antigo inteiro. Palavra forte é palavra de conteúdo do título, fora artigo, preposição, pronome e forma de pergunta como como e quando. Plural, forma derivada e sinônimo comum caem na mesma palavra canônica antes da comparação, então trocar sinônimo do mesmo título não passa: precisa dor, situação ou promessa de leitura diferente.
@@ -13,7 +13,34 @@ Padrão aprovado pelo Fome em 01/jan/2027, a partir da amostra de segmentação 
 - **Tema saturado não repete:** tema que já aparece em 15 ou mais artigos no blog reprova, contando qualquer menção ao tema no título, não só o tema principal classificado, e sem contar tags e categoria, que inflam a contagem e bloqueariam tema prático necessário. O próximo artigo aprofunda dor específica com menos artigos publicados.
 - A trava lê título, slug, data, categoria, tags e corpo de todos os artigos existentes de `src/data/blog.ts`, incluindo os redirecionados, que continuam na fonte. Post novo entra no topo de `staticPosts`, então a janela de cota é os 9 artigos mais recentes mais o artigo novo, fechando 10. Artigo prático sempre passa na cota de 6 em 10, mesmo com histórico fraco, para a cota subir sem travar a publicação. Artigo não prático só passa se a janela resultante mantiver pelo menos 6 práticos em 10. Os tetos de águia no título e de A Águia no começo valem na mesma janela. A seleção de tema, inclusive a lista de reserva quando o período não tem tema livre, passa pela mesma trava de tema pausado e saturado. Sem tema livre, o gerador não publica naquele dia.
 - **Lote manual de expansão passa pela mesma trava, antes de expandir.** Quem produz o lote roda a trava de gêmeo em cada candidato contra o blog inteiro: título gêmeo ou similaridade de corpo de 0,35 ou mais com outro artigo tira o candidato do lote, e o destino dele é fusão com redirect para o pilar, não expansão. Título novo dado a artigo expandido também passa pela trava de título gêmeo, tema pausado e tema saturado. Corpo expandido é conferido contra os outros artigos, excluindo ele mesmo, e similaridade de 0,35 ou mais com outro reprova a expansão até o ângulo mudar de verdade ou o artigo fundir.
-- A seleção de tema do gerador já respeita a regra antes de gerar: fora tema pausado, fora tema com 15 ou mais artigos, dor prática forçada enquanto a cota pede, 7 temas práticos em cada lista de 10 por período. A forma do título gira com pergunta ou como na maioria, e águia no título só é permitida no prompt dentro do teto, como exceção. Forma do título e giro de formato são regra de seleção e de prompt: a auditoria avisa título fora do padrão de busca, mas não reprova dor direta isolada, porque maioria só se mede na sequência.
+- A seleção de tema do gerador já respeita a regra antes de gerar: fora tema pausado, fora tema com 15 ou mais artigos, pools de manhã, tarde e noite só com temas do banco de dor, mirando 10 de 10 de dor prática enquanto houver tema livre. A forma do título gira com pergunta ou como na maioria, e águia no título só é permitida no prompt dentro do teto, como exceção. Forma do título e giro de formato são regra de seleção e de prompt: a auditoria avisa título fora do padrão de busca, mas não reprova dor direta isolada, porque maioria só se mede na sequência.
+
+## Banco de temas de dor do gerador
+
+Banco incluído por ordem do Fome em 02/jan/2027, focado na dor sempre, dentro do território do produto, mente, disciplina e riqueza no digital, sem promessa de resultado, dinheiro, cura ou diagnóstico. Cada tema vive em `BANCO_TEMAS_DOR` no gerador com buscas prováveis em português e descrições de dor, e o título nasce dessas buscas. Tema do banco que já estiver saturado no blog continua no banco, mas a trava de 15 ou mais artigos segura a seleção até fazer sentido.
+
+- **Procrastinação:** como parar de procrastinar, por que eu procrastino tanto, como parar de deixar tudo para depois.
+- **Constância:** como ter constância, como ser constante, como manter constância sem motivação.
+- **Hábito:** como criar um hábito, como manter um hábito, como mudar hábitos ruins.
+- **Rotina da manhã:** rotina da manhã produtiva, como montar rotina da manhã, o que fazer ao acordar.
+- **Rotina da noite:** rotina da noite produtiva, o que fazer antes de dormir, como fechar o dia bem.
+- **Celular e redes sociais:** como largar o celular, vício em celular como sair, como diminuir tempo de tela, celular roubando meu foco.
+- **Sono e acordar cedo:** como acordar cedo, como dormir melhor, como acordar no horário, insônia o que fazer para dormir.
+- **Dívida e organização do dinheiro:** como sair da dívida, como organizar as finanças, como controlar gastos, salário acaba antes do mês o que fazer. Sem promessa de renda.
+- **Foco no trabalho:** como ter foco no trabalho, como se concentrar no trabalho, falta de foco no trabalho o que fazer.
+- **Foco nos estudos:** como ter foco nos estudos, como estudar sem distração, como estudar todo dia.
+- **Disciplina no treino:** como manter disciplina no treino, como não faltar na academia, falta de vontade de treinar o que fazer.
+- **Preguiça e falta de vontade:** como vencer a preguiça, falta de vontade de fazer as coisas, sem ânimo para nada o que fazer.
+- **Autossabotagem:** o que é autossabotagem, como parar de se sabotar, por que eu me saboto.
+- **Comparação nas redes sociais:** como parar de se comparar, comparação nas redes sociais, por que me comparo com os outros.
+- **Organização do dia e da semana:** como organizar o dia, como organizar a semana, como organizar a vida, como planejar o dia.
+- **Começar do zero e recomeço prático:** como começar do zero, como recomeçar a vida, como voltar a começar depois de parar.
+- **Dizer não e limites:** como aprender a dizer não, como dizer não sem culpa, como parar de agradar todo mundo.
+- **Solidão e silêncio produtivo:** como lidar com a solidão, como aproveitar ficar sozinho, silêncio produtivo como usar. Sem repetir o cluster antigo de silêncio pausado: o ângulo é tempo sozinho para construir, não o discurso antigo.
+- **Ansiedade leve do dia a dia:** ansiedade no dia a dia o que fazer, mente acelerada como acalmar, como diminuir a preocupação constante. Só comportamento e rotina, sem diagnóstico nem tratamento, e sem substituir ajuda profissional quando a pessoa precisar.
+- **Renda no digital com pé no chão:** como começar a renda extra online, habilidade digital para começar do zero, renda no digital por onde começar. Habilidade, constância e execução, sem promessa de ganho.
+
+Regras que continuam valendo com o banco novo: focado na dor sempre, pelo menos 6 de cada 10 de dor prática mirando 10 de 10 com tema livre, tema pausado e tema saturado reprovam, título gêmeo e corpo gêmeo reprovam, teto de águia no título, pergunta ou como na maioria dos títulos, formato girado, mínimo de 2.000 palavras, zero travessão e bloco antigo de venda fora do corpo. Os pools de manhã, tarde e noite do gerador só contêm temas do banco, e a lista de reserva também sai do banco passando pela mesma trava.
 
 ## Tamanho
 
@@ -65,7 +92,7 @@ A auditoria do gerador reprova e regenera artigo com qualquer um destes itens:
 - Título gêmeo de artigo existente: metade ou mais das palavras fortes do título menor compartilhadas, com pelo menos 3 além de águia, plural e sinônimo normalizados.
 - Texto gêmeo de artigo existente: similaridade de corpo TF-IDF de 0,35 ou mais com qualquer artigo publicado, redirecionado inclusive.
 - Tema com 15 ou mais artigos já publicados, contando qualquer menção no título.
-- Artigo não prático quebrando a cota de pelo menos 6 práticos em cada 10.
+- Artigo não prático quebrando a cota de pelo menos 6 práticos em cada 10. Na seleção, pool e reserva só têm tema do banco de dor, mirando 10 de 10 com tema livre.
 - Título com águia acima do teto de 2 em cada 10, ou começando com A Águia acima do teto de 1 em cada 10.
 - H1 no corpo, `####`, subtítulo vazio ou subtítulo seguido de outro subtítulo sem texto.
 - Placeholder, vazamento de instrução de geração, chamada comercial no corpo ou o bloco antigo de venda "O Ponto de Partida Está Aqui".
