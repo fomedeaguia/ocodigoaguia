@@ -126,3 +126,15 @@ Exemplos, título de marca antigo contra título buscável e clicável novo:
 | Treino | A Coragem de Subir: Foco que Transforma | Como manter disciplina no treino nos dias sem vontade |
 
 Fontes da pesquisa: documentação do Google sobre como influenciar links de título, https://developers.google.com/search/docs/appearance/title-link?hl=pt-br, e documentação do Google sobre snippets e meta description, que pede descrição única, específica e fiel à página. Faixa de caracteres, dor no começo e exemplos são prática nossa a partir dessa documentação e do corte no celular, não número oficial do Google. Sem promessa de posição, clique ou venda.
+
+## Artigo novo otimizado sem exceção, fechamento de brechas em 02/jan/2027
+
+Ordem do Fome: novos artigos todos otimizados, títulos de dor pesquisáveis e nada de artigo duplicável gêmeo. Auditoria do gerador fechou as brechas abaixo, todas reprovação com regeneração em todo ciclo, inclusive reserva e fallback:
+
+- **Links internos garantidos:** todo artigo novo sai com pelo menos 2 links contextuais para pilares indexáveis do tema. O gerador seleciona 2 a 3 pilares validados na fonte, existe, não está redirecionado e tem corpo completo, entrega os links prontos no prompt e a auditoria reprova link para página redirecionada, link quebrado, link para o próprio artigo ou menos de 2 links válidos. A lista de redirecionados é lida de `src/lib/seo.ts`, fonte única.
+- **Slug conferido:** slug novo que colide com slug existente ou com slug redirecionado reprova na auditoria e regenera. Sem título de dor não nasce artigo: o título de marca de reserva saiu do código, título vazio reprova.
+- **Resumo com dor:** resumo entre 80 e 165 caracteres, com palavra de dor pesquisável, reforçando a dor do título com outras palavras, sem clickbait. Resumo genérico, igual ao título ou sem dor reprova.
+- **Corpo completo:** mínimo de 2.000 palavras, teto de 3.000, ideal de 2.200 a 2.600. Exemplo prático hipotético nomeado e passo executável hoje sem comprar são obrigatórios em todo formato. Promessa de resultado, dinheiro ou cura e depoimento ou aluno citado reprovam também no corpo. Perguntas frequentes só com 3 a 5 perguntas reais.
+- **Número no título:** qualquer número prometido no título precisa existir no corpo, igual a prazo, checklist, plano de 7 dias e passo a passo.
+- **Tema saturado pelo título:** a trava de 15 ou mais artigos vale para o tema selecionado e para o tema que o título realmente anuncia. Título que desvia para tema saturado reprova mesmo se a seleção era de dor livre.
+- **Trava antigêmeo em todo caminho:** título gêmeo reprova, corpo com similaridade TF-IDF de 0,35 ou mais reprova mesmo com título novo, plural e sinônimo normalizados, tema pausado e saturado reprovam, pool, reserva e fallback só com tema do banco de dor livre, sem tema livre o gerador não publica naquele dia. Auditoria roda em todo ciclo de regeneração, até 15 ciclos, e falha de checagem nunca vira publicação mesmo assim. Limite honesto: nenhuma trava garante zero gêmeo para sempre, garantia absoluta seria promessa falsa. O que existe é trava automática testada contra o blog inteiro, incluindo redirecionados.
