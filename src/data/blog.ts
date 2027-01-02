@@ -2012,8 +2012,8 @@ Não prometa a si mesmo nunca mais se importar com a opinião de ninguém, porqu
   {
     id: "atencao-o-recurso-mais-valioso-da-vida",
     slug: "atencao-o-recurso-mais-valioso-da-vida",
-    title: "Atenção: O Recurso Mais Valioso da Vida",
-    excerpt: "A atenção é o recurso mais valioso da vida. Neste artigo, a Mentalidade de Águia explora como ela molda identidade, propósito e transformação pessoal.",
+    title: "Celular roubando seu foco? Como retomar a atenção",
+    excerpt: "Você abre o celular por um minuto e perde a manhã inteira. Entenda por que a atenção vaza e como proteger a primeira hora do dia.",
     date: "2026-12-20",
     readingTime: 13,
     category: "Liberdade e Identidade",
@@ -2533,8 +2533,8 @@ A águia não sobe porque o céu ficou fácil. Ela sobe porque, lá de cima, a v
   {
     id: "a-aguia-e-a-arte-de-escolher-a-abundancia",
     slug: "a-aguia-e-a-arte-de-escolher-a-abundancia",
-    title: "Como fazer escolhas que constroem a vida que você quer",
-    excerpt: "Cada escolha comum aproxima ou afasta você da vida que deseja. Veja como decidir com precisão, repetir o mecanismo certo e transformar escolha diária em direção.",
+    title: "Dinheiro e escolhas: como decidir sem viver no improviso",
+    excerpt: "A fatura vence, o cansaço aperta e a vida é decidida no improviso. Veja como trocar escolha automática por direção repetível.",
     date: "2026-12-17",
     readingTime: 13,
     category: "Prosperidade",
@@ -2998,8 +2998,8 @@ A Mentalidade de Águia nos ensina que a prosperidade não é um golpe de sorte,
   {
     id: "a-tempestade-que-ensina-a-voar",
     slug: "a-tempestade-que-ensina-a-voar",
-    title: "A Tempestade que Ensina a Voar",
-    excerpt: "Adversidade não é obstáculo, é corrente ascendente. A águia não foge da tempestade; ela a usa para ganhar altitude sem gastar as asas.",
+    title: "Urgência o dia todo: como parar de reagir a tudo",
+    excerpt: "Cobrança, notícia e mensagem antes do café fazem você reagir a tudo. Aprenda a proteger foco e tempo numa fase difícil.",
     date: "2026-12-14",
     readingTime: 14,
     category: "Prosperidade",
@@ -3690,8 +3690,8 @@ A praia continuará cheia amanhã, com manchete nova, polêmica nova e migalha n
   {
     id: "mentalidade-de-agua-prosperidade-na-adversidade",
     slug: "mentalidade-de-aguia-prosperidade-na-adversidade",
-    title: "Mentalidade de Águia: prosperidade na adversidade",
-    excerpt: "Como a adversidade pode transformar a visão sobre prosperidade e finanças, usando a metáfora da águia para fortalecer decisões e construir uma nova mentalidade.",
+    title: "Dívida e medo: como reorganizar o dinheiro na crise",
+    excerpt: "Dívida, medo e dinheiro curto geram pânico na crise. Veja como recuperar margem, renegociar contas e reconstruir com direção.",
     date: "2026-12-11",
     readingTime: 15,
     category: "Mentalidade de Águia",
@@ -3841,8 +3841,8 @@ Escolha uma frente para os próximos sete dias e proteja esse horário como comp
   {
     id: "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir",
     slug: "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir",
-    title: "Como parar de pedir permissão para viver a sua vida",
-    excerpt: "Você sabe o que precisa fazer, mas espera um aval que nunca vem. Veja como decidir sem pedir licença, sustentar a escolha e parar de viver para a plateia.",
+    title: "Aprovação dos outros: como decidir sem pedir permissão",
+    excerpt: "Aprovação dos outros trava sua decisão e você espera permissão para agir. Veja como ouvir conselho sem entregar sua escolha.",
     date: "2026-12-10",
     readingTime: 15,
     category: "Prosperidade",
@@ -4120,8 +4120,8 @@ A mentalidade de águia não é código mágico. É convite à responsabilidade 
   {
     id: "visao-de-longo-prazo-a-liberdade-da-aguia",
     slug: "visao-de-longo-prazo-a-liberdade-da-aguia",
-    title: "Visão de Longo Prazo: A Liberdade da Águia",
-    excerpt: "Descubra como a autonomia e a responsabilidade moldam uma visão de futuro poderosa, inspirada na liberdade da águia.",
+    title: "Tempo e futuro: como sair do curto prazo na rotina",
+    excerpt: "Contas e urgências empurram seu futuro para depois. Veja como transformar horizonte distante em entrega visível nesta semana.",
     date: "2026-12-09",
     readingTime: 13,
     category: "Mentalidade de Águia",
@@ -4681,8 +4681,8 @@ A águia da vida não é a que voa sem rumo só porque pode. É a que escolhe o 
   {
     id: "a-mentalidade-de-agua-o-poder-do-silencio-na-busca-do-foco",
     slug: "a-mentalidade-de-aguia-o-poder-do-silencio-na-busca-do-foco",
-    title: "A Mentalidade de Águia: O Poder do Silêncio na Busca do Foco",
-    excerpt: "A Mentalidade de Águia ensina que o silêncio não é ausência de ação, mas o primeiro passo para proteger a atenção e construir uma vida com clareza e propósito.",
+    title: "Celular ao acordar: como proteger seu foco cedo",
+    excerpt: "Você acorda e o celular decide seu humor antes do café. Crie um bloco de silêncio para recuperar atenção e clareza.",
     date: "2026-12-08",
     readingTime: 14,
     category: "Visão e Propósito",
@@ -6290,8 +6290,8 @@ Você não precisa odiar de onde veio para sair do padrão que te prende. Precis
   {
     id: "da-nevoa-ao-cume-transformando-desejos-vagos-em-objetivos-concretos",
     slug: "da-nevoa-ao-cume-transformando-desejos-vagos-em-objetivos-concretos",
-    title: "Como transformar um desejo vago em uma meta concreta",
-    excerpt: "Desejo vago não sustenta uma terça-feira. Veja como transformar vontade difusa em meta com alvo, prazo e próximo passo que cabe na sua rotina real.",
+    title: "Como organizar uma meta vaga em passos concretos",
+    excerpt: "Quero mudar não diz o que fazer segunda às sete. Transforme desejo vago em alvo, prazo e próximo passo que cabe na rotina.",
     date: "2026-12-02",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -6564,8 +6564,8 @@ O silêncio entra como ferramenta, não como fuga. Janelas curtas sem entrada no
   {
     id: "a-altura-da-escolha-decidir-hoje-pelo-amanha",
     slug: "a-altura-da-escolha-decidir-hoje-pelo-amanha",
-    title: "Como decidir hoje pensando no futuro que você quer",
-    excerpt: "Cada escolha de hoje constrói ou cobra o amanhã. Veja como decidir com altura, pesar o custo de só reagir e transformar decisão diária em direção de vida.",
+    title: "Urgência e futuro: como pesar custo antes de agir",
+    excerpt: "Urgência constante rouba seu futuro quando você age no impulso. Veja como pesar custo e critério antes de decidir.",
     date: "2026-12-01",
     readingTime: 13,
     category: "Prosperidade",
@@ -10691,8 +10691,8 @@ O voo silencioso não pede perfeição, pede fidelidade. Levante antes das descu
   {
     id: "a-liberdade-que-cansa-quando-voar-sem-destino-vira-dispersao",
     slug: "a-liberdade-que-cansa-quando-voar-sem-destino-vira-dispersao",
-    title: "A Liberdade Que Cansa: Quando Voar Sem Destino Vira Dispersão",
-    excerpt: "Liberdade não é ausência de limites, mas responsabilidade por escolhas. Sem direção, até o voo mais amplo se perde em dispersão.",
+    title: "Foco e organização: como parar de começar tudo",
+    excerpt: "Foco dividido e organização fraca fazem você começar tudo e terminar cansado. Veja como escolher destino e sustentar prioridade.",
     date: "2026-11-16",
     readingTime: 14,
     category: "Filosofia",
@@ -11740,8 +11740,8 @@ Um dia você vai olhar para trás e perceber que não houve um momento único de
   {
     id: "o-ambiente-molda-suas-decisoes-antes-de-voce-perceber",
     slug: "o-ambiente-molda-suas-decisoes-antes-de-voce-perceber",
-    title: "Como o ambiente molda suas decisões antes de você perceber",
-    excerpt: "Suas escolhas raramente são só suas. Veja como o lugar onde você vive e as pessoas ao redor desenham decisões que erguem ou destroem o seu futuro.",
+    title: "Rotina e ambiente: como parar de repetir escolhas",
+    excerpt: "Sua rotina e seu ambiente repetem escolhas que baixam seu teto. Veja como mudar mesa, conversas e influências com critério.",
     date: "2026-11-13",
     readingTime: 15,
     category: "Autoconhecimento",
@@ -12025,8 +12025,8 @@ Então responda com sinceridade antes de fechar esta página e voltar para a mes
   {
     id: "liberdade-como-responsabilidade-de-escolha",
     slug: "liberdade-como-responsabilidade-de-escolha",
-    title: "Liberdade como Responsabilidade de Escolha",
-    excerpt: "A liberdade surge quando assumimos total responsabilidade pelas nossas escolhas, usando o arquétipo da águia para transcender o medo e voar com propósito.",
+    title: "Rotina no piloto automático: como voltar a escolher",
+    excerpt: "Sua rotina decide por você e o dia termina sem escolha sua? Veja como retomar o comando com critério, custo assumido e uma decisão por vez.",
     date: "2026-11-10",
     readingTime: 13,
     category: "Autoconhecimento",
@@ -13218,16 +13218,17 @@ Talvez você esteja lendo isso e sentindo um incômodo surdo no peito. Um reconh
   {
     id: "a-identidade-da-aguia-capacidade-de-sustentar-uma-nova-realidade",
     slug: "a-identidade-da-aguia-capacidade-de-sustentar-uma-nova-realidade",
-    title: "Como sustentar uma mudança de vida sem voltar ao antigo",
-    excerpt: "Exploramos a diferença entre desejar uma vida nova e tornar-se o tipo de pessoa capaz de construí-la, usando a águia como arquétipo de visão e disciplina.",
+    title: "Constância: como sustentar uma mudança sem voltar",
+    excerpt: "Você começa bem, mas volta ao antigo quando a vontade cai. Veja como construir identidade, agenda e constância para sustentar mudança.",
     date: "2026-11-06",
     readingTime: 10,
     category: "Transformação",
     coverImage: "https://images.unsplash.com/photo-1786372546562-9e87ae635ef4?w=1200&q=85&fit=crop&auto=format",
     tags: ["identidade", "autoconhecimento", "propósito"],
     featured: false,
-    content: `## A Perspectiva Do Voo Alto
-Há uma diferença silenciosa, quase imperceptível para o olho não treinado, entre admirar a altitude de uma águia e compreender o que lhe permite chegar até lá. Não se trata apenas de asas poderosas ou de um céu sem nuvens. A águia voa alto porque construiu, ao longo de anos, uma relação íntima com o vento, com a visão aguçada e com a disposição de ficar sozinha nas camadas mais raras do ar. Quando olhamos para nossas próprias aspirações, muitas vezes desejamos o resultado, a liberdade, a realização, a nova realidade, sem querer encarar o processo que a torna sustentável. Queremos o voo, mas resistimos ao treinamento do voo. Essa resistência não vem da falta de desejo, mas da falta de preparo identitário. Uma realidade nova exige um novo tipo de pessoa para habitá-la. Se permanecemos os mesmos, a realidade nova esvaziase, colapsa ou nos afasta. A mentalidade de águia nos convida a olhar não apenas para o horizonte, mas para o tipo de olhar que faz o horizonte existir.
+    content: `## Constância quando a empolgação acaba
+
+Na primeira semana, você acorda cedo, treina, estuda e organiza a agenda. Na terceira, o trabalho aperta, o sono falha e a vontade some. A mudança não quebra por falta de sonho. Ela quebra porque a identidade antiga ainda comanda os dias comuns, justamente quando ninguém está aplaudindo.
 
 A primeira transformação necessária é a mudança de foco do resultado para a identidade. Muitas pessoas vivem no modo "quero", repetindo como um mantra desejos que permanecem inertes porque a estrutura interna não foi reconfigurada. A águia não deseja voar; ela é construída para voar. Cada pena, cada curva asa, cada movimento de respiração está alinhado à altitude que escolhe habitualmente. Quando nos fixamos apenas no desejo, corremos o risco de nos tornarmos colecionadores de sonhos não realizados, acumulando intenções como troféus empoeirados. O caminho da águia nos ensina que a mudança sustentável começa quando deixamos de perseguir a vida que queremos e começamos a nos tornar a pessoa capaz de sustenta-la. Essa mudança de foco é profunda, silenciosa e, acima de tudo, radical.
 
@@ -13271,6 +13272,10 @@ O tempo mostra quem está construindo e quem só está reagindo. Reagir é viver
 Também existe o momento decisivo, aquele em que o medo pede para você voltar ao ninho antigo. Nessa hora, coragem não é sentir confiança. É dar o passo previsto mesmo com a mão tremendo, porque identidade nova se prova na escolha feita sob pressão, não no discurso bonito.
 
 Hoje, escolha uma frente principal e coloque no papel o que fica fora dela nesta semana. Depois, bloqueie um horário curto para avançar nela antes de abrir mensagens. Repetir esse gesto simples ensina sua mente que direção vale mais que movimento, e que futuro se sustenta com agenda protegida.
+
+Constância não nasce de empolgação. Ela aparece quando identidade, agenda e ambiente apontam para o mesmo lugar, como mostram [disciplina acima da motivação](/blog/disciplina-supera-motivacao) e uma [rotina produtiva sem viver cansado](/blog/rotina-de-alta-performance). Comece com um bloco curto, repetível e protegido, e registre o cumprimento sem negociar consigo no fim do dia.
+
+Para hoje, escolha uma única frente e escreva o que fica fora dela nesta semana. Bloqueie trinta minutos antes de abrir mensagens, deixe o material separado na noite anterior e marque no papel se cumpriu ou não. Se falhar, reduza o tamanho do passo no dia seguinte, sem abandonar a direção. Constância se constrói ajustando a carga, não esperando a vontade voltar para recomeçar do zero toda segunda-feira. No domingo, revise a semana com honestidade: quantos blocos você protegeu, onde negociou consigo e qual ajuste pequeno entra na próxima semana. Não troque de plano a cada tropeço. Identidade nova se prova repetindo a mesma direção em dias comuns, com registro simples e correção rápida, até o comportamento deixar de depender de empolgação para acontecer.
 `,
   },
 
@@ -14279,15 +14284,17 @@ Organizar dias isolados ajuda, mas é a revisão semanal que impede a urgência 
   {
     id: "a-aguia-e-o-espelho-aprovacao-social-ofusca-a-autenticidade",
     slug: "a-aguia-e-o-espelho-aprovacao-social-ofusca-a-autenticidade",
-    title: "A Águia e o Espelho: Aprovação Social Ofusca a Autenticidade",
-    excerpt: "Quando buscamos incessantemente a validação alheia, deixamos de ver o próprio voo. A história da águia nos convida a refletir sobre os ambientes que nos moldam.",
+    title: "Aprovação social: como parar de viver para o espelho",
+    excerpt: "Aprovação social faz você mudar roupa, opinião e plano para ser aceito. Veja como parar de viver para o espelho.",
     date: "2026-11-01",
     readingTime: 14,
     category: "Autoconhecimento",
     coverImage: "https://images.unsplash.com/photo-1768113802229-28b1cb989152?w=1200&q=85&fit=crop&auto=format",
     tags: ["aprovação social", "autenticidade", "liberdade"],
     featured: false,
-    content: `## 1. O Chamado do Céu: A Visão da Águia Sobre o Espelho Social
+    content: `## Aprovação social: o espelho que decide por você
+
+Você escolhe a roupa pensando na foto, muda a opinião conforme a sala e esconde um projeto por medo de comentário. Nada disso parece grave isolado. Somado por meses, vira uma vida editada para caber no olhar dos outros, enquanto a sua vontade fica esperando uma permissão que nunca vem assinada.
 
 A águia plana no alto, observando o terreno com uma clareza que só quem está acima pode ter. No alto, o mundo parece diferente; as multidões abaixo parecem pontos, e não vozes. Quando olhamos para o chão, buscamos frequentemente a aprovação daqueles que vemos como inferiores, como se a sua perspectiva pudesse definir a nossa. Esta busca por validação externa é um espelho que reflete não quem somos, mas quem pensamos que os outros querem que sejamos. A águia, no entanto, não se preocupa com os olhos que a observam; ela se preocupa com o vento e com a vastidão abaixo. Ao observarmos a nossa própria vida através da lente da águia, começamos a perceber que a nossa necessidade de aprovação pode ser um véu que bloqueia a nossa verdadeira visão.
 
@@ -14355,6 +14362,8 @@ Quem constrói futuro aceita um desconforto diferente. Talvez a rotina pareça s
 Faça um teste simples antes de decidir: se ninguém fosse ver, comentar ou aplaudir, você ainda faria isso do mesmo jeito? Se a resposta for não, pause. Talvez o desejo seja só do ego pedindo espelho, enquanto a sua vida real pede outra direção.
 
 Tempo bem usado raramente faz barulho. Ele aparece na habilidade treinada em silêncio, na dívida evitada e no limite dito sem plateia. Quem troca reação por construção deixa de viver refém do espelho e começa a reconhecer o próprio voo sem precisar de confirmação.
+
+Se o espelho ainda manda nas suas decisões, continue por [como decidir sem pedir permissão](/blog/o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir) e observe também [como o ambiente molda seus hábitos](/blog/o-ambiente-molda-suas-decisoes-antes-de-voce-perceber).
 `,
   },
 
@@ -14533,8 +14542,8 @@ No final das contas, a atenção é o espelho onde se reflete nossa realidade. A
   {
     id: "o-ciclo-da-renovacao-a-arte-de-recomecar-apos-o-fracasso",
     slug: "o-ciclo-da-renovacao-a-arte-de-recomecar-apos-o-fracasso",
-    title: "O que fazer depois que um plano dá errado",
-    excerpt: "Quando um plano dá errado, o risco é repetir o mesmo padrão. Veja um diagnóstico simples e um plano de 7 dias para recomeçar pequeno.",
+    title: "Recomeço após fracasso: o que fazer sem repetir o erro",
+    excerpt: "Um plano deu errado e a vontade é repetir igual ou desistir. Faça diagnóstico, reduza o tamanho e recomece com limite claro.",
     date: "2026-10-31",
     readingTime: 12,
     category: "Liderança",
@@ -15241,8 +15250,8 @@ Comece hoje com o caderno: entrada, conta, vencimento, gasto fixo, gasto variáv
   {
     id: "liberdade-escolha-responsavel-e-autonomia",
     slug: "liberdade-escolha-responsavel-e-autonomia",
-    title: "Liberdade com autonomia: como decidir sem pedir permissão",
-    excerpt: "Você pede permissão para decidir e chama isso de cautela? Veja a diferença entre liberdade sem responsabilidade e autonomia com disciplina.",
+    title: "Dizer não sem culpa: como decidir por você",
+    excerpt: "Na mesa da família, sua decisão morre antes de nascer. Veja como dizer não, arcar com a escolha e sustentar autonomia com rotina.",
     date: "2026-10-28",
     readingTime: 12,
     category: "Liberdade e Identidade",
@@ -16617,8 +16626,8 @@ Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um d
   {
     id: "a-aguia-e-a-armadilha-da-comparacao",
     slug: "a-aguia-e-a-armadilha-da-comparacao",
-    title: "A Águia e a Armadilha da Comparação",
-    excerpt: "Comparar sua jornada financeira com a dos outros cega a visão. Aprenda a enxergar prosperidade com a clareza da águia.",
+    title: "Comparação no celular: como voltar para sua régua",
+    excerpt: "Comparação no celular faz sua vida parecer pouco diante do feed alheio. Veja como voltar para sua régua e seu ritmo.",
     date: "2026-10-21",
     readingTime: 6,
     category: "Mentalidade de Águia",
@@ -16665,14 +16674,8 @@ Esse é o ponto onde a **prosperidade** deixa de ser uma promessa distante e se 
 
 Quando você finalmente para de comparar, o mundo não fica menor. Ele fica maior, porque passa a ser visto pelos seus próprios olhos. E aí, sim, você pode enxergar sua vida de uma maneira diferente e começar a construir algo maior. Não amanhã. Não quando tiver o que o outro tem. Agora, com o que você é, com o que tem e com a coragem de voar na sua própria altitude.
 
-
----
-
-## O Ponto de Partida Está Aqui
-
-Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade, não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
-
----`,
+Hoje, antes de abrir a rede social, escreva sua próxima entrega e o horário dela. Depois que cumprir, compare só com o seu registro de ontem. Para aprofundar, veja [o preço de comparar sua trajetória](/blog/o-preco-invisivel-de-comparar-sua-trajetoria-com-a-dos-outros) e volte para a sua própria régua.
+`,
   },
 
   {
@@ -16819,15 +16822,17 @@ A águia nos ensina que a verdadeira liberdade nasce da capacidade de escolher o
   {
     id: "a-aguia-e-o-silencio-quando-o-ruido-cesa",
     slug: "a-aguia-e-o-silencio-quando-o-ruido-cesa",
-    title: "A Águia e o Silêncio: Quando o Ruído Cesa",
-    excerpt: "Em meio ao excesso de vozes, o silêncio devolve clareza, revela prioridades e mostra quais escolhas realmente pertencem a você.",
+    title: "Excesso de informação: como recuperar foco e clareza",
+    excerpt: "Excesso de informação rouba foco e clareza o dia inteiro. Veja como baixar o ruído, proteger atenção e voltar a decidir.",
     date: "2026-10-19",
     readingTime: 12,
     category: "Autoconhecimento",
     coverImage: "https://images.unsplash.com/photo-1560962188-d3f91953078d?w=1200&q=85&fit=crop&auto=format",
     tags: ["silêncio", "clareza mental", "foco"],
     featured: false,
-    content: `## O ruído que se disfarça de rotina
+    content: `## Excesso de informação não é progresso
+
+Você passa o dia respondendo mensagem, apagando incêndio e pulando de aba em aba. À noite, o corpo está cansado, a cabeça está cheia e a tarefa importante continua no mesmo lugar. Movimento não é progresso quando cada urgência alheia decide a ordem do seu dia.
 
 Existe uma diferença entre movimento e progresso. Uma agenda cheia, uma conversations que nunca terminam, mensagens que exigem resposta imediata e的意见 que chegam sem serem pedidos podem dar a impressão de que a vida está acontecendo. Mas, muitas vezes, o que realmente acontece é apenas ruído occupy space. O tempo passa, as tarefas se acumulam e, no fim do dia, surge uma sensação estranha: fiz tanta coisa, porém nada mudou.
 
@@ -16920,19 +16925,14 @@ The next altitude will not be reached by adding more noise to your life. It will
 Perhaps you have been living a life you never stopped to question. The silence does not punish that realization. It offers you something more valuable: the possibility of choosing what comes next.
 
 
----
-
-## O Ponto de Partida Está Aqui
-
-Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade, não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
-
----
 
 ## Afastar o ruído é uma decisão de ambiente
 
 Silêncio não aparece porque o mundo ficou quieto. Ele aparece quando você muda o ambiente que produz ruído: notificação desligada, celular fora do alcance, porta fechada, horário protegido. Esperar o dia perfeito para pensar com clareza é entregar a clareza ao acaso.
 
 Comece pequeno e concreto. Escolha um bloco do dia sem tela e sem conversa, nem que sejam vinte minutos, e trate esse bloco como compromisso. A mente que tem um lugar diário de silêncio para de procurar fuga no barulho.
+
+Para transformar silêncio em foco diário, veja [como proteger sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) e ajuste o ambiente que produz ruído antes de culpar sua força de vontade.
 `,
   },
 
@@ -20491,15 +20491,17 @@ Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um d
   {
     id: "a-atencao-e-a-primeira-forma-de-liberdade",
     slug: "a-atencao-e-a-primeira-forma-de-liberdade",
-    title: "A atenção é a primeira forma de liberdade",
-    excerpt: "A liberdade não nasce apenas das escolhas que fazemos, mas da atenção que determina quais escolhas conseguem nos alcançar.",
+    title: "Foco roubado: como escolher onde sua mente fica",
+    excerpt: "Pequenos desvios roubam seu foco e decidem por você. Veja como escolher onde sua mente fica e recuperar seu rumo.",
     date: "2026-09-23",
     readingTime: 12,
     category: "Liberdade e Identidade",
     coverImage: "https://images.unsplash.com/photo-1714196543225-accf8ea205a8?w=1200&q=85&fit=crop&auto=format",
     tags: ["atenção", "foco", "presença"],
     featured: false,
-    content: `## O recurso invisível que conduz uma vida
+    content: `## Foco roubado em pedaços pequenos
+
+Você senta para trabalhar e, antes da primeira tarefa, já respondeu três mensagens, viu uma notícia e comparou sua vida com a de um desconhecido. O dia não foi tomado de uma vez. Ele foi ocupado por desvios pequenos, até sua atenção pertencer a todo mundo, menos a você.
 
 A vida não é tomada de uma vez. Ela é ocupada por pequenos desvios, pensamentos repetidos, conversas esquecidas, desejos emprestados e urgências que nunca pertenceram a ninguém em particular. Antes que uma decisão mude o rumo dos dias, alguma coisa já havia conquistado o lugar mais íntimo do ser humano: o ponto para onde a mente olha.
 
@@ -20633,7 +20635,10 @@ E talvez essa seja a pergunta que nenhuma agenda conseguirá evitar para sempre:
 
 A águia permanece livre não porque o mundo abaixo parou de se mover, mas porque aprendeu a não entregar sua direção a cada movimento.
 
-A mesma liberdade espera no ponto exato em que você recupera o olhar, e descobre que, por muito tempo, talvez tenha vivido uma vida que nunca parou para questionar.`,
+A mesma liberdade espera no ponto exato em que você recupera o olhar, e descobre que, por muito tempo, talvez tenha vivido uma vida que nunca parou para questionar.
+
+Hoje, escolha uma hora e trate sua atenção como recurso: celular longe, uma tarefa principal e nenhuma aba aberta por impulso. Depois, aprofunde em [atenção como recurso valioso](/blog/atencao-o-recurso-mais-valioso-da-vida) e em [como proteger sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade).
+`,
   },
 
   {
@@ -22917,15 +22922,17 @@ A sua vida pode ser diferente. Mas a primeira mudança não acontece lá fora. E
   {
     id: "a-aguia-decide-lideranca-e-responsabilidade-pelas-proprias-escolhas",
     slug: "a-aguia-decide-lideranca-e-responsabilidade-pelas-proprias-escolhas",
-    title: "A Águia Decide: Liderança e Responsabilidade pelas Próprias Escolhas",
-    excerpt: "A vida não acontece com você. Ela é construída por cada decisão que você toma, ou deixa de tomar. Descubra por que esperar é a escolha mais perigosa.",
+    title: "Medo de decidir: como assumir a própria vida hoje",
+    excerpt: "Você espera o momento certo e a vida continua passando. Veja como decidir com medo, assumir custo e liderar suas escolhas.",
     date: "2026-08-23",
     readingTime: 10,
     category: "Transformação",
     coverImage: "https://images.unsplash.com/photo-1649014047712-7c80b732954a?w=1200&q=85&fit=crop&auto=format",
     tags: ["liderança", "responsabilidade", "visão estratégica"],
     featured: false,
-    content: `---
+    content: `Você adia uma conversa, um exame, uma proposta e uma mudança de rota esperando o medo passar. O calendário anda, a conta vence e a oportunidade muda de endereço. Esperar parece prudência, mas muitas vezes é só uma decisão disfarçada: deixar o tempo escolher por você e pagar o preço depois.
+
+Hoje, pegue uma decisão adiada e escreva três linhas: o que você quer, qual é o custo de agir e qual é o custo de continuar esperando. Depois marque o primeiro passo com dia e hora. Liderança pessoal começa quando a escolha sai da cabeça e entra na agenda, mesmo com a mão tremendo e sem garantia de aplauso.
 
 Existe uma mentira silenciosa que atravessa gerações e se instala na vida de quase todo mundo: a ideia de que, em algum momento, as coisas vão se resolver sozinhas. Que o tempo vai consertar o que ficou mal feito. Que a oportunidade certa vai aparecer quando menos se espera. Que a vida, de alguma forma, vai cuidar do seu destino.
 
@@ -23015,14 +23022,8 @@ A águia não olha para trás e lamenta a distância que já percorreu. Ela olha
 
 Porque a sua vida não é definida pelo que aconteceu com você. Ela é definida pelo que você decide fazer com o que aconteceu. E essa decisão, essa liderança, é sua. Ninguém pode tomá-la por você.
 
-
----
-
-## O Ponto de Partida Está Aqui
-
-Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade, não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
-
----`,
+Assumir a própria vida não é decidir tudo de uma vez. É parar de terceirizar a próxima escolha e sustentar o custo dela com critério, como em [rotina no piloto automático](/blog/liberdade-como-responsabilidade-de-escolha) e [disciplina acima da motivação](/blog/disciplina-supera-motivacao).
+`,
   },
 
   {
@@ -23262,8 +23263,8 @@ Não escolha por sua força só depois de validada. Escolher a sua direção é 
   {
     id: "a-escolha-que-define-voce",
     slug: "a-escolha-que-define-voce",
-    title: "A Escolha Que Define Você",
-    excerpt: "Enquanto você espera o medo passar, a vida continua passando. Cada escolha aproxima ou distancia você da vida que deseja construir.",
+    title: "Medo de escolher: o que fazer antes de recuar",
+    excerpt: "Medo de escolher acelera o coração e você adia a decisão. Veja o que fazer antes de recuar e viver pela metade.",
     date: "2026-08-22",
     readingTime: 12,
     category: "Coragem e Ação",
@@ -23354,14 +23355,8 @@ Não teme escolha que não. Não teme há neutra. A hora ou toda escolha o statu
 
 O medo permanece. É o que ele vai, não que você queira. Mas é possível aprender que a resposta da escolha é: ele não parar, mas agir agora, com o que você tem, no lugar e onde está. A altitude não da minha que é imediata: é a consequência permanente de quem se deixa de se explicar pela inércia e decide a que ele uma águia não passa a vida se perguntando se deveria ter destino quando escolhe voltar ao chão. Aperende cedo que, sem o voo, ela não é ela. A sua vida aguarda a mesma verdade. Você pode deixar que esse medo decida o que você não pode mais deixar de ser por ela. Ou ele pode decidir o que vai se tornar, não pelos médicos, mas pela coragem de cometer escolhas.
 
-
----
-
-## O Ponto de Partida Está Aqui
-
-Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade, não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
-
----`,
+Se o medo costuma travar sua decisão, continue por [como agir mesmo com medo](/blog/coragem-para-agir-apesar-do-medo-a-licao-da-aguia) e escolha um passo pequeno o bastante para caber hoje, sem esperar a coragem chegar primeiro.
+`,
   },
 
   {
@@ -24342,9 +24337,8 @@ Comece pelo mapa, separe a primeira parte da reserva no próximo recebimento e r
   {
     id: "mentalidade-de-aguia",
     slug: "mentalidade-de-aguia",
-    title: "Mentalidade de Águia: Como Parar de Viver no Cercado",
-    excerpt:
-      "A diferença entre quem prospera e quem estagna raramente é talento. É altitude mental. Entenda como treinar a visão de águia no dia a dia.",
+    title: "Foco na agenda: como sair do modo reativo",
+    excerpt: "Foco perdido na agenda deixa você no modo reativo o dia todo. Veja como proteger atenção, revisar a semana e comandar horários.",
     date: "2026-08-12",
     readingTime: 13,
     category: "Mentalidade",
@@ -24761,9 +24755,8 @@ Quem mora na casa, todos os dias, é a disciplina. E é ela que vence, porque co
   {
     id: "primeiros-passos-era-digital",
     slug: "primeiros-passos-era-digital",
-    title: "Renda na Era Digital: Primeiros Passos Sem Fórmula Mágica",
-    excerpt:
-      "Sem fórmula mágica: um caminho realista, passo a passo, para sair do zero, validar uma oferta real e transformar conhecimento em receita consistente.",
+    title: "Trabalho no digital: como começar do zero com oferta",
+    excerpt: "Curso pela metade, ideias no papel e nenhuma oferta no ar. Veja como conversar, validar e vender manual antes de automatizar.",
     date: "2026-07-28",
     readingTime: 13,
     category: "Negocios",
@@ -24950,9 +24943,8 @@ E é assim, passo verificável após passo verificável, que um começo digital 
   {
     id: "rotina-de-alta-performance",
     slug: "rotina-de-alta-performance",
-    title: "Rotina de Alta Performance: O Dia de Quem Constrói Liberdade",
-    excerpt:
-      "Como estruturar o dia em blocos de energia e por que a manhã decide o resultado das outras 16 horas. O sistema prático de quem constrói liberdade real.",
+    title: "Como montar uma rotina produtiva sem viver cansado",
+    excerpt: "Rotina produtiva começa antes do celular roubar sua manhã. Monte blocos de energia e tarefa principal sem viver cansado.",
     date: "2026-07-19",
     readingTime: 13,
     category: "Rotina",
