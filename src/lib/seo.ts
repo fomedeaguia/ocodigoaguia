@@ -51,12 +51,25 @@ export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   // 301 para o pilar e fora de sitemap, RSS e listagens (mapa em
   // docs/seo-mapa-clusters-2026-12-25.md).
   "discipline-the-foundation-of-true-transformation": "disciplina-supera-motivacao",
+  // Fusão de artigos gêmeos em 02/jan/2027: página fraca responde 301 para
+  // o pilar da mesma intenção e sai de sitemap, RSS e listagens.
+  "a-atencao-e-o-recurso-mais-valioso-da-sua-vida": "atencao-o-recurso-mais-valioso-da-vida",
+  "atencao-o-recurso-mais-valioso-forjado-pela-adversidade":
+    "atencao-o-recurso-mais-valioso-da-vida",
+  "o-voo-sem-plateia-por-que-a-aguia-nao-pede-permissao-para-subir":
+    "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir",
+  "o-poder-do-silencio-e-o-afastamento-do-ruido":
+    "a-aguia-e-o-silencio-quando-o-ruido-cesa",
 };
 
 // Slugs redirecionados para um pilar: não entram em sitemap, RSS, listagem
 // nem relacionados. A URL antiga responde 301 na rota do artigo.
 export const REDIRECTED_SLUGS = new Set([
   "discipline-the-foundation-of-true-transformation",
+  "a-atencao-e-o-recurso-mais-valioso-da-sua-vida",
+  "atencao-o-recurso-mais-valioso-forjado-pela-adversidade",
+  "o-voo-sem-plateia-por-que-a-aguia-nao-pede-permissao-para-subir",
+  "o-poder-do-silencio-e-o-afastamento-do-ruido",
 ]);
 
 export function isIndexablePost(post: BlogPost): boolean {

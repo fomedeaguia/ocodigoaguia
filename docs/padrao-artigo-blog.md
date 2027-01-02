@@ -1,6 +1,17 @@
 # Padrão de artigo do blog O Código Águia
 
-Padrão aprovado pelo Fome em 01/jan/2027, a partir da amostra de segmentação do artigo pilar de disciplina. Vale para artigo novo do gerador automático e para expansão de artigo antigo em lotes. A trava verificável vive em `.github/scripts/generate_post.py`, na função `auditar_post`, e reprova artigo fora deste padrão nos itens que dá para medir.
+Padrão aprovado pelo Fome em 01/jan/2027, a partir da amostra de segmentação do artigo pilar de disciplina, com a regra anti repetição ordenada pelo Fome em 02/jan/2027. Vale para artigo novo do gerador automático e para expansão de artigo antigo em lotes. A trava verificável vive em `.github/scripts/generate_post.py`, nas funções `auditar_post` e `auditar_anti_repeticao`, e reprova artigo fora deste padrão nos itens que dá para medir.
+
+## Regra anti repetição
+
+- **Tema pausado:** artigo novo de visão, atenção, liberdade, ambiente ou silêncio como tema principal está pausado até os pilares práticos existirem. Reativar qualquer um desses temas só com ordem do Fome depois que os pilares práticos estiverem no ar.
+- **Dor prática primeiro:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável: procrastinação, hábito, constância, rotina, foco com celular, sono, dívida ou organização do dia. São os assuntos que a pessoa digita no Google quando trava.
+- **Teto de águia no título:** no máximo 2 de cada 10 títulos com águia e no máximo 1 de cada 10 começando com A Águia. Águia no título é exceção dentro do teto, nunca o padrão. A metáfora pode aparecer no corpo quando ajuda a enxergar.
+- **Título nasce da busca:** na maioria das vezes pergunta ou começando com como, com as palavras que a pessoa procura. Dor direta sem pergunta e sem como é minoria. Título com até 70 caracteres.
+- **Nada de título gêmeo:** título que compartilha metade ou mais das palavras fortes com artigo já publicado, com pelo menos 3 palavras compartilhadas além de águia, reprova. Palavra forte é palavra de conteúdo do título, fora artigo, preposição, pronome e forma de pergunta como como e quando. Trocar sinônimo do mesmo título não passa: precisa dor, situação ou promessa de leitura diferente.
+- **Tema saturado não repete:** tema principal que já tem 15 ou mais artigos no blog reprova. O próximo artigo aprofunda dor específica com menos artigos publicados.
+- A trava lê títulos, categoria e tags dos artigos existentes de `src/data/blog.ts`, do mesmo jeito que o gerador já lê esse arquivo para a trava de 1 post por dia e para não duplicar slug. Post novo entra no topo de `staticPosts`, então a janela de cota é os 9 artigos mais recentes mais o artigo novo, fechando 10. Artigo prático sempre passa na cota de 6 em 10, mesmo com histórico fraco, para a cota subir sem travar a publicação. Artigo não prático só passa se a janela resultante mantiver pelo menos 6 práticos em 10. Os tetos de águia no título e de A Águia no começo valem na mesma janela.
+- A seleção de tema do gerador já respeita a regra antes de gerar: fora tema pausado, fora tema com 15 ou mais artigos, dor prática forçada enquanto a cota pede, 7 temas práticos em cada lista de 10 por período. A forma do título gira com pergunta ou como na maioria, e águia no título só é permitida no prompt dentro do teto, como exceção. Forma do título e giro de formato são regra de seleção e de prompt: a auditoria avisa título fora do padrão de busca, mas não reprova dor direta isolada, porque maioria só se mede na sequência.
 
 ## Tamanho
 
@@ -12,28 +23,30 @@ Padrão aprovado pelo Fome em 01/jan/2027, a partir da amostra de segmentação 
 
 - Zero travessão, no corpo, no título e no resumo. No lugar, vírgula, ponto ou dois pontos.
 - Texto nunca solto, mas também sem picotar. Parágrafos de 35 a 60 palavras, de 2 a 4 frases, no máximo 80 palavras por parágrafo, separados por linha em branco. Frase de impacto sozinha entra com parcimônia, não como padrão.
-- De 6 a 8 subtítulos fortes `##` por artigo de 2.000 palavras, um a cada 250 a 350 palavras. Subseção `###` só quando a seção passar de cerca de 300 palavras ou tiver subdivisão real. Nunca `####`, nunca H1 no corpo.
+- De 5 a 8 subtítulos fortes `##` por artigo de 2.000 palavras, conforme o formato sorteado. Nenhum trecho acima de 450 palavras sem subtítulo. Subseção `###` só quando a seção tiver subdivisão real. Nunca `####`, nunca H1 no corpo.
 - A leitura respira pelo desenho da página, não por excesso de subtítulo: corpo de 19 px com entrelinha de 1,75, respiro de 22 px entre parágrafos, H2 de 32 px com 60 px de espaço antes, H3 de 23 px com filete dourado. No celular, corpo de 17,5 px, entrelinha de 1,7 e margens laterais de 20 px. Esse desenho vive em `src/styles.css`, na classe `article-body`.
 - O leitor bate o olho e sabe onde está. Subtítulo diz o que aquela parte resolve, não enfeita.
-- Regra e passo a passo em lista numerada. Erros comuns em lista com marcadores ou subseções curtas.
+- Regra e passo a passo, quando o formato pede, em lista numerada. Erros comuns, quando o formato pede, em lista com marcadores ou subseções curtas.
 - Português do Brasil com acentuação correta.
 
-## Desenho do artigo
+## Formato que gira
 
-1. **Abertura curta com cena concreta.** Duas ou três linhas de impacto, cena do cotidiano ligada ao tema, sem bloco solto e sem abertura genérica.
-2. **Problema.** A dor real por trás do tema, nomeada sem rodeio.
-3. **Virada.** A mudança de leitura que destrava o problema.
-4. **Sistema ou aprofundamento.** O mecanismo explicado em seções e subseções, com a metáfora da águia quando ela ajuda a enxergar, nunca como enfeite.
-5. **Exemplo prático.** Cena detalhada e ilustrativa, sem pessoa real, sem depoimento inventado, sem resultado prometido.
-6. **Passo a passo numerado.** De 6 a 8 passos aplicáveis, cada um com o que fazer e por quê.
-7. **Erros comuns.** De 4 a 5 erros reais do tema, com a correção de cada um.
-8. **Perguntas frequentes, só quando o tema pede.** Entra apenas se houver pergunta real de busca ou objeção daquele tema: 3 a 5 perguntas específicas do artigo, cada uma como subtítulo `###` com resposta curta. Nunca pergunta genérica repetida de artigo para artigo. Sem FAQ, o artigo não é reprovado por isso.
-9. **Fechamento.** Plano de hoje ou resumo do caminho, com próximo passo concreto. Conclusão memorável, sem promessa de resultado, renda ou prazo.
+Formato gira a cada artigo. Nem todo artigo tem 8 H2, passo a passo, erros comuns e perguntas frequentes ao mesmo tempo, e nenhuma dessas seções é obrigatória sozinha. Todo artigo tem abertura curta com cena concreta, problema nomeado sem rodeio, virada, desenvolvimento, exemplo prático hipotético sem depoimento inventado e sem resultado prometido, e conclusão com próximo passo concreto. O miolo gira entre formatos como estes:
+
+1. **História e sistema.** Cena, problema, virada, sistema explicado, exemplo prático, plano de hoje e conclusão, sem passo a passo numerado e sem erros comuns como seção.
+2. **Passo a passo.** Cena curta, problema, passo a passo numerado aplicável, exemplo prático, próximo passo e conclusão, sem erros comuns e sem perguntas frequentes.
+3. **Erros comuns.** Cena curta, problema, erros comuns com a correção de cada um, exemplo prático, resumo do caminho e conclusão, sem passo a passo numerado.
+4. **Perguntas frequentes.** Cena curta, problema, sistema explicado, perguntas frequentes reais de busca daquele tema com respostas curtas e conclusão, sem passo a passo numerado e sem erros comuns. Pergunta genérica repetida de artigo para artigo não entra.
+5. **Checklist e plano de 7 dias.** Cena curta, problema, checklist enxuto, plano de 7 dias dia a dia, exemplo prático e conclusão.
+6. **Diagnóstico e regra se então.** Cena curta, diagnóstico com perguntas concretas, virada, regras se então para os travamentos, plano de hoje e conclusão.
+
+O artigo precisa de pelo menos um elemento prático do formato: passo a passo, erros comuns, perguntas frequentes, checklist, plano de hoje, plano de 7 dias, diagnóstico, regra se então ou próximo passo nomeado.
 
 ## Links e oferta
 
 - De 2 a 3 links internos contextuais para artigos relacionados e pilares, no formato `[texto](/blog/slug)`, sem linkar o próprio artigo e sem quebrar link existente.
 - A oferta do ebook não vai no corpo do artigo. O template insere o bloco de oferta no meio do texto e o bloco forte no final, ligados ao tema, com 153 páginas, checklist do dia, plano se-então, R$ 29,90 e garantia de 7 dias.
+- O bloco antigo de venda "O Ponto de Partida Está Aqui" está fora do conteúdo e fora do gerador. Se esse bloco ou qualquer chamada comercial aparecer no corpo, a auditoria reprova pelo nome.
 - Slug, data, imagem e categoria não mudam em expansão de artigo antigo.
 
 ## O que a trava reprova
@@ -42,11 +55,16 @@ A auditoria do gerador reprova e regenera artigo com qualquer um destes itens:
 
 - Menos de 2.000 palavras de corpo.
 - Travessão em título, resumo ou corpo.
-- Menos de 6 ou mais de 8 seções principais `##`.
-- Trecho acima de 350 palavras sem subtítulo.
+- Menos de 5 ou mais de 8 seções principais `##`.
+- Trecho acima de 450 palavras sem subtítulo.
 - Parágrafo acima de 80 palavras ou com mais de 4 frases, fora de lista.
-- Sem seção de passo a passo ou sem seção de erros comuns.
+- Nenhum elemento prático do formato sorteado.
+- Tema principal pausado: visão, atenção, liberdade, ambiente ou silêncio.
+- Título gêmeo de artigo existente: metade ou mais das palavras fortes compartilhadas, com pelo menos 3 além de águia.
+- Tema principal com 15 ou mais artigos já publicados.
+- Artigo não prático quebrando a cota de pelo menos 6 práticos em cada 10.
+- Título com águia acima do teto de 2 em cada 10, ou começando com A Águia acima do teto de 1 em cada 10.
 - H1 no corpo, `####`, subtítulo vazio ou subtítulo seguido de outro subtítulo sem texto.
-- Placeholder, vazamento de instrução de geração ou chamada comercial no corpo.
+- Placeholder, vazamento de instrução de geração, chamada comercial no corpo ou o bloco antigo de venda "O Ponto de Partida Está Aqui".
 
-FAQ ausente não reprova. Exemplo prático, cena concreta e qualidade do texto são conferência editorial de quem produz o lote, porque máquina não mede isso direito.
+Passo a passo ausente não reprova. Erros comuns ausente não reprova. Perguntas frequentes ausente não reprova. Exemplo prático, cena concreta e qualidade do texto são conferência editorial de quem produz o lote, porque máquina não mede isso direito.
