@@ -855,6 +855,130 @@ tags = tags_map.get(image_key, ["disciplina", "hábito", "execução"])
 # Retorna dict com 'aprovado' (bool) e 'erros' (list[str])
 # ──────────────────────────────────────────────────────────────────────────────
 
+
+# Titulo buscavel e clicavel, regra de 02/jan/2027 a partir da
+# documentacao do Google sobre link de titulo: descritivo, conciso,
+# distinto por pagina, sem excesso de palavra-chave, marca curta e
+# titulo principal claro. O Google monta o link de titulo de varias
+# fontes, title, H1, og:title e texto da pagina, e pode reescrever
+# titulo vago, repetido ou que nao reflete o conteudo. A pagina do
+# blog acrescenta " | Blog O Codigo Aguia" ao title, entao o titulo
+# do artigo fica curto para a dor nao cortar no celular.
+TITULO_MIN_CHARS = 28
+TITULO_MAX_CHARS = 62
+TERMOS_DOR_TITULO = [
+    "procrastinacao", "procrastinar", "adiando", "adiar", "constancia",
+    "habito", "rotina", "celular", "notificacao", "notificacoes",
+    "redes sociais", "sono", "dormir", "acordar", "insonia", "divida",
+    "endividado", "contas atrasadas", "cartao de credito", "dinheiro",
+    "treino", "academia", "foco", "concentracao", "disciplina",
+    "preguica", "falta de vontade", "vontade", "ansiedade", "organizacao",
+    "organizar", "agenda", "tarefas", "trabalho", "estudo", "estudar",
+    "comparacao", "comparar", "autossabotagem", "dizer nao", "limites",
+    "recomeco", "recomecar", "medo", "aprovacao", "excesso de informacao",
+    "urgencia", "cansaco", "motivacao", "execucao", "tempo",
+]
+MARCADORES_INTENCAO_TITULO = [
+    "como ", "por que ", "porque ", "o que fazer", "quando ", "qual ",
+    "quais ", "erro", "erros", "plano", "checklist", "guia",
+    "passo a passo", "sinais", "diferenca", "vale a pena", "ajustes",
+    "regras", "sem ", "para de ", "parar de ", "sair da", "sair do",
+    "manter", "criar", "organizar", "proteger",
+]
+PROMESSAS_PROIBIDAS_TITULO = [
+    r"\bsegredo\b", r"\btruque\b", r"\bmilagre\b", r"\bgarantid[oa]\b",
+    r"dinheiro (facil|rapido)", r"fique rico", r"enriqueca",
+    r"\bcure\b", r"\bcura\b", r"elimine a ansiedade", r"nunca mais",
+    r"resultado garantido", r"sem esforco", r"da noite para o dia",
+    r"voce nao vai acreditar", r"chocante", r"inacreditavel",
+    r"o que ninguem te conta", r"\b100%\b",
+]
+
+def auditar_titulo_buscavel(title, excerpt="", content_md=""):
+    """Checagem objetiva de titulo de dor. Retorna lista de erros."""
+    erros = []
+    titulo = (title or "").strip()
+    normalizado = normalizar_texto(titulo).strip()
+    palavras = re.findall(r"[a-z0-9]+", normalizado)
+    if len(titulo) < TITULO_MIN_CHARS or len(titulo) > TITULO_MAX_CHARS:
+        erros.append(
+            f"TITULO: comprimento fora da faixa buscavel ({len(titulo)} chars; "
+            f"alvo {TITULO_MIN_CHARS} a {TITULO_MAX_CHARS}, ideal 38 a 58, "
+            "porque a pagina acrescenta a marca e o Google corta no celular)"
+        )
+    # Dor presente e cedo: quem busca reconhece a propria dor nas
+    # primeiras palavras, antes do corte da tela.
+    posicoes_dor = []
+    for termo in TERMOS_DOR_TITULO:
+        m = re.search(r"\b" + re.escape(termo) + r"\b", normalizado)
+        if m:
+            posicoes_dor.append(len(re.findall(r"[a-z0-9]+", normalizado[:m.start()])))
+    if not posicoes_dor:
+        erros.append(
+            "TITULO: sem palavra de dor pesquisavel (procrastinacao, "
+            "constancia, habito, celular, sono, divida, treino, rotina e "
+            "outras dores do tema), titulo de marca nao e buscavel"
+        )
+    elif min(posicoes_dor) > 7:
+        erros.append(
+            "TITULO: palavra de dor tarde demais no titulo, dor nas "
+            "primeiras 8 palavras para nao cortar no celular"
+        )
+    if not any(m in (" " + normalizado + " ") for m in MARCADORES_INTENCAO_TITULO) and "?" not in titulo:
+        erros.append(
+            "TITULO: intencao de busca pouco clara, use como, por que, "
+            "o que fazer, erro, plano, checklist, guia ou pergunta honesta"
+        )
+    for padrao in PROMESSAS_PROIBIDAS_TITULO:
+        if re.search(padrao, normalizado):
+            erros.append(
+                f"TITULO: clickbait ou promessa proibida ('{padrao}'), "
+                "curiosidade honesta sem promessa de resultado, dinheiro, "
+                "cura ou segredo"
+            )
+            break
+    if "!" in titulo:
+        erros.append("TITULO: exclamacao e clickbait, titulo de busca nao grita")
+    if re.search(r"\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{4,}\b", titulo):
+        erros.append("TITULO: palavra em caixa alta e clickbait, escreva normal")
+    fortes = [radical(p) for p in palavras if len(p) >= 3 and p not in STOPWORDS_TITULO]
+    repetidas = [p for p in set(fortes) if fortes.count(p) >= 3]
+    if repetidas:
+        erros.append(
+            f"TITULO: excesso de palavra-chave, '{repetidas[0]}' repetida "
+            "3 ou mais vezes parece spam para o Google"
+        )
+    # Numero, prazo, plano e checklist so quando o texto entrega.
+    corpo_normalizado = normalizar_texto(content_md or "")
+    for prazo in re.findall(r"\b\d+\s+(?:dias|semanas|meses|minutos)\b", normalizado):
+        if prazo not in corpo_normalizado:
+            erros.append(
+                f"TITULO: prazo '{prazo}' prometido no titulo e ausente no "
+                "corpo, numero so quando o texto entrega de verdade"
+            )
+    for marcador in ("checklist", "plano de 7 dias", "passo a passo"):
+        if marcador in normalizado and marcador not in corpo_normalizado:
+            erros.append(
+                f"TITULO: '{marcador}' no titulo e ausente no corpo, "
+                "titulo precisa corresponder ao conteudo"
+            )
+    # Resumo reforca a mesma dor sem repetir o titulo palavra por palavra.
+    resumo_normalizado = normalizar_texto(excerpt or "").strip()
+    if resumo_normalizado and resumo_normalizado == normalizado:
+        erros.append("TITULO: resumo igual ao titulo, resumo reforca a dor com outras palavras")
+    elif resumo_normalizado:
+        fortes_titulo = set(fortes) - {"como", "aguia"}
+        fortes_resumo = {
+            radical(p) for p in re.findall(r"[a-z0-9]+", resumo_normalizado)
+            if len(p) >= 3 and p not in STOPWORDS_TITULO
+        }
+        if fortes_titulo and not (fortes_titulo & fortes_resumo):
+            erros.append(
+                "TITULO: resumo nao reforca a dor do titulo, resumo e "
+                "titulo precisam falar da mesma dor sem repetir igual"
+            )
+    return erros
+
 # Padrão de artigo aprovado pelo Fome em 01/jan/2027, com a regra anti
 # repetição de 02/jan/2027, documento versionado em
 # docs/padrao-artigo-blog.md. Esta auditoria reprova artigo fora do
@@ -865,10 +989,7 @@ def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
     erros = []
     avisos = []
 
-    if not title or len(title) < 10:
-        erros.append(f"SEO: título ausente ou muito curto ({len(title)} chars; mínimo 10)")
-    elif len(title) > 70:
-        erros.append(f"SEO: título muito longo ({len(title)} chars; máximo 70)")
+    erros.extend(auditar_titulo_buscavel(title, excerpt, content_md))
 
     if not excerpt or len(excerpt) < 50:
         erros.append(f"SEO: resumo ausente ou muito curto ({len(excerpt)} chars; mínimo 50)")
@@ -929,16 +1050,6 @@ def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
     first_paragraph = " ".join(content_md.split("\n")[:8]).lower()
     if not any(word in first_paragraph for word in keyword_lower.split()[:3]):
         avisos.append("SEO: tema principal não detectado nos primeiros parágrafos")
-
-    titulo_normalizado = normalizar_texto(title).strip()
-    if not (
-        titulo_normalizado.startswith(("como ", "por que ", "porque ", "quando ", "qual ", "o que "))
-        or "?" in title
-    ):
-        avisos.append(
-            "SEO: título fora do padrão de busca, na maioria pergunta ou "
-            "como, dor direta só na minoria"
-        )
 
     word_count = len(content_md.split())
     if word_count < 2000:
@@ -1116,7 +1227,7 @@ SENSAÇÃO QUE O LEITOR DEVE SENTIR AO TERMINAR: "{sensacao}"
 
 - **Tema pausado:** nada de artigo novo de visão, atenção, liberdade, ambiente ou silêncio como tema principal, até os pilares práticos existirem. Se o tema acima for prático, não desvie o título nem o enfoque para esses assuntos.
 - **Focado na dor sempre:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável, mirando 10 de 10 enquanto houver tema livre no banco de temas de dor. Sem promessa de resultado, dinheiro, cura ou diagnóstico. Ansiedade só comportamento e rotina, sem diagnóstico nem tratamento. Renda no digital só habilidade, constância e execução, sem promessa de ganho.
-- **Título nasce da busca:** na maioria das vezes pergunta ou começando com como, com as palavras que a pessoa procura. Dor direta sem pergunta e sem como é minoria. Neste artigo, use a forma indicada acima: {forma_texto}.
+- **Título nasce da busca, focado na dor sempre:** o Google monta o título do resultado de várias fontes, title, H1, og:title e texto da página, e pode reescrever título vago, repetido ou que não reflete o conteúdo. Título buscável e clicável é descritivo, conciso, único e corresponde ao corpo. Palavra de dor nas primeiras 8 palavras, intenção clara com como, por que, o que fazer, erro, plano, checklist, guia ou pergunta honesta, especificidade concreta de situação, e número ou prazo só quando o texto entrega de verdade. Curiosidade honesta, sem clickbait, sem segredo, truque, milagre, promessa de resultado, dinheiro, cura ou prazo de transformação, sem exclamação e sem caixa alta. Entre 28 e 62 caracteres, ideal de 38 a 58, porque a página acrescenta a marca ao title e o Google corta o título para caber no celular. Marca águia fora do título na maioria das vezes, dentro do teto abaixo. Um título por intenção, nada de título gêmeo. Resumo reforça a mesma dor com outras palavras, sem repetir o título. Neste artigo, use a forma indicada acima: {forma_texto}. Exemplos bons: "Como parar de procrastinar mesmo sabendo o que fazer", "Celular roubando seu foco? 5 ajustes para hoje", "Como ter constância quando a motivação some". Exemplos ruins: "A Águia e o Silêncio das Dificuldades", "O segredo para nunca mais procrastinar", "Mentalidade de Águia: o voo da prosperidade".
 - **Teto de águia no título:** {regra_aguia_titulo}
 - **Nada de título gêmeo:** título que compartilha metade ou mais das palavras fortes do título menor com artigo já publicado, com pelo menos 3 palavras além de águia, é reprovado na auditoria. Plural e sinônimo não disfarçam. Título novo precisa de dor, situação ou promessa de leitura diferentes, não sinônimo do mesmo título.
 - **Nada de texto gêmeo:** corpo com similaridade de vocabulário de 0,35 ou mais com artigo já publicado é reprovado, mesmo com título novo. Dor, situação e mecanismo precisam ser outros.
@@ -1187,7 +1298,7 @@ Não comece o texto com aberturas genéricas como:
 
 Entregue somente o artigo. Sem texto adicional antes ou depois.
 
-Linha 1: # Título do Artigo (título com até 70 caracteres, na forma indicada: {forma_texto})
+Linha 1: # Título do Artigo (título de dor entre 28 e 62 caracteres, ideal de 38 a 58, palavra de dor nas primeiras 8 palavras, na forma indicada: {forma_texto})
 Linha 2: RESUMO: resumo com entre 80 e 160 caracteres
 Linha 3 em diante: o artigo completo (corpo sem nenhum H1)
 """

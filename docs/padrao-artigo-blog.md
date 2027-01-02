@@ -94,7 +94,35 @@ A auditoria do gerador reprova e regenera artigo com qualquer um destes itens:
 - Tema com 15 ou mais artigos já publicados, contando qualquer menção no título.
 - Artigo não prático quebrando a cota de pelo menos 6 práticos em cada 10. Na seleção, pool e reserva só têm tema do banco de dor, mirando 10 de 10 com tema livre.
 - Título com águia acima do teto de 2 em cada 10, ou começando com A Águia acima do teto de 1 em cada 10.
+- Título fora da regra buscável e clicável: comprimento fora de 28 a 62 caracteres, sem palavra de dor nas primeiras 8 palavras, intenção de busca pouco clara, clickbait ou promessa proibida, excesso de palavra-chave, número ou marcador ausente no corpo, resumo igual ao título ou sem reforçar a dor.
 - H1 no corpo, `####`, subtítulo vazio ou subtítulo seguido de outro subtítulo sem texto.
 - Placeholder, vazamento de instrução de geração, chamada comercial no corpo ou o bloco antigo de venda "O Ponto de Partida Está Aqui".
 
 Passo a passo ausente não reprova. Erros comuns ausente não reprova. Perguntas frequentes ausente não reprova. Exemplo prático, cena concreta e qualidade do texto são conferência editorial de quem produz o lote, porque máquina não mede isso direito.
+
+## Título buscável e clicável
+
+Regra ordenada pelo Fome em 02/jan/2027, focado na dor sempre, a partir da documentação do Google sobre link de título. Como o Google lê título, em linguagem simples: o título que aparece no resultado é montado automaticamente de várias fontes, o elemento title da página, o título visual principal, o H1, a og:title e outros textos da página. O Google pede título descritivo e conciso, distinto em cada página, sem excesso de palavra-chave, sem texto repetido ou padronizado, com marca curta e título principal claro. Não há limite oficial de tamanho, mas o Google corta o título para caber na largura do aparelho. Título vago, repetido, desatualizado ou que não reflete o conteúdo pode ser reescrito pelo Google com outro texto da página. O título do resultado é muitas vezes a informação principal que a pessoa usa para decidir o clique, então título bom é o que nomeia a dor de quem busca e promete só o que o texto entrega.
+
+- **Título nasce da busca provável do tema.** Palavra de dor nas primeiras 8 palavras, quando natural, para a pessoa reconhecer a própria dor antes do corte da tela: procrastinação, constância, hábito, celular, sono, dívida, treino, rotina e as outras dores do tema.
+- **Intenção clara.** Como, por que, o que fazer, erro, plano, checklist, guia, passo a passo, sinais ou pergunta honesta. Quem lê sabe o que vai encontrar.
+- **Especificidade concreta.** Situação, prazo ou número só quando o texto entrega de verdade. Checklist, plano de 7 dias e passo a passo no título precisam existir no corpo.
+- **Curiosidade honesta, sem clickbait.** Nada de segredo, truque, milagre, garantido, nunca mais, dinheiro fácil ou rápido, cura, exclamação ou caixa alta. Sem promessa de resultado, dinheiro, cura ou prazo de transformação.
+- **Comprimento alvo de 28 a 62 caracteres, ideal de 38 a 58.** A página do blog acrescenta a marca ao title, e o Google corta para caber no celular. Dor no começo, marca curta no fim quando couber, nunca ocupando o lugar da dor.
+- **Um título por intenção.** A trava de gêmeo continua valendo, título repetido ou padronizado reprova.
+- **Marca águia fora do título na maioria das vezes,** dentro do teto de 2 em cada 10. Águia entra no corpo e na assinatura, não precisa estar no título para a página ser da marca.
+- **Título corresponde ao corpo.** H1 e title coerentes, subtítulo e resumo reforçando a mesma dor com outras palavras, sem repetir o título palavra por palavra. Resumo igual ao título reprova.
+- A checagem objetiva vive em `auditar_titulo_buscavel`, chamada por `auditar_post`: comprimento, palavra de dor presente e cedo, intenção clara, promessa proibida, clickbait óbvio, excesso de palavra-chave, número e marcador conferidos no corpo e resumo reforçando a dor. Título fora disso reprova com motivo e regenera.
+
+Exemplos, título de marca antigo contra título buscável e clicável novo:
+
+| Tema | Ruim, marca genérica | Bom, dor buscável |
+|---|---|---|
+| Procrastinação | A Águia Não Espera Sentir Vontade de Voar | Como parar de procrastinar mesmo sabendo o que fazer |
+| Constância | A Mentalidade de Águia e a Busca pela Direção Interior | Como ter constância quando a motivação some |
+| Celular | A Águia e o Silêncio das Dificuldades | Celular roubando seu foco? 5 ajustes para hoje |
+| Sono | A Águia que Precisa Pousar para Voar | Como dormir melhor sem tela até a hora de deitar |
+| Dívida | Águia e o Dinheiro: a Prosperidade do Recomeço | Como começar a sair da dívida com pouco dinheiro |
+| Treino | A Coragem de Subir: Foco que Transforma | Como manter disciplina no treino nos dias sem vontade |
+
+Fontes da pesquisa: documentação do Google sobre como influenciar links de título, https://developers.google.com/search/docs/appearance/title-link?hl=pt-br, e documentação do Google sobre snippets e meta description, que pede descrição única, específica e fiel à página. Faixa de caracteres, dor no começo e exemplos são prática nossa a partir dessa documentação e do corte no celular, não número oficial do Google. Sem promessa de posição, clique ou venda.
