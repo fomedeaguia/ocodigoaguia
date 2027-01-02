@@ -1,4 +1,4 @@
-import os, json, urllib.request, urllib.error, urllib.parse, sys, random, re, unicodedata
+import os, json, urllib.request, urllib.error, urllib.parse, sys, random, re, unicodedata, math
 from datetime import datetime, timezone, timedelta
 
 now = datetime.now(timezone.utc)
@@ -58,11 +58,16 @@ def slugify(text):
 # nunca entra no conteudo: a oferta vive no template do artigo, bloco no
 # meio e bloco forte no final. A auditoria reprova esse bloco e qualquer
 # chamada comercial no corpo.
-# A trava le titulos, categoria e tags dos artigos existentes de
-# src/data/blog.ts, do mesmo jeito que o gerador ja le esse arquivo no
-# inicio para a trava de 1 post por dia e no fim para nao duplicar slug.
-# Post novo entra no topo de staticPosts, entao a ordem do arquivo e do
-# mais novo para o mais antigo e a janela de cota e os 9 primeiros.
+# A trava le titulos, categoria, tags, slug e corpo dos artigos
+# existentes de src/data/blog.ts, incluindo os redirecionados, que
+# continuam na fonte. Post novo entra no topo de staticPosts, entao a
+# ordem do arquivo e do mais novo para o mais antigo e a janela de
+# cota e os 9 primeiros. Brechas fechadas em 02/jan/2027 apos auditoria
+# pedida pelo Fome: similaridade de corpo TF-IDF de 0,35 ou mais
+# reprova, titulo gemeo mede metade das palavras fortes do titulo
+# menor dos dois, plural e sinonimo comum nao disfarcam gemeo, e tema
+# saturado conta qualquer mencao ao tema, nao so o tema principal
+# classificado.
 
 STOPWORDS_TITULO = {
     "a", "o", "as", "os", "um", "uma", "uns", "umas", "de", "da", "do",
@@ -129,9 +134,44 @@ def normalizar_texto(texto):
     return texto.lower()
 
 
+# Sinonimo comum nao disfarca titulo gemeo: formas equivalentes caem
+# na mesma palavra canonica antes da comparacao.
+SINONIMOS_TITULO = {
+    "sustentar": "manter", "segurar": "manter", "preservar": "manter",
+    "abandonar": "largar", "soltar": "largar",
+    "iniciar": "comecar", "interromper": "parar", "cessar": "parar",
+    "superar": "vencer", "alcancar": "conquistar", "criar": "construir",
+    "blindar": "proteger", "defender": "proteger", "guardar": "proteger",
+    "enxergar": "ver", "olhar": "ver", "temor": "medo",
+    "exaustao": "cansaco", "grana": "dinheiro",
+    "endividamento": "divida", "telefone": "celular",
+    "smartphone": "celular", "despertar": "acordar",
+    "adiamento": "procrastinacao", "procrastinar": "procrastinacao",
+    "constante": "constancia", "consistente": "constancia",
+    "consistencia": "constancia",
+}
+
+
+def radical(palavra):
+    # Plural e forma derivada simples nao disfarcam gemeo:
+    # habitos/habito, decisoes/decisao, notificacoes/notificacao.
+    if palavra.endswith("coes") and len(palavra) > 5:
+        palavra = palavra[:-4] + "cao"
+    elif palavra.endswith("oes") and len(palavra) > 4:
+        palavra = palavra[:-3] + "ao"
+    elif palavra.endswith("es") and len(palavra) > 5:
+        palavra = palavra[:-2]
+    elif palavra.endswith("s") and len(palavra) > 3:
+        palavra = palavra[:-1]
+    return SINONIMOS_TITULO.get(palavra, palavra)
+
+
 def palavras_fortes(titulo):
     palavras = re.findall(r"[a-z0-9]+", normalizar_texto(titulo))
-    return {p for p in palavras if len(p) >= 3 and p not in STOPWORDS_TITULO}
+    return {
+        radical(p) for p in palavras
+        if len(p) >= 3 and p not in STOPWORDS_TITULO
+    }
 
 
 def contem_termo(texto_normalizado, termo):
@@ -159,6 +199,20 @@ def tema_do_artigo_existente(artigo):
     return classificar_tema_texto(resto)
 
 
+def temas_detectados(artigo):
+    # Todos os temas mencionados no titulo. A contagem de tema
+    # saturado usa esta lista, porque contar so o tema principal
+    # classificado subcontava: disciplina aparecia em 22 titulos e a
+    # contagem antiga marcava 10. Tags e categoria ficam fora porque
+    # inflam a contagem e bloqueariam tema pratico necessario, como
+    # constancia, que tem 2 titulos e 16 mencoes em tags.
+    texto = normalizar_texto(artigo.get("title", ""))
+    return {
+        tema for tema, termos in PALAVRAS_TEMA.items()
+        if any(contem_termo(texto, termo) for termo in termos)
+    }
+
+
 def ler_artigos_existentes(blog_ts_texto=None):
     if blog_ts_texto is None:
         try:
@@ -169,20 +223,134 @@ def ler_artigos_existentes(blog_ts_texto=None):
     artigos = []
     for m in re.finditer(r'title:\s*"((?:[^"\\]|\\.)*)"', blog_ts_texto):
         titulo = m.group(1).replace('\\"', '"').replace("\\\\", "\\")
+        antes = blog_ts_texto[max(0, m.start() - 600):m.start()]
+        slug_m = list(re.finditer(r'slug:\s*"([^"]+)"', antes))
+        slug = slug_m[-1].group(1) if slug_m else ""
         trecho = blog_ts_texto[m.end():m.end() + 3000]
         trecho = trecho.split("content:", 1)[0]
         cat = re.search(r'category:\s*"((?:[^"\\]|\\.)*)"', trecho)
+        data_m = re.search(r'date:\s*"([^"]+)"', trecho)
         tags_m = re.search(r"tags:\s*\[([^\]]*)\]", trecho)
         tags = re.findall(r'"((?:[^"\\]|\\.)*)"', tags_m.group(1)) if tags_m else []
+        # Corpo entre crases, respeitando escape, para a similaridade
+        # de texto contra todos os artigos, redirecionados inclusive.
+        content = ""
+        ci = blog_ts_texto.find("content: `", m.end())
+        if ci != -1:
+            i = ci + len("content: `")
+            buf = []
+            while i < len(blog_ts_texto):
+                c = blog_ts_texto[i]
+                if c == "\\" and i + 1 < len(blog_ts_texto):
+                    buf.append(blog_ts_texto[i + 1])
+                    i += 2
+                    continue
+                if c == "`":
+                    break
+                buf.append(c)
+                i += 1
+            content = "".join(buf)
         artigos.append({
             "title": titulo,
+            "slug": slug,
+            "date": data_m.group(1) if data_m else "",
             "category": cat.group(1) if cat else "",
             "tags": tags,
+            "content": content,
         })
     return artigos
 
 
-def auditar_anti_repeticao(title, tema_principal=None, artigos_existentes=None):
+STOPWORDS_CORPO = STOPWORDS_TITULO | {
+    "nao", "tambem", "mas", "pouco", "todo", "toda", "todos", "todas",
+    "outro", "outra", "outros", "outras", "mesmo", "mesma", "pode",
+    "podem", "deve", "devem", "faz", "fazer", "feito", "dia", "dias",
+    "vez", "vezes", "coisa", "coisas", "bem", "aqui", "sobre", "entre",
+    "ate", "apos", "antes", "depois", "durante", "contra", "desde",
+    "pelo", "pela", "pelos", "pelas", "num", "numa", "dele", "dela",
+    "deles", "delas", "meu", "minha", "nosso", "nossa", "isto",
+    "aquilo", "aquele", "aquela", "enquanto", "pois", "portanto",
+    "assim", "entao", "ainda", "sempre", "nunca", "talvez", "quase",
+    "apenas", "somente", "inclusive", "alem", "disso", "cada", "qualquer",
+    "nenhum", "nenhuma", "algum", "alguma", "tanto", "tanta", "quanto",
+    "quanta", "onde", "quando", "porque", "sendo", "tendo", "haver",
+    "estao", "estava", "foram", "seria", "teria", "pela", "pelo",
+}
+
+_CACHE_VETORES_CORPO = {}
+
+
+def _tokens_corpo(texto):
+    return [
+        radical(p) for p in re.findall(r"[a-z0-9]+", normalizar_texto(texto))
+        if len(p) >= 3 and p not in STOPWORDS_CORPO
+    ]
+
+
+def similaridade_maxima_corpo(content_md, artigos_existentes, slug_novo=None):
+    # Cosseno TF-IDF do corpo novo contra o corpo de todos os artigos
+    # existentes. Titulo novo com texto gemeo nao passa: 0,35 ou mais
+    # reprova na auditoria. Retorna (similaridade, artigo_mais_parecido).
+    if not content_md or not artigos_existentes:
+        return 0.0, None
+    chave_cache = (
+        len(artigos_existentes),
+        artigos_existentes[0].get("slug", ""),
+        artigos_existentes[-1].get("slug", ""),
+    )
+    if chave_cache not in _CACHE_VETORES_CORPO:
+        from collections import Counter as _Counter
+        docs = [_Counter(_tokens_corpo(a.get("content", ""))) for a in artigos_existentes]
+        total = len(docs)
+        df = _Counter()
+        for doc in docs:
+            for palavra in doc:
+                df[palavra] += 1
+        idf = {
+            palavra: math.log((total + 1) / (contagem + 1)) + 1
+            for palavra, contagem in df.items()
+        }
+        vetores = []
+        for doc in docs:
+            vetor = {
+                palavra: (1 + math.log(contagem)) * idf[palavra]
+                for palavra, contagem in doc.items()
+            }
+            norma = math.sqrt(sum(v * v for v in vetor.values())) or 1
+            vetores.append({palavra: v / norma for palavra, v in vetor.items()})
+        _CACHE_VETORES_CORPO[chave_cache] = (idf, vetores)
+    idf, vetores = _CACHE_VETORES_CORPO[chave_cache]
+    from collections import Counter as _Counter
+    doc_novo = _Counter(_tokens_corpo(content_md))
+    if not doc_novo:
+        return 0.0, None
+    vetor_novo = {
+        palavra: (1 + math.log(contagem)) * idf.get(palavra, math.log(len(vetores) + 1) + 1)
+        for palavra, contagem in doc_novo.items()
+    }
+    norma = math.sqrt(sum(v * v for v in vetor_novo.values())) or 1
+    vetor_novo = {palavra: v / norma for palavra, v in vetor_novo.items()}
+    melhor, melhor_artigo = 0.0, None
+    for artigo, vetor in zip(artigos_existentes, vetores):
+        if slug_novo and artigo.get("slug") == slug_novo:
+            continue
+        if len(vetor_novo) <= len(vetor):
+            similaridade = sum(
+                valor * vetor.get(palavra, 0)
+                for palavra, valor in vetor_novo.items()
+            )
+        else:
+            similaridade = sum(
+                valor * vetor_novo.get(palavra, 0)
+                for palavra, valor in vetor.items()
+            )
+        if similaridade > melhor:
+            melhor, melhor_artigo = similaridade, artigo
+    return melhor, melhor_artigo
+
+
+def auditar_anti_repeticao(title, tema_principal=None, artigos_existentes=None,
+                           content_md=None, slug_novo=None):
     erros = []
     if artigos_existentes is None:
         artigos_existentes = ler_artigos_existentes()
@@ -199,20 +367,48 @@ def auditar_anti_repeticao(title, tema_principal=None, artigos_existentes=None):
     fortes_novo = palavras_fortes(title)
     if fortes_novo:
         for artigo in artigos_existentes:
-            compartilhadas = fortes_novo & palavras_fortes(artigo.get("title", ""))
+            if slug_novo and artigo.get("slug") == slug_novo:
+                continue
+            fortes_existente = palavras_fortes(artigo.get("title", ""))
+            if not fortes_existente:
+                continue
+            compartilhadas = fortes_novo & fortes_existente
             sem_aguia = compartilhadas - {"aguia"}
-            if len(sem_aguia) >= 3 and len(compartilhadas) / len(fortes_novo) >= 0.5:
+            # Metade do titulo menor dos dois: titulo novo longo nao
+            # dilui o gemeo contendo o titulo antigo inteiro.
+            denominador = min(len(fortes_novo), len(fortes_existente))
+            proporcao = len(compartilhadas) / denominador
+            # Titulo curto gemeo tambem reprova: 2 palavras alem de
+            # aguia com 75% ou mais do titulo menor compartilhado.
+            if (len(sem_aguia) >= 3 and proporcao >= 0.5) or (
+                len(sem_aguia) >= 2 and proporcao >= 0.75
+            ):
                 erros.append(
                     "ANTI REPETIÇÃO: título gêmeo de artigo existente "
                     f"'{artigo.get('title', '')}' (compartilha {len(compartilhadas)} de "
-                    f"{len(fortes_novo)} palavras fortes: {', '.join(sorted(compartilhadas))})"
+                    f"{denominador} palavras fortes do título menor: "
+                    f"{', '.join(sorted(compartilhadas))})"
                 )
                 break
+
+    if content_md:
+        similaridade, parecido = similaridade_maxima_corpo(
+            content_md, artigos_existentes, slug_novo=slug_novo
+        )
+        if parecido is not None and similaridade >= 0.35:
+            erros.append(
+                "ANTI REPETIÇÃO: texto gêmeo de artigo existente "
+                f"'{parecido.get('title', '')}' "
+                f"(/blog/{parecido.get('slug', '')}, similaridade de corpo "
+                f"{similaridade:.2f}, limite 0,35), dor, situação ou "
+                "mecanismo precisam ser outros, não o mesmo texto com "
+                "título trocado"
+            )
 
     if tema:
         total_tema = sum(
             1 for artigo in artigos_existentes
-            if tema_do_artigo_existente(artigo) == tema
+            if tema in temas_detectados(artigo)
         )
         if total_tema >= 15:
             erros.append(
@@ -424,8 +620,7 @@ else:
 artigos_existentes = ler_artigos_existentes(_blog_ts)
 contagem_temas = {}
 for _artigo in artigos_existentes:
-    _tema_existente = tema_do_artigo_existente(_artigo)
-    if _tema_existente:
+    for _tema_existente in temas_detectados(_artigo):
         contagem_temas[_tema_existente] = contagem_temas.get(_tema_existente, 0) + 1
 _janela_recente = artigos_existentes[:9]
 _praticos_janela = sum(
@@ -450,10 +645,19 @@ if not pool_filtrado:
         ("divida", "como começar a sair da dívida com pouco dinheiro"),
         ("organizacao_dia", "como organizar o dia em 10 minutos"),
     ]
+    # Fallback tambem passa pela trava: tema pausado ou saturado nao
+    # entra nem como reserva. Sem tema livre, nao publica naquele dia.
     pool_filtrado = sorted(
-        _fallback_pratico,
+        [
+            item for item in _fallback_pratico
+            if tema_canonico(item[0]) not in TEMAS_PAUSADOS
+            and contagem_temas.get(tema_canonico(item[0]), 0) < 15
+        ],
         key=lambda item: contagem_temas.get(tema_canonico(item[0]), 0),
     )[:3]
+    if not pool_filtrado:
+        print("ANTI REPETIÇÃO: nenhum tema livre sem saturação. Abortando sem publicar.")
+        sys.exit(1)
 
 image_key, tema_desc = random.choice(pool_filtrado)
 angulo = random.choice(ANGULOS)
@@ -684,7 +888,10 @@ def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
     if re.search(r'\*\*\*|___', content_md):
         avisos.append("FORMATAÇÃO: uso de negrito+itálico combinado (***), prefira apenas **negrito**")
 
-    erros.extend(auditar_anti_repeticao(title, tema_principal, artigos_existentes))
+    erros.extend(auditar_anti_repeticao(
+        title, tema_principal, artigos_existentes,
+        content_md=content_md, slug_novo=slug,
+    ))
 
     aprovado = len(erros) == 0
     score = max(0, 100 - len(erros) * 12 - len(avisos) * 3)
@@ -780,8 +987,9 @@ SENSAÇÃO QUE O LEITOR DEVE SENTIR AO TERMINAR: "{sensacao}"
 - **Dor prática primeiro:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável, procrastinação, hábito, constância, rotina, foco com celular, sono, dívida ou organização do dia.
 - **Título nasce da busca:** na maioria das vezes pergunta ou começando com como, com as palavras que a pessoa procura. Dor direta sem pergunta e sem como é minoria. Neste artigo, use a forma indicada acima: {forma_texto}.
 - **Teto de águia no título:** {regra_aguia_titulo}
-- **Nada de título gêmeo:** título que compartilha metade ou mais das palavras fortes com artigo já publicado, com pelo menos 3 palavras além de águia, é reprovado na auditoria. Título novo precisa de dor, situação ou promessa de leitura diferentes, não sinônimo do mesmo título.
-- **Tema saturado não repete:** tema principal que já tem 15 ou mais artigos no blog é reprovado. Aprofunde a dor específica deste tema, sem voltar ao tema genérico de sempre.
+- **Nada de título gêmeo:** título que compartilha metade ou mais das palavras fortes do título menor com artigo já publicado, com pelo menos 3 palavras além de águia, é reprovado na auditoria. Plural e sinônimo não disfarçam. Título novo precisa de dor, situação ou promessa de leitura diferentes, não sinônimo do mesmo título.
+- **Nada de texto gêmeo:** corpo com similaridade de vocabulário de 0,35 ou mais com artigo já publicado é reprovado, mesmo com título novo. Dor, situação e mecanismo precisam ser outros.
+- **Tema saturado não repete:** tema que já aparece em 15 ou mais artigos no blog é reprovado. Aprofunde a dor específica deste tema, sem voltar ao tema genérico de sempre.
 
 ---
 
