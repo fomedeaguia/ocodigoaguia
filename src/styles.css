@@ -177,9 +177,15 @@
 .article-body li::marker { color: var(--gold); font-weight: 700; }
 .article-body li > p { margin-bottom: 8px; }
 .article-body a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
-/* Botao de compra da oferta no meio do artigo: sem esta regra, a cor dourada
-   do link acima vence a classe do botao e o texto some no fundo dourado. */
-.article-body a.bg-gold { color: var(--background); text-decoration: none; }
+/* Botao de compra da oferta no meio do artigo: a regra .article-body a acima
+   e CSS sem camada e vence a classe text-background do Tailwind, que vive em
+   camada, entao o texto ficava dourado sobre fundo dourado. Esta regra tem
+   especificidade maior, 0,2,1 contra 0,1,1, e important, e o template ainda
+   leva estilo direto no elemento. Forca dupla para nao regredir. */
+.article-body a.bg-gold, .article-body a.offer-cta {
+  color: var(--background) !important;
+  text-decoration: none !important;
+}
 .article-body strong { color: var(--foreground); font-weight: 700; }
 .article-body blockquote {
   margin: 0 0 24px;
