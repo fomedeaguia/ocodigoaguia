@@ -37,7 +37,7 @@ export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
     "disciplina-a-base-da-transformacao-que-eleva-sua-visao",
   "a-liberdade-da-aguia-como-soltar-o-peso-do-passado":
     "visao-de-longo-prazo-a-liberdade-da-aguia",
-  "o-poder-da-agua-como-proteger-sua-atencao": "o-poder-da-aguia-como-proteger-sua-atencao",
+  "o-poder-da-agua-como-proteger-sua-atencao": "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
   "a-agua-que-nunca-bate-pela-praia": "a-aguia-que-nunca-bate-pela-praia",
   "mentalidade-de-agua-prosperidade-na-adversidade":
     "mentalidade-de-aguia-prosperidade-na-adversidade",
@@ -46,7 +46,7 @@ export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "a-mentalidade-de-agua-o-poder-do-silencio-na-busca-do-foco":
     "a-mentalidade-de-aguia-o-poder-do-silencio-na-busca-do-foco",
   "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-agua":
-    "visao-de-longo-prazo-a-protecao-da-mente-na-mentalidade-de-aguia",
+    "visao-de-longo-prazo-a-liberdade-da-aguia",
   // Artigo em inglês num blog pt-BR, mesma intenção do pilar de disciplina:
   // 301 para o pilar e fora de sitemap, RSS e listagens (mapa em
   // docs/seo-mapa-clusters-2026-12-25.md).
@@ -99,7 +99,35 @@ export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "a-aguia-e-o-tempo-construindo-prosperidade-com-mente-estrategica": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
   "gestao-do-tempo-e-visao-de-futuro-a-aguia-que-nao-espera-apontos": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
   "escolhas-de-aguia-tempo-visao-e-o-futuro-que-voce-construi": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
-  "a-visao-da-aguia-proteger-a-atencao-para-construir-o-futuro": "a-atencao-da-aguia-como-ver-o-futuro-hoje",
+  "a-visao-da-aguia-proteger-a-atencao-para-construir-o-futuro": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
+  // Terceira leva de fusão de gêmeos em 02/jan/2027: mesma intenção de
+  // busca, página fraca responde 301 para o pilar e sai de sitemap, RSS
+  // e listagens.
+  "a-mentalidade-de-aguia-e-a-turbulencia-do-excesso-de-informacao": "a-aguia-e-a-sindrome-da-informacao",
+  "a-aguia-nao-escuta-o-ruido-proposito-em-tempos-de-excesso": "a-aguia-e-a-sindrome-da-informacao",
+  "abundancia-mental-como-a-aguia-enxerga-alem-do-caos-da-informacao": "a-aguia-e-a-sindrome-da-informacao",
+  "a-aguia-a-galinha-e-o-excesso-de-informacao": "a-aguia-e-a-sindrome-da-informacao",
+  "aguia-e-o-excesso-de-informacao-a-escolha-de-enxergar": "a-aguia-e-a-sindrome-da-informacao",
+  "a-aguia-nao-consome-informacao-ela-seleciona": "a-aguia-e-a-sindrome-da-informacao",
+  "a-aguia-que-nao-pede-licenca-para-voar": "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir",
+  "a-aguia-e-a-aprovacao-construindo-abundancia-sem-pedir-licenca": "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir",
+  "o-poder-da-aguia-como-proteger-sua-atencao": "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
+  "a-atencao-que-voce-nao-vende-o-voo-da-aguia-acima-do-ruido": "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
+  "a-atencao-da-aguia-como-ver-o-futuro-hoje": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
+  "a-aguia-e-o-tempo-pare-de-reagir-e-comece-a-decidir": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
+  "a-aguia-e-o-tempo-voce-reage-ou-constroi": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
+  "a-aguia-nao-vive-o-agora-ela-constroi-o-amanha": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
+  "visao-de-aguia-como-o-tempo-esculpe-seu-futuro": "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
+  "a-atencao-da-aguia-como-recomecar-quando-tudo-cai": "resiliencia-e-recomeco-a-aguia-nao-espera-o-vento",
+  "a-aguia-e-a-prosperidade-o-recomeco-essencial": "resiliencia-e-recomeco-a-aguia-nao-espera-o-vento",
+  "recomeco-tempo-e-visao-a-aguia": "resiliencia-e-recomeco-a-aguia-nao-espera-o-vento",
+  "o-recomeco-comeca-quando-voce-decide-abandonar-quem-voce-era": "resiliencia-e-recomeco-a-aguia-nao-espera-o-vento",
+  "do-desejo-vago-ao-objetivo-concreto-o-olhar-da-aguia": "da-nevoa-ao-cume-transformando-desejos-vagos-em-objetivos-concretos",
+  "o-peso-da-visao-como-suas-escolhas-de-hoje-forjam-o-amanha": "a-altura-da-escolha-decidir-hoje-pelo-amanha",
+  "o-peso-invisivel-das-escolhas-alheias": "o-ambiente-molda-suas-decisoes-antes-de-voce-perceber",
+  "a-aguia-nao-espera-o-vento-perfeito": "coragem-para-agir-apesar-do-medo-a-licao-da-aguia",
+  "aguia-e-atencao-a-vida-que-voce-nunca-questionou": "a-aguia-e-o-eco-da-aprovacao",
+  "a-aguia-e-a-arte-de-escolher": "a-aguia-e-a-arte-de-escolher-a-abundancia",
 };
 
 // Slugs redirecionados para um pilar: não entram em sitemap, RSS, listagem
@@ -147,6 +175,31 @@ export const REDIRECTED_SLUGS = new Set([
   "gestao-do-tempo-e-visao-de-futuro-a-aguia-que-nao-espera-apontos",
   "escolhas-de-aguia-tempo-visao-e-o-futuro-que-voce-construi",
   "a-visao-da-aguia-proteger-a-atencao-para-construir-o-futuro",
+  "a-mentalidade-de-aguia-e-a-turbulencia-do-excesso-de-informacao",
+  "a-aguia-nao-escuta-o-ruido-proposito-em-tempos-de-excesso",
+  "abundancia-mental-como-a-aguia-enxerga-alem-do-caos-da-informacao",
+  "a-aguia-a-galinha-e-o-excesso-de-informacao",
+  "aguia-e-o-excesso-de-informacao-a-escolha-de-enxergar",
+  "a-aguia-nao-consome-informacao-ela-seleciona",
+  "a-aguia-que-nao-pede-licenca-para-voar",
+  "a-aguia-e-a-aprovacao-construindo-abundancia-sem-pedir-licenca",
+  "o-poder-da-aguia-como-proteger-sua-atencao",
+  "a-atencao-que-voce-nao-vende-o-voo-da-aguia-acima-do-ruido",
+  "a-atencao-da-aguia-como-ver-o-futuro-hoje",
+  "a-aguia-e-o-tempo-pare-de-reagir-e-comece-a-decidir",
+  "a-aguia-e-o-tempo-voce-reage-ou-constroi",
+  "a-aguia-nao-vive-o-agora-ela-constroi-o-amanha",
+  "visao-de-aguia-como-o-tempo-esculpe-seu-futuro",
+  "a-atencao-da-aguia-como-recomecar-quando-tudo-cai",
+  "a-aguia-e-a-prosperidade-o-recomeco-essencial",
+  "recomeco-tempo-e-visao-a-aguia",
+  "o-recomeco-comeca-quando-voce-decide-abandonar-quem-voce-era",
+  "do-desejo-vago-ao-objetivo-concreto-o-olhar-da-aguia",
+  "o-peso-da-visao-como-suas-escolhas-de-hoje-forjam-o-amanha",
+  "o-peso-invisivel-das-escolhas-alheias",
+  "a-aguia-nao-espera-o-vento-perfeito",
+  "aguia-e-atencao-a-vida-que-voce-nunca-questionou",
+  "a-aguia-e-a-arte-de-escolher",
 ]);
 
 export function isIndexablePost(post: BlogPost): boolean {

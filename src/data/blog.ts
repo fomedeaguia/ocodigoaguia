@@ -17,8 +17,8 @@ const staticPosts: BlogPost[] = [
   {
     id: "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
     slug: "a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias",
-    title: "A Águia e o Tempo: Construindo Futuro em um Mundo de Urgências",
-    excerpt: "A mentalidade de águia ensina a trocar a reação imediata pela visão de longo prazo, construindo prosperidade real com paciência estratégica.",
+    title: "Como parar de viver no modo urgência e construir o futuro",
+    excerpt: "Você apaga incêndio o dia inteiro e o futuro nunca anda. Veja como sair do modo reação, proteger a atenção e construir hoje o amanhã que você diz querer.",
     date: "2027-01-01",
     readingTime: 13,
     category: "Mentalidade de Águia",
@@ -186,6 +186,14 @@ Outra armadilha é o piloto automático. Você repete os mesmos gastos, os mesmo
 Construir sem plateia pede disciplina silenciosa. Guardar um valor antes de gastar, estudar quando ninguém está vendo, dizer não para o convite que atrasa seu plano. Nada disso rende aplauso na hora, mas muda o destino com o tempo.
 
 Hoje, tome uma decisão pensando só no seu futuro, sem contar para ninguém e sem pedir validação. Anote o motivo num papel e guarde. Quem aprende a agir sem plateia para de esperar elogio e começa a construir um futuro próprio.
+
+## Reagir ou construir: o tempo cobra os dois
+
+Viver reagindo parece produtividade, mas é só o dia decidindo por você antes do café. Cada urgência aceita sem critério rouba o bloco que construiria algo duradouro. Construir exige distância do ruído: olhar a semana de cima, escolher o que merece peso e deixar o resto esperar sem culpa.
+
+A atenção é o único tempo que você realmente possui. Quem entrega o olhar para cada tela vive só o agora e chama isso de realidade, enquanto o amanhã é construído por quem protegeu uma hora por dia em silêncio. Não é falta de tempo, é tempo sem dono definido.
+
+Hoje, bloqueie uma hora para a tarefa que muda o seu ano e trate esse bloco como compromisso com outra pessoa. Celular longe, porta fechada, uma entrega visível no fim. Repetido por meses, esse bloco pequeno vale mais que qualquer plano perfeito guardado na cabeça.
 `,
   },
 
@@ -370,7 +378,7 @@ Altitude, na prática, é uma revisão honesta em três colunas. Na primeira, os
 
 Esse exercício parece simples, mas muda o eixo da conversa interna. Em vez de perguntar apenas por que tudo caiu, você passa a perguntar com o que pode trabalhar agora. A pergunta nova não apaga a anterior. Ela impede que a anterior ocupe o dia inteiro e roube todas as decisões.
 
-É também uma forma de [ver o futuro hoje](/blog/a-atencao-da-aguia-como-ver-o-futuro-hoje) sem fantasia. Futuro, depois de uma queda, não é imagem grandiosa na parede. É a soma de escolhas pequenas feitas com os recursos que restaram, revisadas semana após semana, até uma nova estrutura começar a aparecer.
+É também uma forma de [ver o futuro hoje](/blog/a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias) sem fantasia. Futuro, depois de uma queda, não é imagem grandiosa na parede. É a soma de escolhas pequenas feitas com os recursos que restaram, revisadas semana após semana, até uma nova estrutura começar a aparecer.
 
 Sem altitude, qualquer passo parece ridículo diante do tamanho da perda. Com altitude, você percebe que reconstrução não começa do tamanho do sonho antigo. Começa do tamanho do recurso atual. Aceitar esse tamanho não é desistir de crescer. É parar de exigir que o primeiro passo pague a dívida inteira.
 
@@ -634,7 +642,7 @@ Quando a perspectiva se alarga, as prioridades ficam nítidas quase sozinhas. O 
 
 Cultivar essa visão pede silêncio e introspecção, sem isolamento teatral. Bastam espaços curtos e regulares longe das exigências externas, onde perguntas simples possam aparecer: para onde eu quero ir, quais valores não negocio, o que eu faria se o medo não mandasse. Resposta honesta vale mais que frase inspiradora.
 
-É nesse ponto que [a atenção da águia](/blog/a-atencao-da-aguia-como-ver-o-futuro-hoje) deixa de ser metáfora bonita e vira método. Atenção dirigida, todos os dias, para o mesmo horizonte, transforma desejo solto em direção. Quem muda de horizonte a cada semana nunca acumula distância suficiente para perceber progresso real.
+É nesse ponto que [a atenção da águia](/blog/a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias) deixa de ser metáfora bonita e vira método. Atenção dirigida, todos os dias, para o mesmo horizonte, transforma desejo solto em direção. Quem muda de horizonte a cada semana nunca acumula distância suficiente para perceber progresso real.
 
 ## Desconforto é sinal, não sentença
 
@@ -1278,7 +1286,7 @@ Ver longe não é fugir do presente nem sonhar acordado enquanto a vida cobra. �
 
 Essa altura também ajuda a separar problema de identidade. Um mês desorganizado não prova que você é incapaz, prova que suas escolhas de atenção precisam de revisão. Quando você enxerga o padrão sem se atacar, sobra energia para corrigir a rota em vez de gastar o dia inteiro se defendendo de si mesmo.
 
-O silêncio entra nesse processo como material de construção. Sem alguns minutos sem estímulo, a mente não organiza o que viu e não separa desejo de impulso. Por isso, proteger o olhar também conversa com [a águia não escuta o ruído](/blog/a-aguia-nao-escuta-o-ruido-proposito-em-tempos-de-excesso), porque excesso de entrada enfraquece qualquer propósito.
+O silêncio entra nesse processo como material de construção. Sem alguns minutos sem estímulo, a mente não organiza o que viu e não separa desejo de impulso. Por isso, proteger o olhar também conversa com [a águia não escuta o ruído](/blog/a-aguia-e-a-sindrome-da-informacao), porque excesso de entrada enfraquece qualquer propósito.
 
 ## Um sistema simples para proteger o olhar
 
@@ -1491,10 +1499,10 @@ A águia não pede licença ao bando para conhecer a altura. Ela observa, decide
   {
     id: "a-aguia-e-a-sindrome-da-informacao",
     slug: "a-aguia-e-a-sindrome-da-informacao",
-    title: "A Águia e a Síndrome da Informação",
-    excerpt: "A avalanche de dados hoje gera confusão, não conhecimento. A Mentalidade de Águia ensina a clareza como filtro essencial para decidir e agir com coragem.",
+    title: "Excesso de informação: como filtrar o ruído e voltar a decidir",
+    excerpt: "Você consome o dia inteiro e decide cada vez menos. Veja como filtrar o excesso de informação, escolher um alvo e transformar ruído em decisão concreta.",
     date: "2026-12-23",
-    readingTime: 12,
+    readingTime: 13,
     category: "Transformação",
     coverImage: "https://images.unsplash.com/photo-1667833392071-6511619c42ed?w=1200&q=85&fit=crop&auto=format",
     tags: ["decisões", "clareza", "estratégia"],
@@ -1529,7 +1537,7 @@ O consumo ainda entrega uma recompensa imediata. Salvar um vídeo, terminar um a
 
 Por isso tanta gente inteligente trava. Não falta capacidade, falta hierarquia. Quando nenhuma informação tem peso maior que outra, a mente trata tudo como empate. E empate permanente, na prática, funciona como uma decisão escondida: a decisão de não sair do lugar.
 
-Esse tema se conecta com a [atenção da águia em tempos de excesso](/blog/a-aguia-nao-escuta-o-ruido-proposito-em-tempos-de-excesso), porque o ruído não vence pelo volume de um dia só. Ele vence pela repetição diária, ocupando os espaços em que você deveria pensar, escolher e executar com calma.
+Esse tema se conecta com a atenção da águia em tempos de excesso, porque o ruído não vence pelo volume de um dia só. Ele vence pela repetição diária, ocupando os espaços em que você deveria pensar, escolher e executar com calma.
 
 ## A pergunta que organiza o filtro
 
@@ -1615,7 +1623,16 @@ Amanhã, repita o filtro com a próxima decisão. É assim que a síndrome da in
 
 A águia não vence o céu conhecendo cada corrente de ar. Ela vence escolhendo a direção, lendo o vento que importa e batendo asa no momento certo. Com a sua mente é igual: menos ruído entrando, mais decisão saindo, um dia de cada vez, sem pressa e sem dispersão.
 
-Se esse tema fez sentido, vale seguir pela [disciplina que supera a motivação](/blog/disciplina-supera-motivacao), porque filtro sem disciplina vira intenção bonita. É a repetição diária do critério, mesmo nos dias comuns, que transforma clareza passageira em um jeito estável de pensar, decidir e agir.`,
+Se esse tema fez sentido, vale seguir pela [disciplina que supera a motivação](/blog/disciplina-supera-motivacao), porque filtro sem disciplina vira intenção bonita. É a repetição diária do critério, mesmo nos dias comuns, que transforma clareza passageira em um jeito estável de pensar, decidir e agir.
+
+## Selecionar é o contrário de engolir tudo
+
+Quem tenta acompanhar tudo termina o dia cheio de opinião alheia e vazio de decisão própria. A seleção começa antes da tela: uma pergunta clara na cabeça transforma o consumo em busca, e tudo que não responde a essa pergunta vira ruído descartável, por mais interessante que pareça no momento.
+
+O excesso também cobra no bolso e no propósito. Informação sem filtro vira confusão financeira, comparação com a vida dos outros e sensação de atraso permanente. Filtrar não é fugir do mundo, é proteger a direção: menos entrada, uma decisão por vez, e o silêncio necessário para ouvir o próprio critério.
+
+Na prática, feche o dia com uma frase escrita: o que você decidiu hoje com o que consumiu. Se a resposta for nada, o consumo foi fuga, não estudo. Amanhã, reduza as fontes pela metade e repita a pergunta até a informação virar movimento visível na sua rotina.
+`,
   },
 
   {
@@ -1843,7 +1860,7 @@ O plano abaixo cabe num único dia e não exige que você reorganize a vida inte
 
 6. **Execute a ação antes de consumir qualquer coisa nova.** Faça a ligação, o pagamento, o corte ou o envio que a decisão pedia, ainda no mesmo dia. Ação executada fecha o ciclo e ensina a mente que informação serve para decidir, não para colecionar.
 
-Repetido por alguns dias, esse ciclo muda a relação que você tem com a própria tela. A informação volta a ser ferramenta a serviço de uma decisão, em vez de chefe que distribui tarefas. É exatamente esse tipo de proteção diária que tratamos em [o poder da águia como proteger sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao), com o mesmo princípio de fundo.
+Repetido por alguns dias, esse ciclo muda a relação que você tem com a própria tela. A informação volta a ser ferramenta a serviço de uma decisão, em vez de chefe que distribui tarefas. É exatamente esse tipo de proteção diária que tratamos em [o poder da águia como proteger sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade), com o mesmo princípio de fundo.
 
 ## Erros comuns de quem vive em turbulência
 
@@ -2025,7 +2042,7 @@ O problema se agrava porque a distração costuma vir disfarçada de utilidade. 
 
 Sem uma pausa para perguntar o que você quer construir, a rotina vira apenas execução de demandas alheias. Você cumpre horários, responde mensagens, apaga incêndios e termina o dia exausto, com a sensação de que trabalhou muito. Só que esforço sem direção cobra o mesmo preço do esforço bem direcionado, sem entregar o mesmo resultado.
 
-É por isso que disciplina externa, sozinha, não resolve. Uma agenda cheia pode ser só uma forma organizada de gastar atenção no lugar errado. Antes de apertar a rotina, é preciso recuperar o comando sobre o olhar. Quem entende [como proteger a sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) começa a perceber quantas decisões do dia eram, na verdade, distrações disfarçadas de obrigação.
+É por isso que disciplina externa, sozinha, não resolve. Uma agenda cheia pode ser só uma forma organizada de gastar atenção no lugar errado. Antes de apertar a rotina, é preciso recuperar o comando sobre o olhar. Quem entende [como proteger a sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) começa a perceber quantas decisões do dia eram, na verdade, distrações disfarçadas de obrigação.
 
 ## A virada: atenção é seleção de quem você se torna
 
@@ -2061,7 +2078,7 @@ Nas primeiras manhãs, a vontade de checar o celular aparece várias vezes, como
 
 Depois de algumas semanas nesse ritmo, o efeito visível não é mágica, é acúmulo. O estudo avança porque acontece, a manhã deixa de começar em reação e a sensação de atraso diminui. O tempo total do dia não aumentou. O que mudou foi o dono da primeira hora, e essa mudança contamina o restante do dia inteiro.
 
-Repare que o exemplo não depende de talento especial nem de rotina perfeita. Depende de prioridade escrita, ambiente montado e janela para o resto. É o mesmo raciocínio de quem estuda [a turbulência do excesso de informação](/blog/a-mentalidade-de-aguia-e-a-turbulencia-do-excesso-de-informacao): o excesso não some, mas deixa de comandar quando existe critério claro para filtrar o que entra.
+Repare que o exemplo não depende de talento especial nem de rotina perfeita. Depende de prioridade escrita, ambiente montado e janela para o resto. É o mesmo raciocínio de quem estuda [a turbulência do excesso de informação](/blog/a-aguia-e-a-sindrome-da-informacao): o excesso não some, mas deixa de comandar quando existe critério claro para filtrar o que entra.
 
 ## Passo a passo para proteger a sua atenção hoje
 
@@ -2510,10 +2527,10 @@ A águia não sobe porque o céu ficou fácil. Ela sobe porque, lá de cima, a v
   {
     id: "a-aguia-e-a-arte-de-escolher-a-abundancia",
     slug: "a-aguia-e-a-arte-de-escolher-a-abundancia",
-    title: "A Águia e a Arte de Escolher a Abundância",
-    excerpt: "Descubra como cada escolha aproxima ou afasta da vida que você deseja, sob a visão da mentalidade de águia.",
+    title: "Como fazer escolhas que constroem a vida que você quer",
+    excerpt: "Cada escolha comum aproxima ou afasta você da vida que deseja. Veja como decidir com precisão, repetir o mecanismo certo e transformar escolha diária em direção.",
     date: "2026-12-17",
-    readingTime: 12,
+    readingTime: 13,
     category: "Prosperidade",
     coverImage: "https://images.unsplash.com/photo-1586224501686-e0c14d9ef9d6?w=1200&q=85&fit=crop&auto=format",
     tags: ["abundância", "consciência financeira", "prosperidade"],
@@ -2616,7 +2633,7 @@ Conhecer o caminho não basta, porque os erros que travam a escolha costumam par
 
 - **Depender só de motivação:** ânimo oscila com sono, humor e problema do dia, por isso não sustenta construção longa. Quem depende dele avança em arrancadas e para em qualquer dificuldade. Sistema, horário e revisão carregam você nos dias comuns, que são a maioria dos dias da vida.
 
-Esses erros têm uma raiz comum: tratar abundância como sentimento, não como prática. Sentimento vem e vai. Prática fica. A leitura de [a águia e a prosperidade](/blog/a-aguia-e-a-prosperidade-o-recomeco-essencial) reforça esse ponto: recomeço sólido nasce de decisão repetida, não de euforia passageira que some na primeira conta.
+Esses erros têm uma raiz comum: tratar abundância como sentimento, não como prática. Sentimento vem e vai. Prática fica. A leitura de [a águia e a prosperidade](/blog/resiliencia-e-recomeco-a-aguia-nao-espera-o-vento) reforça esse ponto: recomeço sólido nasce de decisão repetida, não de euforia passageira que some na primeira conta.
 
 ## Construir o ninho e aprender a planar
 
@@ -2630,7 +2647,16 @@ Planar não é parar de trabalhar. É trabalhar com leitura melhor do céu. Voc�
 
 Volte, então, à mesa da cozinha, à fatura aberta e à xícara fria das 21h40. O plano de hoje não é resolver a vida antes de dormir. É escrever a direção, listar os três pesos, marcar os quarenta minutos de amanhã e definir o limite da semana, ainda nesta noite.
 
-Feito isso, a fatura continua existindo, mas muda de significado. Ela deixa de ser prova de que nada funciona e vira apenas um item dentro de um sistema que você comanda. A abundância começa aí: não quando tudo melhora, mas quando a escolha volta para as suas mãos.`,
+Feito isso, a fatura continua existindo, mas muda de significado. Ela deixa de ser prova de que nada funciona e vira apenas um item dentro de um sistema que você comanda. A abundância começa aí: não quando tudo melhora, mas quando a escolha volta para as suas mãos.
+
+## Escolha comum, direção incomum
+
+A vida que você quer não nasce de uma grande decisão isolada, nasce das escolhas comuns repetidas quando ninguém está vendo. O que você aceita, o que você adia e o que você repete desenham a direção com mais força que qualquer plano bonito guardado na gaveta.
+
+Escolher bem exige enxergar de cima antes de mergulhar: qual é o alvo, o que essa escolha custa em tempo e energia, e o que ela constrói se for repetida por um ano. Precisão não é pressa, é clareza sobre onde cada movimento te coloca no mapa.
+
+Hoje, revise uma escolha que você repete no automático e troque ela por uma versão que aponta para a vida que você diz querer. Pequena, concreta e repetível. Abundância, no fim, é o nome que damos para direção sustentada por tempo suficiente.
+`,
   },
 
   {
@@ -3809,8 +3835,8 @@ Escolha uma frente para os próximos sete dias e proteja esse horário como comp
   {
     id: "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir",
     slug: "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir",
-    title: "O Voo Solitário: Por Que a Águia Não Pede Permissão Para Subir",
-    excerpt: "Descubra como a busca por aprovação aprisiona seu propósito e aprenda com a águia a voar alto com decisões autênticas e visão própria.",
+    title: "Como parar de pedir permissão para viver a sua vida",
+    excerpt: "Você sabe o que precisa fazer, mas espera um aval que nunca vem. Veja como decidir sem pedir licença, sustentar a escolha e parar de viver para a plateia.",
     date: "2026-12-10",
     readingTime: 15,
     category: "Prosperidade",
@@ -3950,6 +3976,14 @@ Em vez disso, transforme o desejo difuso em uma meta que caiba no calendário. E
 Ser incompreendido por um tempo não prova que você está certo. Também não prova que está errado. O teste real é outro: você sustenta a rotina quando ninguém elogia, corrige o erro sem drama e continua no dia seguinte sem transformar solidão em desculpa.
 
 Guarde conselho bom e descarte voto sobre a sua vida. Quem conhece o custo pode opinar sobre o caminho. Quem só assiste de fora não decide a altura do voo. Você ouve, filtra, agradece e segue com a responsabilidade inteira nas próprias mãos.
+
+## Licença que ninguém pode te dar
+
+Pedir licença parece educação, mas muitas vezes é medo disfarçado de respeito. Você apresenta o plano, espera a reação, ajusta o sonho ao tamanho do conforto alheio e chama isso de prudência. No fundo, está terceirizando a responsabilidade pela própria vida para quem não pagará o preço da sua estagnação.
+
+Ouvir conselho é diferente de pedir autorização. Conselho você escuta, pesa e decide. Autorização você espera, e enquanto espera, a vida anda sem você. A abundância que nasce da decisão própria não precisa de aplauso para existir, precisa de constância depois que a plateia some e o trabalho continua.
+
+Hoje, escolha uma decisão pequena que você vem adiando por falta de aval e execute sem anunciar. Não para provar nada a ninguém, mas para treinar o músculo de assinar a própria escolha. Quem decide uma vez sem plateia começa a decidir sempre com critério.
 `,
   },
 
@@ -4695,7 +4729,7 @@ O terceiro elemento é a hierarquia de prioridades. Nem tudo pode ser essencial 
 
 O quarto elemento é a volta sem culpa. Você vai se distrair, porque mente viva se distrai. A habilidade decisiva não é nunca desviar, é perceber o desvio e retornar sem transformar o tropeço em julgamento. Cada retorno calmo fortalece o músculo da atenção, do mesmo jeito que cada repetição fortalece o corpo.
 
-Esse sistema conversa diretamente com a prática de [proteger a sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) no cotidiano. Não se trata de eliminar toda distração da vida, tarefa impossível. Trata-se de construir fronteiras claras o bastante para que a distração precise pedir licença, e quase nunca receba autorização para entrar.
+Esse sistema conversa diretamente com a prática de [proteger a sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) no cotidiano. Não se trata de eliminar toda distração da vida, tarefa impossível. Trata-se de construir fronteiras claras o bastante para que a distração precise pedir licença, e quase nunca receba autorização para entrar.
 
 ## Um dia comum com silêncio aplicado
 
@@ -4958,7 +4992,7 @@ O mais estranho é que essa vida parece intensa e cheia de movimento. Há estím
 
 A virada começa quando você percebe que proteger a mente não é luxo. É manutenção básica de quem quer pensar com clareza e decidir sem contaminação. Sem filtro, qualquer pessoa com um celular consegue administrar o seu estado interno.
 
-É por isso que [proteger a sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) precisa entrar na rotina antes da primeira tela do dia. Não se trata de fugir do mundo ou ignorar problemas reais. Trata-se de escolher a ordem em que o mundo chega até você.
+É por isso que [proteger a sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) precisa entrar na rotina antes da primeira tela do dia. Não se trata de fugir do mundo ou ignorar problemas reais. Trata-se de escolher a ordem em que o mundo chega até você.
 
 ## Altitude é defesa, não arrogância
 
@@ -5276,7 +5310,7 @@ Existe uma virada silenciosa quando você aceita essa seletividade sem culpa. Di
 
 O olhar repetido molda o caráter, queira você ou não. Quem passa os anos olhando para o que desperta inveja, medo e comparação vai se transformando nisso. Quem passa os anos olhando para o que desperta curiosidade, construção e sentido também se transforma. A atenção não é apenas o que você vê. É o que você se torna ao ver.
 
-Aprender [como proteger a sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) não significa viver isolado nem ignorar o mundo. Significa dar ao mundo o lugar certo: depois das suas prioridades, não antes delas. A águia continua enxergando o vale inteiro. Ela só não desce para cada movimento pequeno que acontece lá embaixo.
+Aprender [como proteger a sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) não significa viver isolado nem ignorar o mundo. Significa dar ao mundo o lugar certo: depois das suas prioridades, não antes delas. A águia continua enxergando o vale inteiro. Ela só não desce para cada movimento pequeno que acontece lá embaixo.
 
 ## Atenção é arquitetura, não força de vontade
 
@@ -5490,7 +5524,7 @@ Muita gente fala do tempo como se ele fosse o recurso principal, mas o tempo pas
 
 A atenção decide o que entra, o que fica e o que vira memória dentro de você ao longo dos anos. Aquilo que recebe presença ganha peso, ganha forma e passa a orientar escolhas futuras. Aquilo que passa sem atenção vira cenário, mesmo quando era a sua própria vida acontecendo diante dos olhos.
 
-Por isso proteger a atenção não é luxo de quem quer produzir mais em menos tempo. É uma questão de autoria, porque ninguém constrói uma vida própria com o olhar permanentemente emprestado. Entender [como proteger sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) é entender onde a sua liberdade começa de verdade, todos os dias, sem exceção.
+Por isso proteger a atenção não é luxo de quem quer produzir mais em menos tempo. É uma questão de autoria, porque ninguém constrói uma vida própria com o olhar permanentemente emprestado. Entender [como proteger sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) é entender onde a sua liberdade começa de verdade, todos os dias, sem exceção.
 
 Você protege o celular com senha, protege a casa com fechadura e protege o carro com alarme instalado. Mas a atenção, que sustenta pensamento, desejo e decisão, muitas vezes fica aberta para qualquer isca bem montada. E poucas iscas funcionam tão bem quanto a promessa silenciosa de aprovação imediata.
 
@@ -5618,7 +5652,7 @@ Cada estímulo repetido deixa uma marca silenciosa na forma de pensar, sentir e 
 
 O problema se agrava porque quase ninguém percebe essa invasão enquanto ela está acontecendo. A pessoa acredita que está apenas se informando, apenas descansando ou apenas acompanhando o que acontece. Quando percebe, já gastou a melhor energia do dia reagindo a assuntos que não mudam a vida dela.
 
-Por isso, proteger a atenção é uma decisão anterior a qualquer técnica de produtividade ou organização. Antes de montar agenda, definir meta ou estudar método, é preciso saber quem está no comando. A leitura de [como proteger sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) aprofunda esse ponto, porque atenção entregue sem critério vira direção entregue sem perceber.
+Por isso, proteger a atenção é uma decisão anterior a qualquer técnica de produtividade ou organização. Antes de montar agenda, definir meta ou estudar método, é preciso saber quem está no comando. A leitura de [como proteger sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) aprofunda esse ponto, porque atenção entregue sem critério vira direção entregue sem perceber.
 
 Escutar a si mesmo não significa acreditar em cada pensamento que atravessa a cabeça durante o dia. Significa separar o que é fato, o que é medo, o que é desejo e o que é eco alheio. Sem essa separação, a pessoa chama de intuição aquilo que, muitas vezes, é apenas ansiedade repetida.
 
@@ -6250,8 +6284,8 @@ Você não precisa odiar de onde veio para sair do padrão que te prende. Precis
   {
     id: "da-nevoa-ao-cume-transformando-desejos-vagos-em-objetivos-concretos",
     slug: "da-nevoa-ao-cume-transformando-desejos-vagos-em-objetivos-concretos",
-    title: "Da Névoa ao Cume: Transformando Desejos Vagos em Objetivos Concretos",
-    excerpt: "O excesso de informação paralisa. Aprenda a filtrar o ruído, ganhar altitude mental e definir metas com a precisão de uma águia.",
+    title: "Como transformar um desejo vago em uma meta concreta",
+    excerpt: "Desejo vago não sustenta uma terça-feira. Veja como transformar vontade difusa em meta com alvo, prazo e próximo passo que cabe na sua rotina real.",
     date: "2026-12-02",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -6364,16 +6398,25 @@ Durante a semana, registre apenas o que foi feito, não o que foi pretendido. Tr
 
 No fim da semana, revise os números em silêncio e ajuste uma única coisa. Talvez o passo esteja grande demais, o horário esteja errado ou a ação semanal precise ficar menor. Ajuste fino não é desistência. É pilotagem. Águia corrige a asa o tempo todo sem abandonar o destino escolhido.
 
-A cena final é a mesma mesa, o mesmo caderno e a mesma caneca, mas a página mudou. Agora existe uma coordenada escrita, um passo cumprido e uma data de revisão marcada. A névoa não sumiu do mundo. Você apenas subiu o suficiente para enxergar o cume e começar a voar na direção certa.`,
+A cena final é a mesma mesa, o mesmo caderno e a mesma caneca, mas a página mudou. Agora existe uma coordenada escrita, um passo cumprido e uma data de revisão marcada. A névoa não sumiu do mundo. Você apenas subiu o suficiente para enxergar o cume e começar a voar na direção certa.
+
+## Meta boa tem alvo, prazo e próximo passo
+
+Querer mudar de vida é fácil de dizer e impossível de executar enquanto o desejo não tem forma. Meta concreta responde três perguntas: o quê exatamente, até quando e qual é o passo de hoje. Sem essas respostas, a vontade vira névoa, e névoa não orienta ninguém na segunda-feira de manhã.
+
+O mergulho preciso começa de cima: enxergar o alvo inteiro antes de acelerar. Divida a meta em entregas semanais pequenas o bastante para caber num dia comum e visíveis o bastante para provar progresso. Objetivo que só existe no futuro distante não compete com a urgência de hoje.
+
+Pegue um desejo que você repete há meses e escreva a versão concreta dele agora, com número e data. Depois, marque o primeiro passo para as próximas vinte e quatro horas. Desejo escrito vira coordenada, e coordenada é o que separa quem sonha de quem constrói.
+`,
   },
 
   {
     id: "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
     slug: "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
-    title: "Foco e Proteção da Atenção: A Lição da Águia na Adversidade",
-    excerpt: "A adversidade pode afiar a visão e proteger sua atenção. Aprenda com a águia a escolher onde pousar o olhar e fortalecer suas decisões.",
+    title: "Como proteger sua atenção e manter o foco todos os dias",
+    excerpt: "Sua atenção é disputada desde a primeira tela do dia. Veja como proteger o foco com fronteiras simples, recuperar a primeira hora e decidir onde o olhar pousa.",
     date: "2026-12-01",
-    readingTime: 14,
+    readingTime: 13,
     category: "Visão e Propósito",
     coverImage: "https://images.unsplash.com/photo-1654588836487-6455d85c2211?w=1200&q=85&fit=crop&auto=format",
     tags: ["foco", "disciplina", "proteção da atenção"],
@@ -6495,14 +6538,22 @@ O velho eu não sai de cena com discurso motivado. Ele perde força quando rotin
 Na adversidade, essa troca fica ainda mais clara. Crise expõe onde sua atenção estava vazando e quais desculpas já não sustentam peso. Em vez de se colocar como vítima do cenário, use o desconforto para redesenhar o dia: menos entrada inútil, mais ação verificável, mais silêncio para pensar.
 
 Comece identificando um ciclo repetido e o gatilho que abre esse ciclo. Depois, defina uma resposta nova, simples o bastante para cumprir num dia ruim. Repetir essa resposta por dias seguidos constrói prova interna de mudança. Renascimento, na prática, é foco sustentado quando a empolgação inicial já passou.
+
+## Atenção protegida é decisão diária
+
+O celular no bolso não é neutro: ele foi desenhado para vencer a sua primeira hora. Quem entrega a manhã para a tela passa o dia reagindo ao ruído dos outros. Proteger a atenção começa com fronteira física, aparelho longe da cama, notificações cortadas e uma tarefa importante antes de qualquer consulta ao mundo.
+
+Não vender a atenção também é escolher o que ignorar sem culpa. Cada entrada que você aceita ocupa o lugar de uma decisão que só você pode tomar. Ambiente, tela e tédio fazem parte da arquitetura do foco: quem organiza o entorno precisa de menos força de vontade para sustentar o olhar no alvo.
+
+Amanhã, defina a primeira entrada do dia antes de dormir: uma tarefa, um horário e o aparelho em outro cômodo até concluí-la. Repita por sete dias e observe o que muda. Foco não é talento raro, é território defendido com regra simples e repetida.
 `,
   },
 
   {
     id: "a-altura-da-escolha-decidir-hoje-pelo-amanha",
     slug: "a-altura-da-escolha-decidir-hoje-pelo-amanha",
-    title: "A Altura da Escolha: Decidir Hoje pelo Amanhã",
-    excerpt: "Cada escolha de hoje é uma pena na construção do seu amanhã. Aprenda a enxergar de cima e a edificar uma vida com a visão de longo prazo da águia.",
+    title: "Como decidir hoje pensando no futuro que você quer",
+    excerpt: "Cada escolha de hoje constrói ou cobra o amanhã. Veja como decidir com altura, pesar o custo de só reagir e transformar decisão diária em direção de vida.",
     date: "2026-12-01",
     readingTime: 13,
     category: "Prosperidade",
@@ -6628,6 +6679,14 @@ Quem vive reagindo só apaga incêndio. Acorda atrasado, responde o que gritou m
 Antes de decidir, suba um pouco na sua própria cabeça e pergunte: isso ajuda a pessoa que eu quero ser daqui a um ano ou só alivia o desconforto de agora? Essa pergunta simples separa alívio rápido de construção de verdade.
 
 Não espere a clareza perfeita para agir. Clareza nasce no movimento de quem escolhe, observa o resultado e corrige a rota. Parado, você só coleciona dúvida. Decidindo hoje, mesmo com medo, você coloca o amanhã para trabalhar a seu favor.
+
+## Escolha de hoje, fatura de amanhã
+
+Nenhuma decisão é pequena quando se repete todo dia. O gasto que parece nada, a hora entregue à tela, o treino adiado: somados por um ano, viram a vida que você diz não ter escolhido. Escolher com altura é enxergar essa soma antes de assinar a parcela de hoje.
+
+O chão cobra caro de quem só reage, porque urgência sempre parece mais importante que direção. Subir antes de decidir muda a pergunta: não é o que alivia agora, é o que o seu eu de daqui a um ano agradeceria. Essa troca de pergunta muda a decisão sem precisar de mais força.
+
+Antes da próxima escolha repetida, pergunte em voz alta onde ela te coloca em doze meses. Se a resposta envergonha, ajuste hoje, em tamanho pequeno e sustentável. Futuro não se constrói em virada heroica, se constrói em decisão comum tomada com critério.
 `,
   },
 
@@ -7851,7 +7910,7 @@ A águia conhece o território dela, as necessidades dela e o tempo dela. Na vid
 
 Isso não é fechar os olhos para o mundo nem viver numa bolha. Significa escolher como se relacionar com o mundo sem se dissolver nele. Dá para se importar sem ser consumido. Dá para estar informado sem viver em alerta permanente. Dá para ajudar sem se abandonar no processo. Atenção madura tem limites que tornam o cuidado sustentável.
 
-Na prática, proteção se faz com regra simples definida antes do barulho. Horário para mensagens, horário para fechar a tela, lista curta do essencial. Regra definida no momento calmo dispensa negociação no momento cansado. É assim que se aprende a [proteger a sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) sem força de vontade heroica.
+Na prática, proteção se faz com regra simples definida antes do barulho. Horário para mensagens, horário para fechar a tela, lista curta do essencial. Regra definida no momento calmo dispensa negociação no momento cansado. É assim que se aprende a [proteger a sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) sem força de vontade heroica.
 
 ## Um sistema simples para recuperar a atenção
 
@@ -8685,8 +8744,8 @@ Hoje, antes de abrir qualquer tela, escreva o seu próximo passo e a hora em que
   {
     id: "resiliencia-e-recomeco-a-aguia-nao-espera-o-vento",
     slug: "resiliencia-e-recomeco-a-aguia-nao-espera-o-vento",
-    title: "Resiliência e Recomeço: A Águia Não Espera o Vento",
-    excerpt: "O fracasso não é o fim da linha. É o instante em que você escolhe entre reagir ao presente ou construir o futuro.",
+    title: "Como recomeçar do zero sem repetir o passado",
+    excerpt: "Recomeçar não é repetir com mais força. Veja como fechar o ciclo antigo, reconstruir a base financeira e emocional e dar o primeiro passo sem esperar o vento perfeito.",
     date: "2026-11-22",
     readingTime: 13,
     category: "Liderança",
@@ -8813,7 +8872,16 @@ Volte agora para aquela segunda-feira, com o celular vibrando antes das oito da 
 
 Você não precisa do vento perfeito, nem de uma versão ideal de si mesmo para começar hoje. Precisa usar o vento que existe, com direção clara e passo pequeno repetido por semanas seguidas. Resiliência, no fundo, é isso: continuar construindo depois da queda, sem entregar o calendário para a emergência.
 
-A próxima decisão não precisa resolver a sua vida inteira, nem apagar o que já aconteceu antes. Ela só precisa ser sua, tomada com honestidade e cumprida amanhã de novo, do mesmo jeito simples. É assim que o recomeço deixa de ser promessa e passa a ser uma rotina visível.`,
+A próxima decisão não precisa resolver a sua vida inteira, nem apagar o que já aconteceu antes. Ela só precisa ser sua, tomada com honestidade e cumprida amanhã de novo, do mesmo jeito simples. É assim que o recomeço deixa de ser promessa e passa a ser uma rotina visível.
+
+## Recomeço que não repete o passado
+
+Muita gente chama de recomeço o que é só repetição com roupa nova: mesmas dívidas, mesmos hábitos, mesmas promessas feitas no escuro. Recomeçar de verdade exige abandonar a versão que produziu a queda, fechar o ciclo com número na mesa e construir sobre uma base que não vaza todo mês.
+
+Quando tudo cai, a atenção vira a moeda da reconstrução. Olhar o território inteiro antes de agir evita gastar energia no incêndio errado. Mapa do que ficou, base mínima de rotina, proteção do pouco que sobrou e uma entrega pequena por dia: é assim que a ruína vira voo outra vez.
+
+Hoje, escreva o que você não vai repetir e a primeira ação das próximas vinte e quatro horas. Sem plateia, sem anúncio, sem esperar motivação. Recomeço não é evento, é identidade nova provada em dia comum, quando ninguém está olhando e você cumpre mesmo assim.
+`,
   },
 
   {
@@ -9556,7 +9624,7 @@ Território sem fronteira vira passagem. Com a mente acontece o mesmo: se qualqu
 
 A primeira fronteira é a manhã. Quem acorda entregando a cabeça para notícia, rede social e urgência alheia começa o dia devendo atenção. Antes do celular, vale água, luz, corpo em movimento e uma página simples com a tarefa principal escrita à mão, sem plateia e sem pressa.
 
-A segunda fronteira é o horário da informação. Estar informado não exige estar intoxicado. Defina janelas curtas para notícias e mensagens, fora delas feche as portas. Aprender a [proteger sua atenção](/blog/o-poder-da-aguia-como-proteger-sua-atencao) é menos sobre força de vontade e mais sobre desenho do ambiente.
+A segunda fronteira é o horário da informação. Estar informado não exige estar intoxicado. Defina janelas curtas para notícias e mensagens, fora delas feche as portas. Aprender a [proteger sua atenção](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) é menos sobre força de vontade e mais sobre desenho do ambiente.
 
 A terceira fronteira são as conversas. Há gente que só fala de limite, crise e derrota, e sai da conversa mais leve porque deixou o peso em você. Não se trata de desprezar ninguém. Trata-se de dosar presença, mudar de assunto e sair mais cedo quando necessário.
 
@@ -11793,6 +11861,14 @@ Observe o lugar onde você tenta se concentrar. Se a mesa guarda conta vencida, 
 Ambiente também é o que entra pelos olhos e ouvidos durante o dia. Notícia sem pausa, opinião de todo mundo e comparação constante deixam a mente reativa. Filtrar esse ruído não é fugir do mundo. É escolher o que merece entrar antes de formar opinião e tomar qualquer decisão importante.
 
 Faça uma auditoria simples nesta semana. Liste três pessoas, três lugares e três fontes de informação que mais ocupam seu dia. Ao lado de cada item, escreva se ele aproxima ou afasta você da vida que quer construir. Depois ajuste um item só, sem tentar romper tudo de uma vez.
+
+## O peso das escolhas que não eram suas
+
+Parte do cansaço que você sente vem de carregar escolhas que nunca foram suas: o caminho que a família esperava, o ritmo que o grupo impõe, a vida que parece certa para os outros. Obediência silenciosa também é uma decisão, e ela cobra juros em forma de ressentimento.
+
+Sair desse ninho não exige romper com todo mundo, exige reconhecer onde a sua voz termina e a dos outros começa. Ambiente certo não é o que aplaude tudo, é o que sustenta a pessoa que você está tentando se tornar sem pedir que você encolha para caber.
+
+Hoje, liste uma decisão que você mantém só para não decepcionar alguém e pese o custo dela na sua semana. Se o custo é a sua direção, renegocie em tamanho pequeno. Liberdade começa quando a escolha volta a ter o seu nome nela.
 `,
   },
 
@@ -13570,6 +13646,14 @@ Com o tempo, esse ciclo cria um histórico seu, feito de decisões tomadas, sust
 Faça esse ciclo com decisões pequenas primeiro, para treinar o músculo sem apostar a vida inteira de uma vez. Escolha a roupa, o horário de estudo ou o projeto do fim de semana sem consultar ninguém, sustente e revise. Autonomia também se constrói em escala pequena, repetida com seriedade todos os dias.
 
 Marque a última caixa do checklist com calma. Você não precisa da aprovação de ninguém para começar, e também não precisa dela para continuar. Precisa de fato na página, critério na cabeça e coragem para sustentar o silêncio depois da decisão. O eco diminui quando a sua voz fica.
+
+## Quando a atenção vira plateia
+
+A busca por aprovação sequestra primeiro o olhar: você passa a enxergar a própria vida pelos olhos dos outros, medindo cada escolha pelo aplauso que ela pode render. Vida não questionada é isso, uma rotina inteira montada para parecer certa em vez de ser sua de verdade.
+
+Recuperar o olhar exige uma pergunta incômoda: se ninguém fosse saber, você ainda escolheria isso. A resposta separa desejo próprio de performance. Nem toda escolha precisa de plateia para valer, e as mais importantes costumam nascer em silêncio, longe de qualquer validação imediata.
+
+Hoje, faça uma coisa boa pela sua direção sem contar para ninguém. Sem foto, sem anúncio, sem esperar retorno. Treinar o silêncio depois da decisão é o que devolve a atenção para a vida que você quer construir, não para a que esperam de você.
 `,
   },
 
@@ -17667,6 +17751,14 @@ Silêncio, aqui, não é fugir da conversa nem esperar o medo sumir. É criar um
 Imagine receber uma proposta que exige resposta até amanhã. Em vez de responder no impulso ou pedir aprovação para dez pessoas, feche a porta, respire e escreva os riscos reais no papel. Muitas ameaças encolhem quando ganham nome, tamanho e consequência concreta diante dos seus olhos.
 
 Depois desse silêncio ativo, aja em escala pequena e verificável. Envie a mensagem, marque a conversa, faça a primeira entrega. Coragem cresce quando a ação confirma que você aguenta o desconforto. Quem espera sentir segurança total costuma entregar a própria vida para a opinião da multidão.
+
+## O vento perfeito não existe
+
+Esperar a condição perfeita é a forma mais elegante de não começar. O vento nunca estará exatamente a favor, o medo nunca some por completo e a certeza nunca chega antes da ação. Quem voa aprende com o vento que existe, ajustando a asa durante o voo, não antes dele.
+
+Coragem não é ausência de medo, é movimento com medo mesmo. O preço de esperar parece zero porque é pago em silêncio: meses iguais, oportunidades que passam, a sensação de vida adiada. Agir pequeno hoje custa menos que explicar amanhã por que nada mudou.
+
+Escolha a ação que você vem adiando esperando o momento certo e reduza ela ao menor passo possível para hoje. Dez minutos, uma mensagem, um começo feio. Vento se aprende voando, e o primeiro metro de altura já muda o que você enxerga.
 `,
   },
 
