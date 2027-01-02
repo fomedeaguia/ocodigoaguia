@@ -142,3 +142,56 @@
   }
   .animate-fade-up { animation: fade-up 0.9s ease-out both; }
 }
+
+/* Corpo do artigo do blog: tipografia de leitura, hierarquia e respiro.
+   Ajuste de 01/jan/2027 apos comparacao visual pedida pelo Fome: o texto
+   ja era segmentado, o problema era desenho, subtitulo sem tamanho nem
+   margem e paragrafo colado no seguinte. */
+.article-body {
+  font-size: 19px;
+  line-height: 1.75;
+  color: var(--foreground);
+}
+.article-body p { margin: 0 0 22px; }
+.article-body h2 {
+  font-size: 32px;
+  line-height: 1.25;
+  font-weight: 700;
+  margin: 60px 0 18px;
+  color: var(--foreground);
+}
+.article-body > h2:first-child { margin-top: 0; }
+.article-body h3 {
+  font-size: 23px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin: 38px 0 12px;
+  padding-left: 14px;
+  border-left: 3px solid var(--gold);
+  color: var(--foreground);
+}
+.article-body ul, .article-body ol { margin: 0 0 24px; padding-left: 24px; }
+.article-body ul { list-style: disc; }
+.article-body ol { list-style: decimal; }
+.article-body li { margin-bottom: 14px; padding-left: 4px; }
+.article-body li::marker { color: var(--gold); font-weight: 700; }
+.article-body li > p { margin-bottom: 8px; }
+.article-body a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.article-body strong { color: var(--foreground); font-weight: 700; }
+.article-body blockquote {
+  margin: 0 0 24px;
+  padding-left: 20px;
+  border-left: 3px solid var(--gold);
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.article-body hr { margin: 48px 0; border-color: var(--border); }
+@media (max-width: 640px) {
+  .article-body { font-size: 17.5px; line-height: 1.7; }
+  .article-body p { margin-bottom: 19px; }
+  .article-body h2 { font-size: 27px; margin: 44px 0 14px; }
+  .article-body > h2:first-child { margin-top: 0; }
+  .article-body h3 { font-size: 21px; margin: 32px 0 12px; }
+  .article-body ul, .article-body ol { margin-bottom: 20px; }
+  .article-body li { margin-bottom: 12px; }
+}

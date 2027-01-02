@@ -264,8 +264,8 @@ def auditar_post(title, excerpt, slug, content_md):
         erros.append(f"SEO: o corpo do artigo não deve conter H1 (encontrado {h1_count}); o título é o H1")
 
     h2_count = len(re.findall(r'^## .+', content_md, re.MULTILINE))
-    if h2_count < 7:
-        erros.append(f"SEO: poucos subtítulos H2 ({h2_count}; mínimo 7)")
+    if h2_count < 6 or h2_count > 8:
+        erros.append(f"SEO: subtítulos H2 fora do padrão ({h2_count}; de 6 a 8 H2 fortes por artigo)")
 
     if "—" in (title + excerpt + content_md) or "–" in (title + excerpt + content_md):
         erros.append("QUALIDADE: travessão proibido pelo Fome, reescrever com vírgula, ponto ou dois pontos")
@@ -280,19 +280,19 @@ def auditar_post(title, excerpt, slug, content_md):
     if re.search(r'Mentalidade de Água|\bA Água\b|\bda Água\b', title + " " + content_md):
         erros.append("QUALIDADE: 'Água' no lugar de 'Águia' em contexto de marca, corrigir para Águia")
 
-    # Segmentação pedida pelo Fome em 01/jan/2027: texto nunca solto,
-    # subtítulo a cada 150 a 250 palavras e FAQ com pergunta como subtítulo.
+    # Segmentação ajustada em 01/jan/2027 apos comparacao visual pedida
+    # pelo Fome: H2 forte a cada 250 a 350 palavras, H3 so quando a secao
+    # passa de cerca de 300 palavras ou tem subdivisao real. Sem minimo
+    # de H3, o respiro vem da tipografia da pagina, nao de subtitulo a mais.
     h3_count = len(re.findall(r'^### .+', content_md, re.MULTILINE))
-    if h3_count < 4:
-        erros.append(f"SEGMENTAÇÃO: poucas subseções H3 ({h3_count}; mínimo 4 subseções descritivas)")
 
     if re.search(r'^#### ', content_md, re.MULTILINE):
         erros.append("SEO: uso de H4 (####) não permitido; use somente H2 (##) e H3 (###)")
 
     chunks = re.split(r'\n#{2,3} ', content_md)
-    long_chunks = [c for c in chunks if len(c.split()) > 250]
+    long_chunks = [c for c in chunks if len(c.split()) > 350]
     if long_chunks:
-        erros.append(f"SEGMENTAÇÃO: {len(long_chunks)} trecho(s) com mais de 250 palavras sem subtítulo, insira subtítulo descritivo a cada 150 a 250 palavras")
+        erros.append(f"SEGMENTAÇÃO: {len(long_chunks)} trecho(s) com mais de 350 palavras sem subtítulo, H2 forte a cada 250 a 350 palavras")
 
     keyword_lower = title.lower()
     first_paragraph = " ".join(content_md.split("\n")[:8]).lower()
@@ -329,9 +329,9 @@ def auditar_post(title, excerpt, slug, content_md):
 
     paragraphs = [p.strip() for p in re.split(r'\n{2,}', content_md) if p.strip() and not p.strip().startswith('#')]
     text_paragraphs = [p for p in paragraphs if not re.match(r'(\d+\.|[-*])\s', p)]
-    long_paragraphs = [p[:80] for p in text_paragraphs if len(p.split()) > 110]
+    long_paragraphs = [p[:80] for p in text_paragraphs if len(p.split()) > 80]
     if long_paragraphs:
-        erros.append(f"SEGMENTAÇÃO: {len(long_paragraphs)} parágrafo(s) com mais de 110 palavras, parágrafos curtos de 2 a 4 frases")
+        erros.append(f"SEGMENTAÇÃO: {len(long_paragraphs)} parágrafo(s) com mais de 80 palavras, parágrafos de 35 a 60 palavras")
     many_sentences = [p[:80] for p in text_paragraphs if len(re.split(r'(?<=[.!?])\s+', p)) > 4]
     if many_sentences:
         erros.append(f"SEGMENTAÇÃO: {len(many_sentences)} parágrafo(s) com mais de 4 frases, quebre em parágrafos curtos")
@@ -444,9 +444,9 @@ A abertura é curta, duas ou três linhas de impacto, sem bloco solto. Cada etap
 ## 3. REGRAS OBRIGATÓRIAS DE FORMATAÇÃO
 
 - Mínimo de **2.000 palavras** de corpo (ideal: entre 2.200 e 2.600). Artigo abaixo de 2.000 palavras é reprovado automaticamente e regenerado
-- Mínimo de **7 seções principais** com títulos usando `##`, nesta ordem: abertura com cena concreta do cotidiano, o problema por trás do tema, aprofundamento com a metáfora da águia, exemplo prático detalhado, passo a passo aplicável numerado, erros comuns e conclusão com próximo passo
-- **Segmentação obrigatória, texto nunca solto:** subtítulo descritivo `##` ou `###` a cada 150 a 250 palavras no máximo, o leitor bate o olho e sabe onde está. Seções principais com `##`, subseções com `###` onde o tema pede, mínimo de 4 subseções `###`. Nunca `####`
-- **Parágrafos curtos de 2 a 4 frases**, muitas vezes 1 ou 2 frases de impacto, no máximo 110 palavras cada, separados por linha em branco. Nenhum bloco de texto solto longo. Regra e passo a passo em lista numerada
+- De **6 a 8 seções principais** com títulos usando `##`, nesta ordem: abertura com cena concreta do cotidiano, o problema por trás do tema, aprofundamento com a metáfora da águia, exemplo prático detalhado, passo a passo aplicável numerado, erros comuns e conclusão com próximo passo
+- **Segmentação obrigatória, texto nunca solto nem picotado:** de 6 a 8 subtítulos fortes `##`, um a cada 250 a 350 palavras. Subseção `###` só quando a seção passar de cerca de 300 palavras ou tiver subdivisão real, sem mínimo de H3. Nunca `####`
+- **Parágrafos de 35 a 60 palavras**, de 2 a 4 frases, no máximo 80 palavras cada, separados por linha em branco. Frase de impacto sozinha com parcimônia. Regra e passo a passo em lista numerada
 - Passo a passo em lista numerada, erros comuns em lista com marcadores ou subseções curtas
 - **Perguntas frequentes só quando o tema pede:** se houver pergunta real de busca ou objeção daquele tema, inclua 3 a 5 perguntas específicas do artigo, cada uma como subtítulo `###` com resposta curta, nunca pergunta genérica repetida. Sem FAQ, feche com erros comuns, plano de hoje ou resumo do caminho
 - **ZERO H1 no corpo**, o título já é o H1; o corpo começa direto com `##`
