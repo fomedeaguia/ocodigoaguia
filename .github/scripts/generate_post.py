@@ -429,14 +429,17 @@ def auditar_anti_repeticao(title, tema_principal=None, artigos_existentes=None,
                 "título trocado"
             )
 
-    if tema:
+    # Saturacao vale para o tema selecionado e para o tema que o titulo
+    # realmente anuncia: titulo que desvia para tema saturado reprova
+    # mesmo se a selecao era de dor livre.
+    for tema_checar in {t for t in (tema, tema_titulo) if t}:
         total_tema = sum(
             1 for artigo in artigos_existentes
-            if tema in temas_detectados(artigo)
+            if tema_checar in temas_detectados(artigo)
         )
         if total_tema >= 15:
             erros.append(
-                f"ANTI REPETIÇÃO: tema principal '{tema}' já tem {total_tema} artigos "
+                f"ANTI REPETIÇÃO: tema '{tema_checar}' já tem {total_tema} artigos "
                 "(limite de 15), escolha dor prática com menos artigos"
             )
 
@@ -455,6 +458,21 @@ def auditar_anti_repeticao(title, tema_principal=None, artigos_existentes=None,
                 "ANTI REPETIÇÃO: cota de dor prática, pelo menos 6 de cada 10 "
                 f"artigos novos práticos (janela atual com {praticos_janela} práticos "
                 f"em {len(janela)} recentes), este artigo precisa ser de dor prática"
+            )
+
+    # Slug novo nao pode colidir com slug existente nem com slug
+    # redirecionado: colisao e gemeo disfarcado e quebra a URL antiga.
+    if slug_novo:
+        slugs_existentes = {a.get("slug", "") for a in artigos_existentes}
+        if slug_novo in slugs_existentes:
+            erros.append(
+                f"ANTI REPETIÇÃO: slug '{slug_novo}' já existe no blog, "
+                "título precisa de dor ou situação diferente"
+            )
+        elif slug_novo in ler_slugs_redirecionados():
+            erros.append(
+                f"ANTI REPETIÇÃO: slug '{slug_novo}' é página redirecionada "
+                "para um pilar, título precisa de dor ou situação diferente"
             )
 
     titulo_normalizado = normalizar_texto(title).strip()
@@ -481,6 +499,79 @@ def auditar_anti_repeticao(title, tema_principal=None, artigos_existentes=None,
 
     return erros
 # FIM TRAVA ANTI REPETICAO
+
+
+def ler_slugs_redirecionados(seo_ts_texto=None):
+    # Fonte unica dos redirects: src/lib/seo.ts. Link interno e slug
+    # novo nunca apontam para pagina redirecionada.
+    if seo_ts_texto is None:
+        try:
+            with open("src/lib/seo.ts", encoding="utf-8") as f:
+                seo_ts_texto = f.read()
+        except FileNotFoundError:
+            return set()
+    slugs = set()
+    bloco = seo_ts_texto.split("REDIRECTED_SLUGS", 1)
+    if len(bloco) > 1:
+        slugs |= set(re.findall(r'"([a-z0-9-]+)"', bloco[1].split("]);", 1)[0]))
+    legado = seo_ts_texto.split("LEGACY_SLUG_REDIRECTS", 1)
+    if len(legado) > 1:
+        slugs |= set(re.findall(
+            r'"([a-z0-9-]+)"\s*:', legado[1].split("};", 1)[0]
+        ))
+    return slugs
+
+
+# Pilar indexavel por tema de dor: destino dos links internos de todo
+# artigo novo. A selecao confere na fonte que o pilar existe, nao esta
+# redirecionado e tem corpo completo, entao pilar fundido no futuro sai
+# da lista sozinho e entra o proximo candidato.
+PILARES_POR_TEMA = {
+    "procrastinacao": ["a-mentalidade-de-aguia-visao-sem-acao-nao-transforma", "disciplina-supera-motivacao", "o-tempo-nao-perdoa-quem-espera-a-licao-da-aguia-sobre-recomecar"],
+    "constancia": ["a-identidade-da-aguia-capacidade-de-sustentar-uma-nova-realidade", "disciplina-supera-motivacao", "a-aguia-nao-apressa-o-voo-sustentando-a-nova-realidade"],
+    "habito": ["a-aguia-e-o-desconforto-do-crescimento", "o-voo-que-exige-a-queda-identidade-e-o-desconforto-de-se-tornar", "disciplina-supera-motivacao"],
+    "rotina_manha": ["rotina-de-alta-performance", "a-mentalidade-de-aguia-o-poder-do-silencio-na-busca-do-foco", "disciplina-supera-motivacao"],
+    "rotina_noite": ["rotina-de-alta-performance", "o-poder-do-silencio-e-a-renovacao-da-aguia", "a-aguia-que-precisa-pousar-para-voar"],
+    "rotina": ["rotina-de-alta-performance", "a-mentalidade-da-aguia-renovando-se-para-prosperar", "disciplina-supera-motivacao"],
+    "celular": ["atencao-o-recurso-mais-valioso-da-vida", "o-silencio-da-aguia-em-um-mundo-de-ruidos", "a-aguia-e-a-sindrome-da-informacao"],
+    "sono": ["a-aguia-que-precisa-pousar-para-voar", "o-poder-do-silencio-e-a-renovacao-da-aguia", "rotina-de-alta-performance"],
+    "divida": ["mentalidade-de-aguia-prosperidade-na-adversidade", "a-aguia-e-a-prosperidade-disciplina-alem-da-visao", "a-visao-que-constroi-imperios-decisoes-de-hoje-liberdade-de-amanha"],
+    "foco_trabalho": ["aguias-em-fuga-a-libertacao-que-exige-escolha", "a-mente-da-aguia-escolhas-que-definem-a-vida", "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade"],
+    "foco_estudos": ["a-atencao-da-aguia-a-chave-para-a-transformacao-pessoal", "disciplina-supera-motivacao", "a-identidade-da-aguia-capacidade-de-sustentar-uma-nova-realidade"],
+    "treino": ["a-aguia-nao-apressa-o-voo-tempo-identidade-e-a-arte-de-nao-reagir", "disciplina-supera-motivacao", "a-identidade-da-aguia-capacidade-de-sustentar-uma-nova-realidade"],
+    "preguica": ["disciplina-supera-motivacao", "a-mentalidade-de-aguia-visao-sem-acao-nao-transforma", "o-gancho-o-chamado-da-aguia"],
+    "autossabotagem": ["a-altura-do-voo-exige-o-desapego-do-ninho", "o-peso-invisivel-da-aprovacao-alheia", "disciplina-supera-motivacao"],
+    "comparacao": ["o-preco-invisivel-de-comparar-sua-trajetoria-com-a-dos-outros", "a-aguia-e-a-armadilha-da-comparacao", "o-voo-solitario-por-que-comparar-sua-jornada-apaga-sua-propria-luz"],
+    "organizacao": ["a-visao-da-aguia-atencao-como-chave-para-um-proposito-duradouro", "rotina-de-alta-performance", "mentalidade-de-aguia"],
+    "recomeco": ["resiliencia-e-recomeco-a-aguia-nao-espera-o-vento", "o-ciclo-da-renovacao-a-arte-de-recomecar-apos-o-fracasso", "disciplina-supera-motivacao"],
+    "limites": ["liberdade-escolha-responsavel-e-autonomia", "lideranca-e-assumir-o-voo-que-so-voce-pode-fazer", "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir"],
+    "solidao": ["a-aguia-e-o-silencio-quando-o-ruido-cesa", "o-voo-solitario-por-que-a-aguia-nao-pede-permissao-para-subir", "disciplina-supera-motivacao"],
+    "ansiedade": ["a-aguia-e-o-tempo-construindo-futuro-em-um-mundo-de-urgencias", "a-tempestade-que-ensina-a-voar", "rotina-de-alta-performance"],
+    "renda_digital": ["primeiros-passos-era-digital", "aguia-e-o-dinheiro", "a-aguia-e-a-prosperidade-disciplina-alem-da-visao"],
+}
+PILARES_GERAIS = ["disciplina-supera-motivacao", "rotina-de-alta-performance", "mentalidade-de-aguia"]
+
+
+def selecionar_pilares(tema_principal, artigos_existentes, slug_novo=None):
+    # 2 a 3 pilares validados na fonte: existe, indexavel, corpo
+    # completo e diferente do artigo novo. Sem pilar valido, lista
+    # vazia e a auditoria reprova, nunca publica sem link interno.
+    redirecionados = ler_slugs_redirecionados()
+    por_slug = {a.get("slug", ""): a for a in artigos_existentes}
+    candidatos = PILARES_POR_TEMA.get(tema_canonico(tema_principal or ""), []) + PILARES_GERAIS
+    pilares = []
+    for slug in candidatos:
+        artigo = por_slug.get(slug)
+        if not artigo or slug in redirecionados or slug == slug_novo:
+            continue
+        if len((artigo.get("content") or "").split()) < 1500:
+            continue
+        if slug not in [p["slug"] for p in pilares]:
+            pilares.append({"slug": slug, "title": artigo.get("title", slug)})
+        if len(pilares) >= 3:
+            break
+    return pilares
+
 
 
 UNSPLASH_QUERIES = {
@@ -956,6 +1047,12 @@ def auditar_titulo_buscavel(title, excerpt="", content_md=""):
                 f"TITULO: prazo '{prazo}' prometido no titulo e ausente no "
                 "corpo, numero so quando o texto entrega de verdade"
             )
+    for numero in re.findall(r"\b\d+\b", normalizado):
+        if not re.search(r"\b" + numero + r"\b", corpo_normalizado):
+            erros.append(
+                f"TITULO: numero '{numero}' prometido no titulo e ausente "
+                "no corpo, numero so quando o texto entrega de verdade"
+            )
     for marcador in ("checklist", "plano de 7 dias", "passo a passo"):
         if marcador in normalizado and marcador not in corpo_normalizado:
             erros.append(
@@ -967,6 +1064,21 @@ def auditar_titulo_buscavel(title, excerpt="", content_md=""):
     if resumo_normalizado and resumo_normalizado == normalizado:
         erros.append("TITULO: resumo igual ao titulo, resumo reforca a dor com outras palavras")
     elif resumo_normalizado:
+        if not any(
+            re.search(r"\b" + re.escape(termo) + r"\b", resumo_normalizado)
+            for termo in TERMOS_DOR_TITULO
+        ):
+            erros.append(
+                "TITULO: resumo sem palavra de dor pesquisavel, resumo "
+                "generico nao vende o clique no Google"
+            )
+        for padrao in PROMESSAS_PROIBIDAS_TITULO:
+            if re.search(padrao, resumo_normalizado):
+                erros.append(
+                    "TITULO: clickbait ou promessa proibida no resumo, "
+                    "curiosidade honesta sem promessa de resultado"
+                )
+                break
         fortes_titulo = set(fortes) - {"como", "aguia"}
         fortes_resumo = {
             radical(p) for p in re.findall(r"[a-z0-9]+", resumo_normalizado)
@@ -991,8 +1103,8 @@ def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
 
     erros.extend(auditar_titulo_buscavel(title, excerpt, content_md))
 
-    if not excerpt or len(excerpt) < 50:
-        erros.append(f"SEO: resumo ausente ou muito curto ({len(excerpt)} chars; mínimo 50)")
+    if not excerpt or len(excerpt) < 80:
+        erros.append(f"SEO: resumo ausente ou muito curto ({len(excerpt)} chars; mínimo 80, alvo 80 a 160)")
     elif len(excerpt) > 165:
         erros.append(f"SEO: resumo muito longo ({len(excerpt)} chars; máximo 165)")
 
@@ -1126,6 +1238,86 @@ def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
     if re.search(r'\*\*\*|___', content_md):
         avisos.append("FORMATAÇÃO: uso de negrito+itálico combinado (***), prefira apenas **negrito**")
 
+    if word_count > 3000:
+        erros.append(
+            f"QUALIDADE: artigo longo demais ({word_count} palavras; "
+            "ideal 2.200 a 2.600, teto 3.000 para nao diluir a dor)"
+        )
+
+    # Exemplo pratico hipotetico e passo de hoje sao obrigatorios em
+    # todo formato, nao so quando o formato sorteado pede.
+    if "exemplo" not in lower_content:
+        erros.append(
+            "ESTRUTURA: sem exemplo prático hipotético nomeado, "
+            "artigo de dor precisa mostrar a cena aplicada"
+        )
+    if "hoje" not in lower_content:
+        erros.append(
+            "ESTRUTURA: sem passo executável hoje sem comprar, "
+            "leitor precisa sair com acao do dia"
+        )
+
+    # Promessa proibida e depoimento inventado tambem no corpo, nao
+    # so no titulo.
+    corpo_normalizado = normalizar_texto(content_md)
+    promessas_corpo = [
+        r"dinheiro (facil|rapido)", r"fique rico", r"enriqueca",
+        r"resultado garantido", r"sem esforco nenhum",
+        r"da noite para o dia voce", r"cure sua", r"cura da ansiedade",
+        r"renda garantida", r"ganho garantido",
+    ]
+    for pat in promessas_corpo:
+        if re.search(pat, corpo_normalizado):
+            erros.append(
+                f"QUALIDADE: promessa proibida no corpo ('{pat}'), "
+                "sem promessa de resultado, dinheiro ou cura"
+            )
+            break
+    if re.search(r"meu aluno|minha aluna|depoimento de|relato de um leitor|um cliente meu", corpo_normalizado):
+        erros.append(
+            "QUALIDADE: depoimento ou aluno citado no corpo, prova "
+            "inventada proibida, exemplo sempre hipotetico"
+        )
+
+    # FAQ so quando o tema pede, com 3 a 5 perguntas reais.
+    if "perguntas frequentes" in lower_content:
+        perguntas = len(re.findall(r"^### .+\?\s*$", content_md, re.MULTILINE))
+        if perguntas < 3 or perguntas > 5:
+            erros.append(
+                f"ESTRUTURA: perguntas frequentes com {perguntas} perguntas "
+                "(de 3 a 5 perguntas reais de busca, ou nenhuma FAQ)"
+            )
+
+    # Links internos: pelo menos 2 contextuais para pilares
+    # indexaveis, nenhum para pagina redirecionada, quebrada ou para
+    # o proprio artigo. Destino conferido na fonte antes de publicar.
+    links_internos = re.findall(r"\]\(/blog/([a-z0-9-]+)\)", content_md)
+    artigos_base = artigos_existentes
+    if artigos_base is None:
+        artigos_base = ler_artigos_existentes()
+    slugs_base = {a.get("slug", "") for a in artigos_base}
+    redirecionados = ler_slugs_redirecionados()
+    links_validos = []
+    for destino in links_internos:
+        if destino == slug:
+            erros.append("LINKS: artigo linka para ele mesmo, link interno e para pilar relacionado")
+        elif destino in redirecionados:
+            erros.append(
+                f"LINKS: link interno para pagina redirecionada (/blog/{destino}), "
+                "aponte direto para o pilar indexavel"
+            )
+        elif destino not in slugs_base:
+            erros.append(
+                f"LINKS: link interno quebrado (/blog/{destino} nao existe no blog)"
+            )
+        elif destino not in links_validos:
+            links_validos.append(destino)
+    if len(links_validos) < 2:
+        erros.append(
+            f"LINKS: apenas {len(links_validos)} link(s) interno(s) valido(s) "
+            "para pilar indexavel (minimo 2, alvo 2 a 3 contextuais)"
+        )
+
     erros.extend(auditar_anti_repeticao(
         title, tema_principal, artigos_existentes,
         content_md=content_md, slug_novo=slug,
@@ -1150,7 +1342,8 @@ def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
 
 def montar_prompt(tema_desc, angulo, sensacao, tema_chave=None, tentativa_auditoria=1,
                   erros_anteriores=None, formato_artigo=None, forma_titulo=None,
-                  permitir_aguia_titulo=False, permitir_comecar_a_aguia=False):
+                  permitir_aguia_titulo=False, permitir_comecar_a_aguia=False,
+                  pilares=None):
     correcoes_bloco = ""
     if erros_anteriores:
         lista_erros = "\n".join(f"- {e}" for e in erros_anteriores)
@@ -1198,6 +1391,10 @@ e o enfoque, não só palavras soltas.
         "explicado, exemplo prático, plano de hoje e conclusão"
     )
     forma_texto = forma_titulo or "como"
+    pilares = pilares or []
+    links_texto = "\n".join(
+        f'- [{pil["title"]}](/blog/{pil["slug"]})' for pil in pilares
+    ) or "- nenhum pilar validado, auditoria reprova sem link interno"
 
     return f"""# Prompt Mestre. Gerador de Artigos | O Código Águia
 
@@ -1269,7 +1466,19 @@ Nem todo artigo tem passo a passo, erros comuns e perguntas frequentes ao mesmo 
 
 ---
 
-## 5. REGRA ABSOLUTA SOBRE CTA
+## 5. LINKS INTERNOS OBRIGATÓRIOS
+
+Inclua de 2 a 3 links internos contextuais, dentro de frases do corpo, exatamente para estes pilares validados do tema, usando o texto âncora indicado ou variação curta com a dor:
+
+{links_texto}
+
+Nunca invente slug, nunca linke outro artigo fora desta lista e nunca linke o próprio artigo. Link solto no fim sem contexto não conta: a frase precisa fazer sentido para quem lê.
+
+Todo artigo, em qualquer formato, tem abertura com cena concreta da dor, um **exemplo prático hipotético** nomeado como exemplo, sem depoimento, aluno ou resultado real, e um **passo executável hoje sem comprar**. Resumo com palavra de dor do tema, reforçando a mesma dor do título com outras palavras, entre 80 e 160 caracteres, sem clickbait nem promessa.
+
+---
+
+## 6. REGRA ABSOLUTA SOBRE CTA
 
 **NÃO ESCREVA CTA NO ARTIGO.**
 **NÃO ESCREVA CHAMADA PARA COMPRA.**
@@ -1281,7 +1490,7 @@ O texto deve terminar na conclusão editorial. A oferta é inserida pelo templat
 
 ---
 
-## 6. ESTILO
+## 7. ESTILO
 
 Texto: **direto, humano, claro, prático e natural**, com cena concreta e instrução aplicável.
 
@@ -1294,7 +1503,7 @@ Não comece o texto com aberturas genéricas como:
 
 ---
 
-## 7. FORMATO DE SAÍDA
+## 8. FORMATO DE SAÍDA
 
 Entregue somente o artigo. Sem texto adicional antes ou depois.
 
@@ -1376,7 +1585,9 @@ def parsear_artigo(article_text):
                 title = line.strip()[3:].strip()
                 break
     if not title:
-        title = f"A Mentalidade de Águia, {today}"
+        # Sem titulo de dor nao nasce artigo: vazio reprova na
+        # auditoria e regenera, nunca titulo de marca de reserva.
+        title = ""
 
     if not excerpt:
         for line in content_lines:
@@ -1419,7 +1630,8 @@ for tentativa_auditoria in range(1, MAX_AUDIT_ATTEMPTS + 1):
         formato_artigo=formato_artigo,
         forma_titulo=forma_titulo,
         permitir_aguia_titulo=permitir_aguia_titulo,
-        permitir_comecar_a_aguia=permitir_comecar_a_aguia
+        permitir_comecar_a_aguia=permitir_comecar_a_aguia,
+        pilares=selecionar_pilares(image_key, artigos_existentes)
     )
 
     article_text_raw = None
