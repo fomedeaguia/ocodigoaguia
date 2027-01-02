@@ -239,6 +239,9 @@ use_cta = False  # venda fica no template do artigo, bloco no meio e bloco final
 # Retorna dict com 'aprovado' (bool) e 'erros' (list[str])
 # ──────────────────────────────────────────────────────────────────────────────
 
+# Padrão de artigo aprovado pelo Fome em 01/jan/2027, documento versionado
+# em docs/padrao-artigo-blog.md. Esta auditoria reprova artigo fora do
+# padrão nos itens verificáveis: tamanho, travessão, segmentação, seções.
 def auditar_post(title, excerpt, slug, content_md):
     erros = []
     avisos = []
