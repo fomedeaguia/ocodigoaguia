@@ -470,8 +470,8 @@ O pó já baixou o suficiente para você enxergar o próximo movimento. Não há
   {
     id: "a-aguia-e-a-luz-da-escolha-liberdade-que-so-o-cerebro-oferece",
     slug: "a-aguia-e-a-luz-da-escolha-liberdade-que-so-o-cerebro-oferece",
-    title: "A Águia e a Luz da Escolha: Liberdade que Só o Cérebro Oferece",
-    excerpt: "A Águia simboliza liberdade autônoma, onde a verdadeira abundância nasce da responsabilidade de cada escolha, e não da ausência de limites.",
+    title: "Celular na cama: como começar o dia no comando",
+    excerpt: "Você acorda e o celular já decide suas primeiras respostas. Veja como começar o dia no comando, antes que a tela escolha por você.",
     date: "2026-12-29",
     readingTime: 12,
     category: "Prosperidade",
@@ -604,8 +604,8 @@ A liberdade que só o cérebro oferece não é um lugar distante, é um jeito de
   {
     id: "a-mentalidade-da-aguia-e-o-proposito-da-vida",
     slug: "a-mentalidade-da-aguia-e-o-proposito-da-vida",
-    title: "A Mentalidade da Águia e o Propósito da Vida",
-    excerpt: "A águia ensina que propósito nasce da visão aguda, do desconforto necessário e da coragem de voar mais alto.",
+    title: "Agenda cheia e sem direção: como escolher o rumo",
+    excerpt: "Trabalho, contas e mensagens ocupam a semana, mas a direção continua vaga. Como escolher um rumo e organizar a agenda em volta dele.",
     date: "2026-12-27",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -738,8 +738,8 @@ O céu não é o limite, é o ponto de partida para quem decide enxergar mais lo
   {
     id: "o-natal-acabou-sua-rotina-nao-espera-janeiro",
     slug: "o-natal-acabou-sua-rotina-nao-espera-janeiro",
-    title: "O Natal Acabou: Sua Rotina Não Espera Janeiro",
-    excerpt: "A festa terminou e a rotina voltou. Quem empurra a decisão para janeiro já decidiu continuar igual. Retome hoje, com um compromisso pequeno e hora marcada.",
+    title: "Rotina parada: como retomar hoje sem esperar janeiro",
+    excerpt: "A festa acabou e a rotina voltou igual. Como retomar hoje com um compromisso pequeno e hora marcada, sem empurrar para janeiro.",
     date: "2026-12-25",
     readingTime: 12,
     category: "Mentalidade de Águia",
@@ -1094,8 +1094,8 @@ Repita esse ciclo por semanas e observe o que muda na sua relação com o tempo.
   {
     id: "aguias-em-fuga-a-libertacao-que-exige-escolha",
     slug: "aguias-em-fuga-a-libertacao-que-exige-escolha",
-    title: "Águias em Fuga: A Libertação que Exige Escolha",
-    excerpt: "A liberdade sem direção leva à dispersão. A Mentalidade de Águia ensina que responsabilidade é o primeiro passo para a transformação pessoal.",
+    title: "Foco no trabalho: como parar de pular de ideia",
+    excerpt: "Você abre o projeto, confere mensagem, vídeo e ideia nova, e a manhã some. Como manter foco no trabalho e terminar o que começou.",
     date: "2026-12-24",
     readingTime: 12,
     category: "Coragem e Ação",
@@ -1373,8 +1373,8 @@ Amanhã de manhã, antes de abrir qualquer aplicativo, escreva a única tarefa q
   {
     id: "a-mentalidade-de-aguia-onde-a-aprovacao-externa-mata-a-autenticidade",
     slug: "a-mentalidade-de-aguia-onde-a-aprovacao-externa-mata-a-autenticidade",
-    title: "A Mentalidade de Águia: Onde a Aprovação Externa Mata a Autenticidade",
-    excerpt: "Descubra por que depender da aprovação externa impede decisões autênticas e como a mentalidade de águia, focada em visão e disciplina, transforma a vida.",
+    title: "Medo de crítica: como escrever sem apagar a verdade",
+    excerpt: "Você escreve, relê três vezes e apaga a frase honesta por medo de crítica. Como sustentar a verdade sem transformar aprovação em licença.",
     date: "2026-12-23",
     readingTime: 11,
     category: "Filosofia",
@@ -1638,8 +1638,8 @@ Na prática, feche o dia com uma frase escrita: o que você decidiu hoje com o q
   {
     id: "o-peso-invisivel-da-aprovacao-alheia",
     slug: "o-peso-invisivel-da-aprovacao-alheia",
-    title: "O Peso Invisível da Aprovação Alheia",
-    excerpt: "A águia não pede permissão para voar alto; ela confia na própria envergadura. Pare de terceirizar suas decisões.",
+    title: "Medo de aprovação: como parar de adiar sua decisão",
+    excerpt: "Você sabe o passo, mas adia imaginando a reação dos outros. Como parar de adiar sua decisão por medo de aprovação e agir com assinatura própria.",
     date: "2026-12-22",
     readingTime: 12,
     category: "Transformação",
@@ -2271,8 +2271,8 @@ A águia não recomeça porque o céu ficou fácil, recomeça porque decidiu sub
   {
     id: "a-mentalidade-de-aguia-como-a-adversidade-forja-a-visao",
     slug: "a-mentalidade-de-aguia-como-a-adversidade-forja-a-visao",
-    title: "A Mentalidade de Águia: Como a Adversidade Forja a Visão",
-    excerpt: "A águia como arquétipo revela como a adversidade reorganiza a perspectiva, fortalece decisões e transforma a vida em propósito próprio.",
+    title: "Perdeu o trabalho: como reorganizar o dinheiro e a rotina",
+    excerpt: "O contrato acabou antes do café e o mês seguinte virou ameaça. Como reorganizar o dinheiro e a rotina depois de perder o trabalho.",
     date: "2026-12-18",
     readingTime: 12,
     category: "Liberdade e Identidade",
@@ -2403,8 +2403,8 @@ A águia não vence a tempestade gritando contra o vento. Ela sobe, lê o terren
   {
     id: "a-coragem-de-subir-a-mentalidade-da-aguia-e-o-foco-que-transforma",
     slug: "a-coragem-de-subir-a-mentalidade-da-aguia-e-o-foco-que-transforma",
-    title: "A Coragem de Subir: A Mentalidade da Águia e o Foco que Transforma",
-    excerpt: "A águia não luta contra o vento; ela usa a altitude e a coragem para proteger seu voo. Descubra como isso pode reformular sua atenção e sua vida.",
+    title: "Projeto parado à noite: como largar o celular",
+    excerpt: "Quarenta minutos rolando a tela e o caderno do projeto fechado de novo. Como proteger o foco à noite e fechar o celular antes dele fechar seu dia.",
     date: "2026-12-18",
     readingTime: 13,
     category: "Visão e Propósito",
@@ -2668,8 +2668,8 @@ Hoje, revise uma escolha que você repete no automático e troque ela por uma ve
   {
     id: "a-mentalidade-de-aguia-e-a-busca-pela-direcao-interior",
     slug: "a-mentalidade-de-aguia-e-a-busca-pela-direcao-interior",
-    title: "A Mentalidade de Águia e a Busca pela Direção Interior",
-    excerpt: "A Mentalidade de Águia ensina que a liberdade sem direção vira dispersão; descubra como a visão interior e a clareza de propósito transformam a vida em propósito.",
+    title: "Cansaço de apagar incêndio: como retomar a direção",
+    excerpt: "Mensagens, contas e urgências decidem antes do café ficar pronto. Como retomar a direção do dia e sair da rotina no automático.",
     date: "2026-12-16",
     readingTime: 12,
     category: "Liberdade e Identidade",
@@ -2934,8 +2934,8 @@ A águia não pede licença para voar porque o céu não é da plateia. Sua vida
   {
     id: "a-mentalidade-de-agua-atencao-como-chave-da-prosperidade",
     slug: "a-mentalidade-de-aguia-atencao-como-chave-da-prosperidade",
-    title: "A Mentalidade de Águia: Atenção como Chave da Prosperidade",
-    excerpt: "Descubra como a atenção, representada pela água, molda a prosperidade financeira e a mentalidade de prosperidade.",
+    title: "Dinheiro sem direção: como organizar onde ele vai",
+    excerpt: "O saldo até cresce, mas o dinheiro não vira nada sólido. Como organizar onde ele vai, começando pela atenção que você gasta todo dia.",
     date: "2026-12-15",
     readingTime: 11,
     category: "Mentalidade de Águia",
@@ -2944,7 +2944,7 @@ A águia não pede licença para voar porque o céu não é da plateia. Sua vida
     featured: false,
     content: `## A Atenção é o Primeiro Recurso que se Gasta
 
-Há um momento em que o dinheiro deixa de ser apenas uma questão de números e passa a ser uma questão de direção. Quando você olha para o extrato bancário e sente que o saldo cresce, mas algo dentro de você não muda, percebe que a prosperidade foi apenas acumulada por fora, enquanto a mente permaneceu dividida. A verdadeira prosperidade não nasce da renda, mas da forma como você escolhe onde colocar a sua atenção. No centro de toda essa transformação está um recurso silencioso, porém poderoso: a atenção. Não é a atenção no sentido de concentração forçada, mas sim a capacidade de escolher, de filtrar, de proteger o que é essencial e de direcionar a energia do seu pensamento para os lugares onde a vida se constrói.
+Você abre o extrato no celular, confere o saldo, fecha o aplicativo e volta para a tela de sempre. O dinheiro até entrou, mas não virou reserva, não virou projeto, não virou nada com nome. Quando a atenção anda dividida, o dinheiro anda sem direção junto.
 
 Quando a mente está fragmentada, o dinheiro escorre entre os dedos, mesmo que você esteja sentado em uma mesa cheia de contratos. Quando a mente está clara, o mesmo dinheiro para de de ser um fim em si mesmo e passa a ser um meio para algo maior. Essa é a essência da Mentalidade de Águia: a prosperidade não é um evento externo, mas uma resposta interna a como você habita o presente. A água, nesse sentido, é a metáfora perfeita porque ela não se oferece ao acaso, mas exige que você a direcione, que você a conheça em suas profundezas e que você a use com precisão. A atenção é o que separa quem apenas sonha com prosperidade de quem a constrói no concreto.
 
@@ -2992,7 +2992,10 @@ A transformação também se reflete nas suas relações. Com quem você lida, c
 
 ## Conclusão: O Mergulho é a Vontade de Ver
 
-A Mentalidade de Águia nos ensina que a prosperidade não é um golpe de sorte, nem uma fuga da realidade, mas uma forma de habitar a realidade com atenção e clareza. A água, em sua essência, é um convite ao mergulho: mergulhar nas profundezas de si mesmo, descobrir o que está oculto, e emergir com uma visão renovada. A sua atenção é o seu veículo, a sua vontade de olhar para o essencial é o seu mergulho, e o seu propósito é o seu destino. Quando você pratica a atenção como um recurso valioso, deixa de ser levado pelas correntes do dia a dia e começa a construir, com cada escolha, uma vida que reflete a sua verdade mais profunda. A prosperidade é essa construção, silenciosa, paciente e poderosa, que nasce da clareza interior e se manifesta na liberdade de agir de acordo com o que de verdade importa.`,
+A Mentalidade de Águia nos ensina que a prosperidade não é um golpe de sorte, nem uma fuga da realidade, mas uma forma de habitar a realidade com atenção e clareza. A água, em sua essência, é um convite ao mergulho: mergulhar nas profundezas de si mesmo, descobrir o que está oculto, e emergir com uma visão renovada. A sua atenção é o seu veículo, a sua vontade de olhar para o essencial é o seu mergulho, e o seu propósito é o seu destino. Quando você pratica a atenção como um recurso valioso, deixa de ser levado pelas correntes do dia a dia e começa a construir, com cada escolha, uma vida que reflete a sua verdade mais profunda. A prosperidade é essa construção, silenciosa, paciente e poderosa, que nasce da clareza interior e se manifesta na liberdade de agir de acordo com o que de verdade importa.
+
+Se o vazamento começa na tela, continue por [celular roubando seu foco e como retomar a atenção](/blog/atencao-o-recurso-mais-valioso-da-vida), porque dinheiro sem atenção continua sem direção.
+`,
   },
 
   {
@@ -3147,8 +3150,8 @@ Na próxima manhã bagunçada, pare por dez minutos antes de reagir. Escreva o q
   {
     id: "a-visao-que-constroi-imperios-decisoes-de-hoje-liberdade-de-amanha",
     slug: "a-visao-que-constroi-imperios-decisoes-de-hoje-liberdade-de-amanha",
-    title: "A Visão Que Constrói Impérios",
-    excerpt: "A mentalidade de águia ensina que prosperidade não é sorte, mas resultado de escolhas conscientes no presente que ecoam no futuro.",
+    title: "Dinheiro some no mês: como parar a compra por impulso",
+    excerpt: "A oferta termina em minutos e o dedo fica sobre o botão de compra. Como parar a compra por impulso quando o dinheiro some no mês.",
     date: "2026-12-14",
     readingTime: 11,
     category: "Visão e Propósito",
@@ -3275,15 +3278,15 @@ Feche o aplicativo, abra o caderno e escreva o destino, o valor que vai separar 
   {
     id: "a-fortaleza-invisivel-protegendo-a-mente-para-construir-riqueza-real",
     slug: "a-fortaleza-invisivel-protegendo-a-mente-para-construir-riqueza-real",
-    title: "A Fortaleza Invisível: Protegendo a Mente para Construir Riqueza Real",
-    excerpt: "A verdadeira prosperidade começa blindando sua atenção contra ruídos externos e cultivando uma visão de águia sobre o próprio destino financeiro.",
+    title: "Foco e dinheiro: como proteger a mente do ruído",
+    excerpt: "Opinião, notícia e comparação entram o dia inteiro e cobram no bolso. Como proteger a mente do ruído e cuidar do foco e do dinheiro.",
     date: "2026-12-14",
     readingTime: 10,
     category: "Mentalidade de Águia",
     coverImage: "https://images.unsplash.com/photo-1535515384173-d74166f26820?w=1200&q=85&fit=crop&auto=format",
     tags: ["prosperidade", "abundância", "mentalidade financeira"],
     featured: false,
-    content: `A maioria das pessoas acredita que prosperidade financeira nasce de uma planilha bem-feita, de um investimento certeiro ou de uma renda extra descoberta na madrugada. Olham para fora, para os números, para as taxas, para as oportunidades de mercado, e esquecem que o motor de tudo isso pulsa dentro da própria cabeça. A riqueza não é um evento externo; é uma consequência interna. Antes de o primeiro real multiplicar-se na conta, a decisão de multiplicá-lo já precisou sobreviver a uma guerra silenciosa travada entre seus ouvidos. Quem não protege o território onde nascem as decisões, entrega o mapa do tesouro para qualquer passante rasgar.
+    content: `São 21h40 e você já viu três vídeos sobre investimento, duas opiniões sobre o mercado e uma discussão que não era sua. A planilha continua fechada, a conta continua igual e a cabeça continua cheia de ruído emprestado. Antes de o dinheiro se organizar fora, alguém precisa fechar a porta por dentro.
 
 O problema real não é a falta de conhecimento técnico sobre juros compostos ou diversificação de ativos. A informação nunca esteve tão acessível, gratuita e mastigada. O problema é a **contaminação**. A mente moderna é um terreno baldio onde qualquer vento planta sementes: a ansiedade do vizinho endividado, o consumo performático das redes sociais, o medo disfarçado de prudência que a família repete há gerações, a urgência fabricada pelo marketing para vender o que você não precisa. Você tenta construir um império sobre um solo envenenado por dúvidas alheias e expectativas que não são suas. O resultado é a sensação familiar de correr muito e sair do lugar, de ganhar mais mas continuar refém, de saber o que fazer mas travar na hora de executar.
 
@@ -3329,7 +3332,12 @@ Proteja seus objetivos como a águia protege o ninho: **com ferocidade silencios
 
 A verdadeira riqueza não é o saldo na tela. É a **tranquilidade inabalável** de quem sabe que, aconteça o que acontecer lá embaixo, crise, demissão, erro de percurso, inveja alheia, a estrutura interna sustenta a reconstrução. É a capacidade de dormir cedo na véspera de uma grande decisão porque a mente não está contaminada por "e se der errado?". É a liberdade de dizer "não" para o que não serve sem precisar inventar desculpas. Essa riqueza ninguém tira de você, ninguém taxa, ninguém inflaciona. Ela mora na fortaleza que você construiu pensamento a pensamento, escolha a escolha, "não" a "não".
 
-Olhe para sua vida hoje. Quantas das suas preocupações financeiras são, na verdade, **preocupações emprestadas**? Quantas das suas metas são metas de outra pessoa? Quanto da sua energia gasta defendendo posições que nem são suas? A águia não perde tempo cacarejando. Ela afia o bico na rocha, estica as asas no vento gelado do cume, fixa o alvo lá embaixo com olhos que não tremem. O voo começa no invisível. A prosperidade começa na fronteira que você traça entre o que entra na sua mente e o que fica do lado de fora. Feche a porta. Suba na rocha. O horizonte é seu.`,
+Olhe para sua vida hoje. Quantas das suas preocupações financeiras são, na verdade, **preocupações emprestadas**? Quantas das suas metas são metas de outra pessoa? Quanto da sua energia gasta defendendo posições que nem são suas? A águia não perde tempo cacarejando. Ela afia o bico na rocha, estica as asas no vento gelado do cume, fixa o alvo lá embaixo com olhos que não tremem. O voo começa no invisível. A prosperidade começa na fronteira que você traça entre o que entra na sua mente e o que fica do lado de fora. Feche a porta. Suba na rocha. O horizonte é seu.
+
+Passo de hoje, sem comprar nada: escolha uma fonte de ruído para silenciar por 24 horas, anote no papel a única decisão de dinheiro que importa nesta semana e marque no relógio trinta minutos para olhar suas contas com a porta fechada e o celular em outro cômodo. Fronteira que não vira hora marcada continua sendo só intenção bonita, e intenção bonita não protege mente nem bolso de ninguém.
+
+Para transformar essa fronteira em prática diária, siga por [disciplina vence motivação e constância ganha todo dia](/blog/disciplina-supera-motivacao), sem depender do humor da manhã.
+`,
   },
 
   {
@@ -3550,8 +3558,8 @@ Hoje, proteja uma hora. Só uma, com fronteira clara e tarefa definida. Quando e
   {
     id: "a-agua-que-nunca-bate-pela-praia",
     slug: "a-aguia-que-nunca-bate-pela-praia",
-    title: "A Águia que Nunca Bate Pela Praia",
-    excerpt: "A excesso de informação gera confusão; a Mentalidade de Águia ensina a altitude mental, foco e visão de futuro para transformar dados em conhecimento e propósito.",
+    title: "Manchete atrás de manchete: como proteger o foco",
+    excerpt: "Manchete antes do café, decisão nenhuma depois. Como proteger o foco do excesso de informação e parar de viver se atualizando.",
     date: "2026-12-11",
     readingTime: 13,
     category: "Mentalidade de Águia",
@@ -3996,8 +4004,8 @@ Hoje, escolha uma decisão pequena que você vem adiando por falta de aval e exe
   {
     id: "a-mentalidade-de-aguia-e-a-construcao-de-um-proposito",
     slug: "a-mentalidade-de-aguia-e-a-construcao-de-um-proposito",
-    title: "A Mentalidade de Águia e a Construção de um Propósito",
-    excerpt: "A Mentalidade de Águia ensina que o crescimento real exige desconforto, mudança de comportamento e expansão de perspectiva, transformando a vida de dentro para fora.",
+    title: "Cansaço sem avanço: como sair do dia só de reação",
+    excerpt: "Agenda cheia, noite exausta e sensação de não ter avançado. Como sair do dia só de reação e dar direção ao cansaço que você já sente.",
     date: "2026-12-10",
     readingTime: 13,
     category: "Prosperidade",
@@ -4263,8 +4271,8 @@ Escolha um objetivo distante e traduza esse objetivo em uma entrega visível par
   {
     id: "a-agua-e-o-silencio-das-dificuldades",
     slug: "a-aguia-e-o-silencio-das-dificuldades",
-    title: "A Águia e o Silêncio das Dificuldades",
-    excerpt: "A água, símbolo do arquétipo, revela como a adversidade pode redefinir a visão e fortalecer decisões, convidando uma vida que nunca parou para questionar.",
+    title: "Conta atrasada e medo: como sair do travamento",
+    excerpt: "Madrugada rolando a tela, conta atrasada e projeto parado em silêncio. Como sair do travamento e encarar o medo um passo de cada vez.",
     date: "2026-12-08",
     readingTime: 13,
     category: "Autoconhecimento",
@@ -4541,8 +4549,8 @@ A águia não pede permissão para ocupar o céu. Ela define o alvo, abre as asa
   {
     id: "a-agua-da-vida-liberdade-com-direcao",
     slug: "a-aguia-da-vida-liberdade-com-direcao",
-    title: "A Águia da Vida: Liberdade com Direção",
-    excerpt: "Descubra como a liberdade verdadeira se constrói com propósito, direção e responsabilidade, usando a metáfora da águia para transformar a vida.",
+    title: "Tempo no automático: como escolher a direção da vida",
+    excerpt: "Você acorda, a rotina empurra e a noite chega sem decisão sua. Como escolher a direção da vida e tirar o tempo do automático.",
     date: "2026-12-08",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -4952,8 +4960,8 @@ Com o tempo, a pergunta muda de como sobreviver ao tempo para como usar o tempo 
   {
     id: "aguia-e-galinha-quem-protege-a-sua-mente",
     slug: "aguia-e-galinha-quem-protege-a-sua-mente",
-    title: "Águia e Galinha: quem protege a sua mente?",
-    excerpt: "A atenção é o único território realmente seu. Veja como a mentalidade da galinha o entrega e a da águia aprende a defendê-lo.",
+    title: "Humor decidido pela tela: como acordar sem celular",
+    excerpt: "Antes de sair da cama, o celular já decidiu seu humor. Como proteger sua mente cedo e começar o dia sem entregar a cabeça à tela.",
     date: "2026-12-06",
     readingTime: 12,
     category: "Liberdade e Identidade",
@@ -5100,8 +5108,8 @@ O plano de hoje começa antes da próxima notificação aparecer na tela. Silenc
   {
     id: "voce-nao-precisa-de-mais-tempo-precisa-de-outra-identidade",
     slug: "voce-nao-precisa-de-mais-tempo-precisa-de-outra-identidade",
-    title: "Você não precisa de mais tempo, precisa de outra identidade",
-    excerpt: "Querer uma vida diferente é simples. Tornar-se quem a constrói é outra história. Aprenda a enxergar seu tempo pela altitude de quem você se torna.",
+    title: "Tempo cheio, projeto parado: como escolher o essencial",
+    excerpt: "Dia inteiro ocupado e o projeto importante sem tocar. Como usar o tempo cheio a seu favor e escolher o essencial antes da urgência.",
     date: "2026-12-06",
     readingTime: 13,
     category: "Visão e Propósito",
@@ -5384,8 +5392,8 @@ A sua atenção é o recurso mais valioso da sua vida porque é ela que transfor
   {
     id: "a-abundancia-pertence-a-quem-aprende-a-esperar-la-do-alto",
     slug: "a-abundancia-pertence-a-quem-aprende-a-esperar-la-do-alto",
-    title: "A abundância pertence a quem aprende a esperar lá do alto",
-    excerpt: "A águia não persegue a presa do momento. Ela enxerga longe. Descubra por que a abundância floresce na visão de longo prazo.",
+    title: "Vontade de alívio rápido: como sair das notificações",
+    excerpt: "Vídeo, curtida e notícia aliviam por segundos e o vazio volta maior. Como sair das notificações e lidar com a vontade de alívio rápido.",
     date: "2026-12-05",
     readingTime: 13,
     category: "Mentalidade de Águia",
@@ -5628,8 +5636,8 @@ Se algo apertou discretamente no peito durante a leitura, não fuja dessa sensa�
   {
     id: "a-aguia-que-vigia-a-mente",
     slug: "a-aguia-que-vigia-a-mente",
-    title: "A Águia que Vigia a Mente",
-    excerpt: "Um artigo profundo sobre autoconhecimento e identidade, usando a água como metáfora da proteção mental, da clareza e da construção de um propósito próprio.",
+    title: "Opinião dos outros: como recuperar o foco da mente",
+    excerpt: "Você respondeu todo mundo o dia inteiro e a cabeça não é sua. Como recuperar o foco da mente e filtrar a opinião dos outros.",
     date: "2026-12-04",
     readingTime: 13,
     category: "Liberdade e Identidade",
@@ -5888,8 +5896,8 @@ Lá de cima, o tempo não persegue do mesmo jeito, porque cada hora passa a serv
   {
     id: "resiliencia-e-recomeco-a-armadilha-da-comparacao",
     slug: "resiliencia-e-recomeco-a-armadilha-da-comparacao",
-    title: "Resiliência e Recomeço: a Armadilha da Comparação",
-    excerpt: "O fracasso não destrói a resiliência; comparar a trajetória com a dos outros a apaga. A Mentalidade de Águia ensina a recomeçar com foco no próprio caminho.",
+    title: "Comparação no recomeço: como voltar ao seu caminho",
+    excerpt: "A conquista alheia na tela faz seu recomeço parecer pequeno. Como lidar com a comparação e voltar ao seu caminho sem se apagar.",
     date: "2026-12-03",
     readingTime: 13,
     category: "Coragem e Ação",
@@ -6028,8 +6036,8 @@ O fracasso não é o fim da sua história, é um capítulo duro dentro dela, ape
   {
     id: "a-aguia-que-precisa-pousar-para-voar",
     slug: "a-aguia-que-precisa-pousar-para-voar",
-    title: "A Águia que Precisa Pousar para Voar",
-    excerpt: "A Mentalidade de Águia ensina que a nova realidade não cai do céu; ela é conquistada no chão da dor, da mudança e da visão.",
+    title: "Acordar cedo e cansado: como ajustar a rotina",
+    excerpt: "Você acorda cedo, apaga incêndio o dia todo e termina exausto. Como ajustar a rotina quando acordar cedo só aumenta o cansaço.",
     date: "2026-12-03",
     readingTime: 12,
     category: "Transformação",
@@ -6160,8 +6168,8 @@ Pousar para voar é isso. Descer antes da queda, tratar a dor sem anestesia, enx
   {
     id: "o-ambiente-que-voce-tolerou-escolheu-seu-futuro",
     slug: "o-ambiente-que-voce-tolerou-escolheu-seu-futuro",
-    title: "O Ambiente Que Você Tolerou Escolheu Seu Futuro",
-    excerpt: "Seu entorno molda sua identidade. Para sustentar uma nova realidade, a águia ensina: altitude exige isolamento seletivo e coragem para voar só.",
+    title: "Rotina da noite: como sair das conversas que te prendem",
+    excerpt: "Mesma cadeira, mesmas reclamações, mesma noite repetida. Como mudar a rotina da noite e sair das conversas que te prendem no lugar.",
     date: "2026-12-02",
     readingTime: 12,
     category: "Transformação",
@@ -6705,8 +6713,8 @@ Antes da próxima escolha repetida, pergunte em voz alta onde ela te coloca em d
   {
     id: "a-liberdade-exige-uma-bussola",
     slug: "a-liberdade-exige-uma-bussola",
-    title: "A Liberdade Exige Uma Bússola",
-    excerpt: "Liberdade sem direção vira dispersão. A águia não voa ao acaso; ela usa o vento para ir aonde decide. Aprenda a governar seu tempo com visão de futuro.",
+    title: "Agenda sem prioridade: como escolher a primeira tarefa",
+    excerpt: "Caderno aberto, celular vibrando e tudo parecendo urgente. Como escolher a primeira tarefa quando a agenda não tem prioridade clara.",
     date: "2026-11-30",
     readingTime: 12,
     category: "Mentalidade de Águia",
@@ -6829,8 +6837,8 @@ Volte agora à mesa das 7h15, com o caderno aberto, o celular vibrando e o café
   {
     id: "o-peso-do-ar-que-respiramos-liberdade-ambiente-e-a-escolha-de-voar",
     slug: "o-peso-do-ar-que-respiramos-liberdade-ambiente-e-a-escolha-de-voar",
-    title: "O Peso do Ar que Respiramos",
-    excerpt: "O ambiente molda a mente mais que a vontade. A verdadeira liberdade exige a coragem de escolher o ar que se respira e a altitude do próprio voo.",
+    title: "Medo de pedir licença: como mudar de ambiente",
+    excerpt: "Café frio, conversa de sempre e peito apertado sem ninguém gritar. Como mudar de ambiente sem viver com medo de pedir licença para respirar.",
     date: "2026-11-29",
     readingTime: 12,
     category: "Filosofia",
@@ -6959,8 +6967,8 @@ Não há voo alto em ar raso, nem visão larga em quintal estreito. A pergunta f
   {
     id: "mentalidade-de-aguia-o-futuro-que-voce-decide-agora",
     slug: "mentalidade-de-aguia-o-futuro-que-voce-decide-agora",
-    title: "Mentalidade de Águia: o futuro que você decide agora",
-    excerpt: "A diferença entre águia e galinha não é altitude: é o tipo de decisão que você toma quando ninguém está olhando.",
+    title: "Tempo esperando melhorar: como começar a decidir hoje",
+    excerpt: "Quando as coisas melhorarem, eu começo. Como parar de gastar tempo esperando melhorar e começar a decidir hoje, do ponto onde você está.",
     date: "2026-11-29",
     readingTime: 13,
     category: "Autoconhecimento",
@@ -7377,8 +7385,8 @@ No fim, a pergunta continua simples e desconfortável: essa vida é sua ou é o 
   {
     id: "lideranca-e-assumir-o-voo-que-so-voce-pode-fazer",
     slug: "lideranca-e-assumir-o-voo-que-so-voce-pode-fazer",
-    title: "Liderança é assumir o voo que só você pode fazer",
-    excerpt: "Crescer exige desconforto e escolha: liderar a própria vida é parar de esperar, assumir responsabilidade e agir com visão.",
+    title: "Conversa adiada no trabalho: como colocar limite hoje",
+    excerpt: "A mensagem importante espera resposta e você promete resolver amanhã. Como colocar limite hoje e enfrentar a conversa adiada no trabalho.",
     date: "2026-11-28",
     readingTime: 13,
     category: "Liderança",
@@ -7519,8 +7527,8 @@ No fim, o voo só existe depois da decisão. Você não precisa esperar desconfo
   {
     id: "o-preco-invisivel-de-comparar-sua-trajetoria-com-a-dos-outros",
     slug: "o-preco-invisivel-de-comparar-sua-trajetoria-com-a-dos-outros",
-    title: "O preço invisível de comparar sua trajetória com a dos outros",
-    excerpt: "Comparar sua vida com a dos outros parece inofensivo, mas rouba foco, clareza e a coragem de construir um caminho próprio.",
+    title: "Comparação à noite: como parar de olhar os outros",
+    excerpt: "No escuro do quarto, o carro e a empresa dos outros pesam na tela. Como parar a comparação à noite e voltar o olhar para sua trajetória.",
     date: "2026-11-28",
     readingTime: 13,
     category: "Visão e Propósito",
