@@ -127,7 +127,10 @@ export const LEGACY_SLUG_REDIRECTS: Record<string, string> = {
   "o-peso-invisivel-das-escolhas-alheias": "o-ambiente-molda-suas-decisoes-antes-de-voce-perceber",
   "a-aguia-nao-espera-o-vento-perfeito": "coragem-para-agir-apesar-do-medo-a-licao-da-aguia",
   "aguia-e-atencao-a-vida-que-voce-nunca-questionou": "a-aguia-e-o-eco-da-aprovacao",
-  "a-aguia-e-a-arte-de-escolher": "a-aguia-e-a-arte-de-escolher-a-abundancia",
+  "a-aguia-e-a-arte-de-escolher": "a-aguia-e-a-arte-de-escolher-a-abundancia",  "o-foco-da-aguia-disciplina-para-proteger-sua-atencao": "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
+  "o-silencio-da-aguia-como-proteger-sua-atencao-e-enxergar-com-clareza": "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
+  "a-atencao-define-o-que-voce-vai-construir": "foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade",
+  "atencao-como-recurso-inestimavel-a-metafora-da-aguia": "atencao-o-recurso-mais-valioso-da-vida",
 };
 
 // Slugs redirecionados para um pilar: não entram em sitemap, RSS, listagem
@@ -200,6 +203,10 @@ export const REDIRECTED_SLUGS = new Set([
   "a-aguia-nao-espera-o-vento-perfeito",
   "aguia-e-atencao-a-vida-que-voce-nunca-questionou",
   "a-aguia-e-a-arte-de-escolher",
+  "o-foco-da-aguia-disciplina-para-proteger-sua-atencao",
+  "o-silencio-da-aguia-como-proteger-sua-atencao-e-enxergar-com-clareza",
+  "a-atencao-define-o-que-voce-vai-construir",
+  "atencao-como-recurso-inestimavel-a-metafora-da-aguia",
 ]);
 
 export function isIndexablePost(post: BlogPost): boolean {

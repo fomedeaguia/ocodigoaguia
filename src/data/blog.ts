@@ -2015,7 +2015,7 @@ Não prometa a si mesmo nunca mais se importar com a opinião de ninguém, porqu
     title: "Atenção: O Recurso Mais Valioso da Vida",
     excerpt: "A atenção é o recurso mais valioso da vida. Neste artigo, a Mentalidade de Águia explora como ela molda identidade, propósito e transformação pessoal.",
     date: "2026-12-20",
-    readingTime: 12,
+    readingTime: 13,
     category: "Liberdade e Identidade",
     coverImage: "https://images.unsplash.com/photo-1665806220316-7d03203c79dc?w=1200&q=85&fit=crop&auto=format",
     tags: ["atenção", "foco", "presença"],
@@ -2135,6 +2135,12 @@ A vida que você habita é, em grande parte, a soma daquilo que recebeu a sua at
 Nem toda perda de atenção acontece num grande desvio. Na maior parte dos dias, ela vaza em pedaços pequenos: uma olhada rápida no celular, uma aba aberta sem motivo, uma conversa que você continua na cabeça depois que ela acabou. Cada pedaço parece inofensivo, mas o custo aparece no fim do dia, quando a tarefa importante ficou com a sobra da sua mente.
 
 Por isso, proteger atenção não é só escolher uma prioridade. É fechar as portas por onde ela escapa. Antes de começar o bloco principal do dia, defina onde o celular fica, quais abas fecham e qual assunto espera. Quem decide as fronteiras antes não precisa negociar consigo a cada impulso.
+
+## Atenção é recurso, não enfeite
+
+Tratar atenção como recurso muda a conta do dia: cada hora entregue ao ruído é uma hora que não volta para a família, para o trabalho que importa e para a vida que você diz querer. Recurso escasso pede dono, critério e proteção diária, não boa intenção.
+
+Quem cultiva atenção como recurso revisa onde ela foi parar antes de dormir, sem culpa e com número honesto. O que se mede se corrige. Em poucas semanas, esse registro simples mostra exatamente qual entrada precisa ser cortada para o foco voltar a ser seu.
 `,
   },
 
@@ -6416,7 +6422,7 @@ Pegue um desejo que você repete há meses e escreva a versão concreta dele ago
     title: "Como proteger sua atenção e manter o foco todos os dias",
     excerpt: "Sua atenção é disputada desde a primeira tela do dia. Veja como proteger o foco com fronteiras simples, recuperar a primeira hora e decidir onde o olhar pousa.",
     date: "2026-12-01",
-    readingTime: 13,
+    readingTime: 14,
     category: "Visão e Propósito",
     coverImage: "https://images.unsplash.com/photo-1654588836487-6455d85c2211?w=1200&q=85&fit=crop&auto=format",
     tags: ["foco", "disciplina", "proteção da atenção"],
@@ -6546,6 +6552,12 @@ O celular no bolso não é neutro: ele foi desenhado para vencer a sua primeira 
 Não vender a atenção também é escolher o que ignorar sem culpa. Cada entrada que você aceita ocupa o lugar de uma decisão que só você pode tomar. Ambiente, tela e tédio fazem parte da arquitetura do foco: quem organiza o entorno precisa de menos força de vontade para sustentar o olhar no alvo.
 
 Amanhã, defina a primeira entrada do dia antes de dormir: uma tarefa, um horário e o aparelho em outro cômodo até concluí-la. Repita por sete dias e observe o que muda. Foco não é talento raro, é território defendido com regra simples e repetida.
+
+## Disciplina e silêncio protegem o olhar
+
+Proteger a atenção não depende de empolgação, depende de arquitetura: horário sem tela, ambiente que não grita e uma tarefa por vez até o fim. Disciplina aqui não é rigidez, é a estrutura que impede o dia de ser decidido pelo primeiro estímulo que aparece na sua frente.
+
+O silêncio entra como ferramenta, não como fuga. Janelas curtas sem entrada nova deixam a mente organizar o que já entrou e enxergar com clareza o próximo passo. Quem nunca silencia confunde barulho com movimento e termina o dia ocupado, mas sem ter construído nada que dure.
 `,
   },
 
@@ -7249,7 +7261,7 @@ Existe um tipo de exaustão que vem do excesso de presença no lugar errado. Voc
 
 O custo aparece devagar e por isso passa despercebido. Um dia perdido parece pouco. Uma semana reagindo parece normal. Meses depois, a pessoa percebe que sabe muito sobre a vida dos outros e quase nada sobre o próprio caminho, porque nunca ficou quieta tempo bastante.
 
-Proteger a atenção não é frescura nem isolamento social. É uma decisão prática sobre onde sua energia vai morar. Quem entende [como proteger sua atenção e enxergar com clareza](/blog/o-silencio-da-aguia-como-proteger-sua-atencao-e-enxergar-com-clareza) percebe que cada sim para o ruído é um não silencioso para o que importa.
+Proteger a atenção não é frescura nem isolamento social. É uma decisão prática sobre onde sua energia vai morar. Quem entende [como proteger sua atenção e enxergar com clareza](/blog/foco-e-protecao-da-atencao-a-licao-da-aguia-na-adversidade) percebe que cada sim para o ruído é um não silencioso para o que importa.
 
 ## A águia não caça no meio do barulho
 
