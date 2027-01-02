@@ -107,7 +107,7 @@ function OfferBlock({ category, variant }: { category?: string; variant: "meio" 
   const tema = category ? category.toLowerCase() : "disciplina e execução";
   if (variant === "meio") {
     return (
-      <aside className="not-prose my-12 rounded-2xl border border-gold/40 bg-card/60 p-8">
+      <div className="not-prose my-12 rounded-2xl border border-gold/40 bg-card/60 p-8">
         <p className="text-xs uppercase tracking-[0.35em] text-gold">O Código Águia</p>
         <h2 className="mt-3 font-display text-2xl md:text-3xl text-foreground">
           Ler sobre {tema} não muda o seu dia. Aplicar, sim.
@@ -132,7 +132,7 @@ function OfferBlock({ category, variant }: { category?: string; variant: "meio" 
         >
           Quero o Código Águia por R$ 29,90
         </Link>
-      </aside>
+      </div>
     );
   }
   return (
