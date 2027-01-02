@@ -11,8 +11,9 @@ Padrão aprovado pelo Fome em 01/jan/2027, a partir da amostra de segmentação 
 ## Texto e segmentação
 
 - Zero travessão, no corpo, no título e no resumo. No lugar, vírgula, ponto ou dois pontos.
-- Texto nunca solto. Parágrafos curtos de 2 a 4 frases, muitas vezes 1 ou 2 frases de impacto, no máximo 110 palavras por parágrafo, separados por linha em branco.
-- Subtítulo descritivo a cada 150 a 250 palavras no máximo. Seções principais com `##`, subseções com `###` onde o tema pede, mínimo de 4 subseções. Nunca `####`, nunca H1 no corpo.
+- Texto nunca solto, mas também sem picotar. Parágrafos de 35 a 60 palavras, de 2 a 4 frases, no máximo 80 palavras por parágrafo, separados por linha em branco. Frase de impacto sozinha entra com parcimônia, não como padrão.
+- De 6 a 8 subtítulos fortes `##` por artigo de 2.000 palavras, um a cada 250 a 350 palavras. Subseção `###` só quando a seção passar de cerca de 300 palavras ou tiver subdivisão real. Nunca `####`, nunca H1 no corpo.
+- A leitura respira pelo desenho da página, não por excesso de subtítulo: corpo de 19 px com entrelinha de 1,75, respiro de 22 px entre parágrafos, H2 de 32 px com 60 px de espaço antes, H3 de 23 px com filete dourado. No celular, corpo de 17,5 px, entrelinha de 1,7 e margens laterais de 20 px. Esse desenho vive em `src/styles.css`, na classe `article-body`.
 - O leitor bate o olho e sabe onde está. Subtítulo diz o que aquela parte resolve, não enfeita.
 - Regra e passo a passo em lista numerada. Erros comuns em lista com marcadores ou subseções curtas.
 - Português do Brasil com acentuação correta.
@@ -41,9 +42,9 @@ A auditoria do gerador reprova e regenera artigo com qualquer um destes itens:
 
 - Menos de 2.000 palavras de corpo.
 - Travessão em título, resumo ou corpo.
-- Menos de 7 seções principais `##` ou menos de 4 subseções `###`.
-- Trecho acima de 250 palavras sem subtítulo.
-- Parágrafo acima de 110 palavras ou com mais de 4 frases, fora de lista.
+- Menos de 6 ou mais de 8 seções principais `##`.
+- Trecho acima de 350 palavras sem subtítulo.
+- Parágrafo acima de 80 palavras ou com mais de 4 frases, fora de lista.
 - Sem seção de passo a passo ou sem seção de erros comuns.
 - H1 no corpo, `####`, subtítulo vazio ou subtítulo seguido de outro subtítulo sem texto.
 - Placeholder, vazamento de instrução de geração ou chamada comercial no corpo.

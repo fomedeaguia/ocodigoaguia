@@ -107,7 +107,7 @@ function OfferBlock({ category, variant }: { category?: string; variant: "meio" 
   const tema = category ? category.toLowerCase() : "disciplina e execução";
   if (variant === "meio") {
     return (
-      <div className="not-prose my-12 rounded-2xl border border-gold/40 bg-card/60 p-8">
+      <div className="not-prose my-14 rounded-2xl border border-gold/40 bg-card/60 p-8">
         <p className="text-xs uppercase tracking-[0.35em] text-gold">O Código Águia</p>
         <h2 className="mt-3 font-display text-2xl md:text-3xl text-foreground">
           Ler sobre {tema} não muda o seu dia. Aplicar, sim.
@@ -136,7 +136,7 @@ function OfferBlock({ category, variant }: { category?: string; variant: "meio" 
     );
   }
   return (
-    <div className="mt-16 rounded-2xl border border-gold/40 bg-card/60 p-8 text-center">
+    <div className="my-14 rounded-2xl border border-gold/40 bg-card/60 p-8 text-center">
       <p className="text-xs uppercase tracking-[0.35em] text-gold">O Código Águia</p>
       <h2 className="mt-3 font-display text-3xl text-foreground">
         Você já entendeu o tema. Agora precisa de um método para viver isso.
@@ -175,7 +175,7 @@ function BlogPostPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Nav />
-      <main className="flex-1 max-w-3xl mx-auto px-6 pt-32 pb-24 w-full">
+      <main className="flex-1 max-w-3xl mx-auto px-5 sm:px-6 pt-32 pb-24 w-full">
         <nav aria-label="breadcrumb" className="text-xs text-muted-foreground mb-8">
           <Link to="/" className="hover:text-gold">Início</Link>
           <span className="mx-2">›</span>
@@ -208,10 +208,10 @@ function BlogPostPage() {
             className="mt-10 w-full rounded-xl object-cover max-h-[420px]"
           />
         )}
-        <article className="prose prose-invert prose-lg mt-12 max-w-none prose-headings:font-display prose-a:text-gold">
+        <article className="article-body mt-12">
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{firstPart}</ReactMarkdown>
           {contextual.length > 0 && (
-            <aside className="not-prose my-10 rounded-xl border border-gold/30 bg-card/40 p-6">
+            <aside className="not-prose my-14 rounded-xl border border-gold/30 bg-card/40 p-6">
               <p className="text-xs uppercase tracking-[0.3em] text-gold">Continue lendo</p>
               <ul className="mt-4 space-y-3">
                 {contextual.map((rel) => (
