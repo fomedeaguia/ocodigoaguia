@@ -52,15 +52,216 @@ def slugify(text):
     return text.strip("-")
 
 
-EBOOK_CTA_FINAL = """
+# INICIO TRAVA ANTI REPETICAO
+# Nova regra anti repeticao, ordem do Fome em 02/jan/2027.
+# O bloco antigo de venda "O Ponto de Partida Está Aqui" saiu do codigo e
+# nunca entra no conteudo: a oferta vive no template do artigo, bloco no
+# meio e bloco forte no final. A auditoria reprova esse bloco e qualquer
+# chamada comercial no corpo.
+# A trava le titulos, categoria e tags dos artigos existentes de
+# src/data/blog.ts, do mesmo jeito que o gerador ja le esse arquivo no
+# inicio para a trava de 1 post por dia e no fim para nao duplicar slug.
+# Post novo entra no topo de staticPosts, entao a ordem do arquivo e do
+# mais novo para o mais antigo e a janela de cota e os 9 primeiros.
 
----
+STOPWORDS_TITULO = {
+    "a", "o", "as", "os", "um", "uma", "uns", "umas", "de", "da", "do",
+    "das", "dos", "em", "na", "no", "nas", "nos", "para", "por", "com",
+    "sem", "que", "e", "ou", "se", "sua", "seu", "suas", "seus", "voce",
+    "como", "quando", "onde", "qual", "quais", "quem", "porque", "ja",
+    "mais", "muito", "ao", "aos", "ser", "estar", "isso", "essa", "esse",
+    "esta", "este", "lhe", "te", "me", "foi", "sao", "era",
+}
 
-## O Ponto de Partida Está Aqui
+# Tema novo destes assuntos esta pausado ate os pilares praticos existirem.
+TEMAS_PAUSADOS = {"visao", "atencao", "liberdade", "ambiente", "silencio"}
 
-Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade, não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
+# Dor pratica pesquisavel: pelo menos 6 de cada 10 artigos novos.
+TEMAS_PRATICOS = {
+    "procrastinacao", "habito", "constancia", "rotina", "celular",
+    "sono", "divida", "organizacao",
+}
 
----"""
+ALIASES_TEMA = {
+    "foco_celular": "celular",
+    "organizacao_dia": "organizacao",
+    "aguia_liberdade": "liberdade",
+    "divida_dinheiro": "divida",
+}
+
+# Ordem importa: tema especifico e pratico antes de tema generico.
+# Termos normalizados, sem acento, casados como palavra ou frase inteira.
+PALAVRAS_TEMA = {
+    "celular": ["celular", "notificacao", "notificacoes", "redes sociais"],
+    "procrastinacao": ["procrastinacao", "procrastinar", "adiando", "adiar", "deixar para depois"],
+    "divida": ["divida", "dividas", "endividado", "endividada", "cartao de credito", "contas atrasadas"],
+    "sono": ["sono", "dormir", "acordar", "insonia", "despertador"],
+    "organizacao": ["organizacao do dia", "organizar o dia", "organizar seu dia", "planejar o dia", "agenda do dia", "lista de tarefas", "organizacao pessoal", "organizar a rotina"],
+    "habito": ["habito", "habitos"],
+    "constancia": ["constancia", "consistencia", "consistente"],
+    "rotina": ["rotina"],
+    "visao": ["visao", "visao de longo prazo", "enxergar longe"],
+    "atencao": ["atencao"],
+    "liberdade": ["liberdade", "autonomia"],
+    "ambiente": ["ambiente", "ambientes", "pessoas ao redor", "circulo social"],
+    "silencio": ["silencio"],
+    "disciplina": ["disciplina", "disciplinado", "disciplinada"],
+    "foco": ["foco", "concentracao", "concentrar"],
+    "mentalidade": ["mentalidade"],
+    "tempo": ["gestao do tempo", "tempo"],
+    "proposito": ["proposito"],
+    "identidade": ["identidade"],
+    "coragem": ["coragem"],
+    "decisoes": ["decisao", "decisoes", "escolhas", "escolher"],
+    "transformacao": ["transformacao", "mudar de vida"],
+    "objetivos": ["objetivo", "objetivos", "metas", "meta"],
+    "prosperidade": ["prosperidade", "abundancia"],
+    "lideranca": ["lideranca"],
+    "renovacao": ["renovacao", "recomeco"],
+    "aprovacao": ["aprovacao social", "aprovacao"],
+    "fracasso": ["fracasso"],
+}
+
+
+def normalizar_texto(texto):
+    texto = unicodedata.normalize("NFD", texto or "")
+    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
+    return texto.lower()
+
+
+def palavras_fortes(titulo):
+    palavras = re.findall(r"[a-z0-9]+", normalizar_texto(titulo))
+    return {p for p in palavras if len(p) >= 3 and p not in STOPWORDS_TITULO}
+
+
+def contem_termo(texto_normalizado, termo):
+    return re.search(r"\b" + re.escape(termo) + r"\b", texto_normalizado) is not None
+
+
+def tema_canonico(tema):
+    tema = normalizar_texto(tema or "").strip().replace(" ", "_")
+    return ALIASES_TEMA.get(tema, tema)
+
+
+def classificar_tema_texto(texto):
+    texto_normalizado = normalizar_texto(texto)
+    for tema, termos in PALAVRAS_TEMA.items():
+        if any(contem_termo(texto_normalizado, termo) for termo in termos):
+            return tema
+    return None
+
+
+def tema_do_artigo_existente(artigo):
+    tema = classificar_tema_texto(artigo.get("title", ""))
+    if tema:
+        return tema
+    resto = " ".join(artigo.get("tags", [])) + " " + artigo.get("category", "")
+    return classificar_tema_texto(resto)
+
+
+def ler_artigos_existentes(blog_ts_texto=None):
+    if blog_ts_texto is None:
+        try:
+            with open(BLOG_TS_PATH, encoding="utf-8") as f:
+                blog_ts_texto = f.read()
+        except FileNotFoundError:
+            return []
+    artigos = []
+    for m in re.finditer(r'title:\s*"((?:[^"\\]|\\.)*)"', blog_ts_texto):
+        titulo = m.group(1).replace('\\"', '"').replace("\\\\", "\\")
+        trecho = blog_ts_texto[m.end():m.end() + 3000]
+        trecho = trecho.split("content:", 1)[0]
+        cat = re.search(r'category:\s*"((?:[^"\\]|\\.)*)"', trecho)
+        tags_m = re.search(r"tags:\s*\[([^\]]*)\]", trecho)
+        tags = re.findall(r'"((?:[^"\\]|\\.)*)"', tags_m.group(1)) if tags_m else []
+        artigos.append({
+            "title": titulo,
+            "category": cat.group(1) if cat else "",
+            "tags": tags,
+        })
+    return artigos
+
+
+def auditar_anti_repeticao(title, tema_principal=None, artigos_existentes=None):
+    erros = []
+    if artigos_existentes is None:
+        artigos_existentes = ler_artigos_existentes()
+    tema = tema_canonico(tema_principal) if tema_principal else classificar_tema_texto(title)
+    tema_titulo = classificar_tema_texto(title)
+
+    if tema in TEMAS_PAUSADOS or tema_titulo in TEMAS_PAUSADOS:
+        pausado = tema if tema in TEMAS_PAUSADOS else tema_titulo
+        erros.append(
+            f"ANTI REPETIÇÃO: tema pausado '{pausado}' (visão, atenção, liberdade, "
+            "ambiente e silêncio pausados até os pilares práticos existirem)"
+        )
+
+    fortes_novo = palavras_fortes(title)
+    if fortes_novo:
+        for artigo in artigos_existentes:
+            compartilhadas = fortes_novo & palavras_fortes(artigo.get("title", ""))
+            sem_aguia = compartilhadas - {"aguia"}
+            if len(sem_aguia) >= 3 and len(compartilhadas) / len(fortes_novo) >= 0.5:
+                erros.append(
+                    "ANTI REPETIÇÃO: título gêmeo de artigo existente "
+                    f"'{artigo.get('title', '')}' (compartilha {len(compartilhadas)} de "
+                    f"{len(fortes_novo)} palavras fortes: {', '.join(sorted(compartilhadas))})"
+                )
+                break
+
+    if tema:
+        total_tema = sum(
+            1 for artigo in artigos_existentes
+            if tema_do_artigo_existente(artigo) == tema
+        )
+        if total_tema >= 15:
+            erros.append(
+                f"ANTI REPETIÇÃO: tema principal '{tema}' já tem {total_tema} artigos "
+                "(limite de 15), escolha dor prática com menos artigos"
+            )
+
+    # Cota movel: janela dos 9 mais recentes mais o artigo novo fecha 10.
+    # Artigo pratico sempre passa nesta cota, mesmo com historico fraco,
+    # para a cota subir sem travar a publicacao. Artigo nao pratico so
+    # passa se a janela resultante mantiver pelo menos 6 praticos em 10.
+    janela = artigos_existentes[:9]
+    praticos_janela = sum(
+        1 for artigo in janela if tema_do_artigo_existente(artigo) in TEMAS_PRATICOS
+    )
+    if tema not in TEMAS_PRATICOS:
+        proporcao = praticos_janela / (len(janela) + 1)
+        if proporcao < 0.6:
+            erros.append(
+                "ANTI REPETIÇÃO: cota de dor prática, pelo menos 6 de cada 10 "
+                f"artigos novos práticos (janela atual com {praticos_janela} práticos "
+                f"em {len(janela)} recentes), este artigo precisa ser de dor prática"
+            )
+
+    titulo_normalizado = normalizar_texto(title).strip()
+    if contem_termo(titulo_normalizado, "aguia"):
+        com_aguia = sum(
+            1 for artigo in janela
+            if contem_termo(normalizar_texto(artigo.get("title", "")), "aguia")
+        )
+        if com_aguia >= 2:
+            erros.append(
+                "ANTI REPETIÇÃO: teto de águia no título, no máximo 2 de cada 10 "
+                f"(janela atual já tem {com_aguia}), título sem águia"
+            )
+    if titulo_normalizado.startswith("a aguia "):
+        comecando = sum(
+            1 for artigo in janela
+            if normalizar_texto(artigo.get("title", "")).strip().startswith("a aguia ")
+        )
+        if comecando >= 1:
+            erros.append(
+                "ANTI REPETIÇÃO: teto de título começando com A Águia, no máximo "
+                f"1 de cada 10 (janela atual já tem {comecando})"
+            )
+
+    return erros
+# FIM TRAVA ANTI REPETICAO
+
 
 UNSPLASH_QUERIES = {
     "aguia_liberdade":  ["eagle flying sky", "eagle soaring clouds", "bird freedom sky"],
@@ -83,6 +284,14 @@ UNSPLASH_QUERIES = {
     "decisoes":         ["crossroads path decision", "choice direction road", "strategic thinking"],
     "atencao":          ["focus lens sharp", "target precision aim", "selective attention light"],
     "tempo":            ["hourglass time light", "sunrise long exposure", "time passing nature"],
+    "procrastinacao":   ["person desk delayed task", "calendar deadline stress", "unfinished work desk"],
+    "habito":           ["daily habit notebook", "morning routine checklist", "small daily progress"],
+    "constancia":       ["runner daily training", "steps progress mountain", "consistent practice"],
+    "rotina":           ["organized desk planner", "morning routine coffee notebook", "daily schedule planning"],
+    "foco_celular":     ["phone notifications distraction", "person working phone aside", "smartphone focus desk"],
+    "sono":             ["sleep night calm bedroom", "alarm clock morning light", "restful sleep dark"],
+    "divida":           ["bills calculator desk", "budget planning notebook", "credit card debt stress"],
+    "organizacao_dia":  ["planner agenda organized desk", "daily task list notebook", "calendar planning morning"],
 }
 DEFAULT_UNSPLASH_QUERIES = ["eagle sky freedom", "eagle soaring", "mountain eagle sunrise"]
 
@@ -128,65 +337,79 @@ def buscar_imagem_unsplash(image_key):
 # TEMAS E ÂNGULOS
 # ──────────────────────────────────────────────────────────────────────────────
 
+# Nova regra de 02/jan/2027: tema novo de visao, atencao, liberdade,
+# ambiente e silencio pausado ate os pilares praticos existirem. Cada
+# periodo tem 7 temas de dor pratica em 10, e a selecao abaixo forca dor
+# pratica quando a janela dos 9 recentes ainda nao sustenta 6 em 10.
 TEMAS_MANHA = [
-    ("visao",          "visão de longo prazo"),
-    ("prosperidade",   "prosperidade e mentalidade financeira"),
-    ("abundancia",     "consciência de abundância"),
-    ("foco",           "foco e proteção da atenção"),
-    ("disciplina",     "disciplina como base da transformação"),
-    ("proposito",      "propósito e direção de vida"),
-    ("objetivos",      "transformar desejos vagos em objetivos concretos"),
-    ("tempo",          "gestão do tempo e visão de futuro"),
+    ("organizacao_dia", "como organizar o dia em 10 minutos sem lista infinita"),
+    ("rotina",          "rotina da manhã simples para começar o dia sem correria"),
+    ("habito",          "como criar um hábito pequeno e manter nos dias ruins"),
+    ("procrastinacao",  "como parar de procrastinar mesmo sabendo o que fazer"),
+    ("foco_celular",    "como focar no trabalho sem pegar o celular toda hora"),
+    ("sono",            "como acordar no horário sem depender de 5 alarmes"),
+    ("constancia",      "como manter constância quando a motivação some"),
+    ("disciplina",      "disciplina prática para cumprir o que você prometeu"),
+    ("objetivos",       "transformar desejo vago em meta com prazo e próximo passo"),
+    ("tempo",           "como usar melhor o tempo sem agenda lotada"),
 ]
 
 TEMAS_TARDE = [
-    ("coragem",        "coragem para agir apesar do medo"),
-    ("lideranca",      "liderança e responsabilidade pelas próprias escolhas"),
-    ("transformacao",  "transformação pessoal e mudança de nível"),
-    ("renovacao",      "renovação e abandono de versões antigas de si"),
-    ("decisoes",       "tomada de decisão com clareza"),
-    ("fracasso",       "resiliência e recomeço após fracasso"),
-    ("disciplina",     "disciplina quando a motivação desaparece"),
-    ("identidade",     "tornar-se alguém capaz de sustentar uma nova realidade"),
+    ("procrastinacao",  "por que você adia a tarefa importante e faz o resto"),
+    ("foco_celular",    "celular e notificações quebrando seu foco no meio do dia"),
+    ("constancia",      "constância depois de falhar um dia, como voltar sem zerar"),
+    ("rotina",          "rotina de trabalho com blocos de foco e pausas reais"),
+    ("habito",          "hábito que dura: ambiente, gatilho e recompensa simples"),
+    ("organizacao_dia", "como reorganizar o dia quando tudo sai do plano"),
+    ("divida",          "como sair da dívida do cartão sem ganhar mais por enquanto"),
+    ("decisoes",        "tomada de decisão com clareza e prazo para decidir"),
+    ("coragem",         "coragem para agir apesar do medo, em passo pequeno"),
+    ("disciplina",      "disciplina quando a motivação desaparece no meio da semana"),
 ]
 
 TEMAS_NOITE = [
-    ("mentalidade",    "mentalidade de águia versus mentalidade de galinha"),
-    ("aguia_liberdade","psicologia dos arquétipos e o símbolo da águia"),
-    ("liberdade",      "liberdade como responsabilidade e autonomia de escolha"),
-    ("silencio",       "o poder do silêncio e do afastamento do ruído"),
-    ("identidade",     "autoconhecimento e construção de identidade"),
-    ("ambiente",       "como o ambiente e as pessoas influenciam decisões"),
-    ("atencao",        "atenção como recurso mais valioso da vida"),
-    ("aprovacao",      "dependência de aprovação social e autenticidade"),
+    ("sono",            "como dormir melhor sem tela até a hora de deitar"),
+    ("divida",          "dívida tirando o sono: por onde começar a pagar"),
+    ("rotina",          "rotina da noite para fechar o dia e preparar amanhã"),
+    ("habito",          "como não quebrar o hábito no fim de semana"),
+    ("procrastinacao",  "deixar para amanhã: o custo de adiar de novo"),
+    ("organizacao_dia", "planejar amanhã em 5 minutos antes de dormir"),
+    ("constancia",      "constância silenciosa: pouco todo dia vence muito uma vez"),
+    ("identidade",      "tornar-se alguém capaz de sustentar uma nova realidade"),
+    ("transformacao",   "transformação pessoal com mudança de comportamento diária"),
+    ("decisoes",        "escolhas de hoje que cobram preço amanhã"),
 ]
 
+# Angulos de dor pratica e busca, sem exigir aguia no titulo. A metafora
+# da aguia pode aparecer no corpo quando ajuda, nunca como molde.
 ANGULOS = [
-    "Águia como proteção da mente, mostrar como proteger atenção, pensamentos e objetivos contra influências externas.",
-    "Águia como visão de longo prazo, mostrar como decisões presentes constroem ou destroem o futuro.",
-    "Águia como liberdade, explorar a relação entre autonomia, responsabilidade e capacidade de escolher.",
-    "Águia contra o imediatismo, contrastar visão de longo prazo com a necessidade constante de recompensas rápidas.",
-    "Águia e disciplina, mostrar que visão sem ação não produz transformação.",
-    "Águia e silêncio, explorar como afastar-se temporariamente do ruído pode aumentar clareza.",
-    "Águia e ambiente, mostrar como aquilo que cerca uma pessoa influencia sua mentalidade e suas decisões.",
-    "Águia e identidade, explorar a diferença entre querer uma vida diferente e tornar-se alguém capaz de construí-la.",
-    "Águia e aprovação, mostrar como depender da validação externa impede decisões autênticas.",
-    "Águia e coragem, explorar o momento em que uma pessoa precisa agir apesar do medo.",
-    "Águia e objetivos, mostrar como liberdade sem direção pode se transformar em dispersão.",
-    "Águia e recomeço, explorar quando abandonar uma versão antiga de si é necessário para avançar.",
-    "Águia e adversidade, mostrar como dificuldades podem mudar a perspectiva e fortalecer decisões.",
-    "Águia e atenção, explorar a atenção como um dos recursos mais valiosos da vida.",
-    "Águia e escolhas, mostrar que cada escolha aproxima ou distancia da vida que se deseja construir.",
-    "Águia e tempo, explorar a diferença entre viver reagindo ao presente e construir pensando no futuro.",
-    "Águia e comparação, mostrar como comparar constantemente a própria trajetória com a dos outros destrói foco.",
-    "Águia e excesso de informação, explorar como consumir informação demais produz confusão em vez de conhecimento.",
-    "Águia e crescimento, mostrar que crescimento exige desconforto, mudança de comportamento e expansão de perspectiva.",
+    "Dor de busca direta: abrir com a cena exata de quem procura esse tema no Google e entregar a virada prática.",
+    "Erro caro: mostrar o erro mais comum nesse tema, quanto ele custa por semana e a correção simples.",
+    "Sistema mínimo: reduzir o tema a um sistema de poucos passos que cabe num dia comum, sem rotina perfeita.",
+    "Diagnóstico: ajudar o leitor a descobrir em qual ponto ele trava, com perguntas concretas de sim ou não.",
+    "Plano de hoje: o que fazer nas próximas 24 horas, hora a hora ou bloco a bloco, sem comprar nada.",
+    "Antes e depois do comportamento: contrastar o dia de quem repete o padrão com o dia de quem aplica a regra.",
+    "Regra se então: transformar a intenção em plano se acontecer X, então faço Y, para o dia ruim.",
+    "Custo acumulado: somar o preço de repetir o padrão por 30, 90 e 365 dias, sem promessa de resultado.",
+    "Checklist enxuto: lista curta de conferência para usar no momento da dor, não teoria solta.",
+    "História ilustrativa: cena hipotética de uma pessoa comum travando nesse ponto e destravando com a regra.",
+]
+
+# Formato gira a cada artigo. Nem todo artigo tem passo a passo, erros
+# comuns e perguntas frequentes ao mesmo tempo.
+FORMATOS_ARTIGO = [
+    "história e sistema: cena concreta, problema, virada, sistema explicado, exemplo prático, plano de hoje e conclusão, sem passo a passo numerado e sem erros comuns como seção",
+    "passo a passo: cena curta, problema, passo a passo numerado aplicável, exemplo prático, próximo passo e conclusão, sem erros comuns e sem perguntas frequentes",
+    "erros comuns: cena curta, problema, erros comuns com a correção de cada um, exemplo prático, resumo do caminho e conclusão, sem passo a passo numerado",
+    "perguntas frequentes: cena curta, problema, sistema explicado, perguntas frequentes reais de busca com respostas curtas e conclusão, sem passo a passo numerado e sem erros comuns",
+    "checklist e plano de 7 dias: cena curta, problema, checklist enxuto, plano de 7 dias dia a dia, exemplo prático e conclusão",
+    "diagnóstico e regra se então: cena curta, diagnóstico com perguntas, virada, regras se então para os travamentos, plano de hoje e conclusão",
 ]
 
 if hour < 12:
     pool = TEMAS_MANHA
     period = "manha"
-    sensacao = "Eu posso enxergar minha vida de uma maneira diferente e começar a construir algo maior."
+    sensacao = "Eu sei o que fazer hoje e por onde começar."
 elif hour < 19:
     pool = TEMAS_TARDE
     period = "tarde"
@@ -194,15 +417,67 @@ elif hour < 19:
 else:
     pool = TEMAS_NOITE
     period = "noite"
-    sensacao = "Talvez eu esteja vivendo uma vida que nunca parei para questionar."
+    sensacao = "Amanhã eu começo diferente, com plano concreto."
 
-image_key, tema_desc = random.choice(pool)
+# Selecao ja respeita a trava: fora tema pausado, fora tema com 15 ou
+# mais artigos, e dor pratica forcada enquanto a cota de 6 em 10 pede.
+artigos_existentes = ler_artigos_existentes(_blog_ts)
+contagem_temas = {}
+for _artigo in artigos_existentes:
+    _tema_existente = tema_do_artigo_existente(_artigo)
+    if _tema_existente:
+        contagem_temas[_tema_existente] = contagem_temas.get(_tema_existente, 0) + 1
+_janela_recente = artigos_existentes[:9]
+_praticos_janela = sum(
+    1 for _artigo in _janela_recente
+    if tema_do_artigo_existente(_artigo) in TEMAS_PRATICOS
+)
+precisa_pratico = (_praticos_janela / (len(_janela_recente) + 1)) < 0.6
+pool_filtrado = [
+    (chave, descricao) for chave, descricao in pool
+    if tema_canonico(chave) not in TEMAS_PAUSADOS
+    and contagem_temas.get(tema_canonico(chave), 0) < 15
+    and (not precisa_pratico or tema_canonico(chave) in TEMAS_PRATICOS)
+]
+if not pool_filtrado:
+    _fallback_pratico = [
+        ("procrastinacao", "como parar de procrastinar mesmo sabendo o que fazer"),
+        ("habito", "como criar um hábito pequeno e manter nos dias ruins"),
+        ("constancia", "como manter constância quando a motivação some"),
+        ("rotina", "rotina simples para organizar o dia sem correria"),
+        ("foco_celular", "como focar sem pegar o celular toda hora"),
+        ("sono", "como dormir melhor e acordar no horário"),
+        ("divida", "como começar a sair da dívida com pouco dinheiro"),
+        ("organizacao_dia", "como organizar o dia em 10 minutos"),
+    ]
+    pool_filtrado = sorted(
+        _fallback_pratico,
+        key=lambda item: contagem_temas.get(tema_canonico(item[0]), 0),
+    )[:3]
+
+image_key, tema_desc = random.choice(pool_filtrado)
 angulo = random.choice(ANGULOS)
+formato_artigo = random.choice(FORMATOS_ARTIGO)
+# Titulo nasce da busca: pergunta ou como na maioria das vezes.
+forma_titulo = random.choice(["como", "pergunta", "como", "pergunta", "dor direta"])
+_com_aguia_janela = sum(
+    1 for _artigo in _janela_recente
+    if contem_termo(normalizar_texto(_artigo.get("title", "")), "aguia")
+)
+_comecando_aguia_janela = sum(
+    1 for _artigo in _janela_recente
+    if normalizar_texto(_artigo.get("title", "")).strip().startswith("a aguia ")
+)
+# Aguia no titulo e excecao dentro do teto de 2 em 10, nunca o padrao.
+permitir_aguia_titulo = _com_aguia_janela < 2 and random.random() < 0.2
+permitir_comecar_a_aguia = (
+    permitir_aguia_titulo and _comecando_aguia_janela < 1 and random.random() < 0.5
+)
 
 category_map = {
-    "manha": ["Mentalidade de Águia", "Prosperidade", "Visão e Propósito"],
-    "tarde": ["Transformação", "Coragem e Ação", "Liderança"],
-    "noite": ["Filosofia", "Autoconhecimento", "Liberdade e Identidade"],
+    "manha": ["Disciplina", "Hábitos e Rotina", "Foco e Execução"],
+    "tarde": ["Disciplina", "Hábitos e Rotina", "Foco e Execução"],
+    "noite": ["Hábitos e Rotina", "Disciplina", "Foco e Execução"],
 }
 category = random.choice(category_map[period])
 
@@ -228,10 +503,20 @@ tags_map = {
     "atencao":          ["atenção", "foco", "presença"],
     "tempo":            ["tempo", "visão de futuro", "disciplina"],
     "aprovacao":        ["aprovação social", "autenticidade", "liberdade"],
+    "procrastinacao":   ["procrastinação", "foco", "execução"],
+    "habito":           ["hábito", "constância", "rotina"],
+    "constancia":       ["constância", "hábito", "disciplina"],
+    "rotina":           ["rotina", "organização do dia", "hábito"],
+    "foco_celular":     ["celular", "foco", "notificações"],
+    "sono":             ["sono", "rotina", "energia"],
+    "divida":           ["dívida", "dinheiro", "organização financeira"],
+    "organizacao_dia":  ["organização do dia", "rotina", "planejamento"],
+    "objetivos":        ["objetivos", "metas", "planejamento"],
 }
-tags = tags_map.get(image_key, ["mentalidade de águia", "transformação", "desenvolvimento pessoal"])
+tags = tags_map.get(image_key, ["disciplina", "hábito", "execução"])
 
-use_cta = False  # venda fica no template do artigo, bloco no meio e bloco final
+# Venda fica no template do artigo, bloco no meio e bloco final. O bloco
+# antigo de venda nao entra no conteudo e a auditoria o reprova pelo nome.
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -239,10 +524,13 @@ use_cta = False  # venda fica no template do artigo, bloco no meio e bloco final
 # Retorna dict com 'aprovado' (bool) e 'erros' (list[str])
 # ──────────────────────────────────────────────────────────────────────────────
 
-# Padrão de artigo aprovado pelo Fome em 01/jan/2027, documento versionado
-# em docs/padrao-artigo-blog.md. Esta auditoria reprova artigo fora do
-# padrão nos itens verificáveis: tamanho, travessão, segmentação, seções.
-def auditar_post(title, excerpt, slug, content_md):
+# Padrão de artigo aprovado pelo Fome em 01/jan/2027, com a regra anti
+# repetição de 02/jan/2027, documento versionado em
+# docs/padrao-artigo-blog.md. Esta auditoria reprova artigo fora do
+# padrão nos itens verificáveis: tamanho, travessão, segmentação,
+# formato variado e trava anti repetição contra o blog.ts existente.
+def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
+                 artigos_existentes=None):
     erros = []
     avisos = []
 
@@ -264,40 +552,62 @@ def auditar_post(title, excerpt, slug, content_md):
         erros.append(f"SEO: o corpo do artigo não deve conter H1 (encontrado {h1_count}); o título é o H1")
 
     h2_count = len(re.findall(r'^## .+', content_md, re.MULTILINE))
-    if h2_count < 6 or h2_count > 8:
-        erros.append(f"SEO: subtítulos H2 fora do padrão ({h2_count}; de 6 a 8 H2 fortes por artigo)")
+    if h2_count < 5 or h2_count > 8:
+        erros.append(f"SEO: subtítulos H2 fora do padrão ({h2_count}; de 5 a 8 H2 fortes por artigo, formato gira)")
 
     if "—" in (title + excerpt + content_md) or "–" in (title + excerpt + content_md):
         erros.append("QUALIDADE: travessão proibido pelo Fome, reescrever com vírgula, ponto ou dois pontos")
 
     lower_content = content_md.lower()
-    # FAQ não é obrigatória (decisão do Fome em 01/jan/2027): entra só
-    # quando o tema tem pergunta real de busca ou objeção.
-    for secao in ["passo a passo", "erros comuns"]:
-        if secao not in lower_content:
-            erros.append(f"ESTRUTURA: seção obrigatória ausente, {secao}")
+    # Formato gira (regra de 02/jan/2027): nem todo artigo tem passo a
+    # passo, erros comuns e perguntas frequentes. Nenhuma dessas secoes e
+    # obrigatoria sozinha. O artigo precisa de pelo menos um elemento
+    # pratico do formato sorteado, entre os marcadores abaixo.
+    marcadores_praticos = [
+        "passo a passo", "erros comuns", "perguntas frequentes", "checklist",
+        "plano de hoje", "o que fazer hoje", "plano de 7 dias",
+        "plano de sete dias", "diagnóstico", "antes e depois",
+        "resumo do caminho", "próximo passo", "regra se então",
+        "regras se então",
+    ]
+    if not any(marcador in lower_content for marcador in marcadores_praticos):
+        erros.append(
+            "ESTRUTURA: nenhum elemento prático do formato (passo a passo, "
+            "erros comuns, perguntas frequentes, checklist, plano de hoje, "
+            "plano de 7 dias, diagnóstico ou próximo passo)"
+        )
 
     if re.search(r'Mentalidade de Água|\bA Água\b|\bda Água\b', title + " " + content_md):
         erros.append("QUALIDADE: 'Água' no lugar de 'Águia' em contexto de marca, corrigir para Águia")
 
     # Segmentação ajustada em 01/jan/2027 apos comparacao visual pedida
-    # pelo Fome: H2 forte a cada 250 a 350 palavras, H3 so quando a secao
-    # passa de cerca de 300 palavras ou tem subdivisao real. Sem minimo
-    # de H3, o respiro vem da tipografia da pagina, nao de subtitulo a mais.
+    # pelo Fome e relaxada em 02/jan/2027 para o formato girar: de 5 a 8
+    # H2 fortes, H3 so quando a secao tem subdivisao real. Sem minimo de
+    # H3, o respiro vem da tipografia da pagina, nao de subtitulo a mais.
     h3_count = len(re.findall(r'^### .+', content_md, re.MULTILINE))
 
     if re.search(r'^#### ', content_md, re.MULTILINE):
         erros.append("SEO: uso de H4 (####) não permitido; use somente H2 (##) e H3 (###)")
 
     chunks = re.split(r'\n#{2,3} ', content_md)
-    long_chunks = [c for c in chunks if len(c.split()) > 350]
+    long_chunks = [c for c in chunks if len(c.split()) > 450]
     if long_chunks:
-        erros.append(f"SEGMENTAÇÃO: {len(long_chunks)} trecho(s) com mais de 350 palavras sem subtítulo, H2 forte a cada 250 a 350 palavras")
+        erros.append(f"SEGMENTAÇÃO: {len(long_chunks)} trecho(s) com mais de 450 palavras sem subtítulo, de 5 a 8 H2 fortes por artigo")
 
     keyword_lower = title.lower()
     first_paragraph = " ".join(content_md.split("\n")[:8]).lower()
     if not any(word in first_paragraph for word in keyword_lower.split()[:3]):
         avisos.append("SEO: tema principal não detectado nos primeiros parágrafos")
+
+    titulo_normalizado = normalizar_texto(title).strip()
+    if not (
+        titulo_normalizado.startswith(("como ", "por que ", "porque ", "quando ", "qual ", "o que "))
+        or "?" in title
+    ):
+        avisos.append(
+            "SEO: título fora do padrão de busca, na maioria pergunta ou "
+            "como, dor direta só na minoria"
+        )
 
     word_count = len(content_md.split())
     if word_count < 2000:
@@ -343,11 +653,18 @@ def auditar_post(title, excerpt, slug, content_md):
 
     cta_patterns = [
         r'conheça o código águia', r'acesse o site', r'clique aqui para comprar',
-        r'compre agora', r'<!--CTA_FINAL-->', r'quero acessar'
+        r'compre agora', r'<!--CTA_FINAL-->', r'quero acessar',
+        r'o ponto de partida está aqui',
+        r'se a águia está dentro de você',
+        r'está na hora de libertá-la',
     ]
     for pat in cta_patterns:
         if re.search(pat, content_md, re.IGNORECASE):
-            erros.append(f"QUALIDADE: CTA comercial no corpo do artigo ('{pat}'), não permitido")
+            erros.append(
+                f"QUALIDADE: chamada comercial no corpo do artigo ('{pat}'), "
+                "bloco antigo de venda 'O Ponto de Partida Está Aqui' fora do "
+                "conteúdo, oferta só no template"
+            )
             break
 
     bullet_count = len(re.findall(r'^[\*\-] .+', content_md, re.MULTILINE))
@@ -367,6 +684,8 @@ def auditar_post(title, excerpt, slug, content_md):
     if re.search(r'\*\*\*|___', content_md):
         avisos.append("FORMATAÇÃO: uso de negrito+itálico combinado (***), prefira apenas **negrito**")
 
+    erros.extend(auditar_anti_repeticao(title, tema_principal, artigos_existentes))
+
     aprovado = len(erros) == 0
     score = max(0, 100 - len(erros) * 12 - len(avisos) * 3)
 
@@ -384,7 +703,9 @@ def auditar_post(title, excerpt, slug, content_md):
 # PROMPT MESTRE
 # ──────────────────────────────────────────────────────────────────────────────
 
-def montar_prompt(tema_desc, angulo, sensacao, tentativa_auditoria=1, erros_anteriores=None):
+def montar_prompt(tema_desc, angulo, sensacao, tentativa_auditoria=1,
+                  erros_anteriores=None, formato_artigo=None, forma_titulo=None,
+                  permitir_aguia_titulo=False, permitir_comecar_a_aguia=False):
     correcoes_bloco = ""
     if erros_anteriores:
         lista_erros = "\n".join(f"- {e}" for e in erros_anteriores)
@@ -399,15 +720,43 @@ O texto anterior foi REPROVADO na auditoria automática pelos seguintes motivos:
 
 Você DEVE corrigir TODOS esses problemas no novo texto.
 Não repita os erros anteriores. Reescreva o artigo do zero com essas correções.
+Se a reprovação foi título gêmeo, tema pausado, tema com 15 ou mais
+artigos, cota de dor prática ou teto de águia no título, troque o título
+e o enfoque, não só palavras soltas.
 
 ---
 """
 
+    if permitir_comecar_a_aguia:
+        regra_aguia_titulo = (
+            "Neste artigo, águia no título está dentro do teto e pode começar "
+            "com A Águia, mas só se o título continuar nascendo da busca. "
+            "Prefira título de dor prática mesmo assim."
+        )
+    elif permitir_aguia_titulo:
+        regra_aguia_titulo = (
+            "Neste artigo, águia pode aparecer no título dentro do teto de "
+            "2 em cada 10, mas NÃO comece o título com A Águia. Prefira "
+            "título de dor prática sem águia."
+        )
+    else:
+        regra_aguia_titulo = (
+            "Neste artigo, PROIBIDO águia no título e proibido começar com "
+            "A Águia. O teto é de no máximo 2 títulos com águia em cada 10 "
+            "e no máximo 1 começando com A Águia."
+        )
+
+    formato_texto = formato_artigo or (
+        "história e sistema: cena concreta, problema, virada, sistema "
+        "explicado, exemplo prático, plano de hoje e conclusão"
+    )
+    forma_texto = forma_titulo or "como"
+
     return f"""# Prompt Mestre. Gerador de Artigos | O Código Águia
 
-Você é um **redator especializado em desenvolvimento pessoal, mentalidade, comportamento, disciplina, liberdade, propósito e transformação pessoal**, escrevendo EXCLUSIVAMENTE em português do Brasil.
+Você é um **redator especializado em comportamento, hábitos, disciplina prática e execução**, escrevendo EXCLUSIVAMENTE em português do Brasil.
 
-Sua missão é produzir artigos profundos, envolventes, humanos e emocionalmente inteligentes sobre a **Mentalidade de Águia**, utilizando a águia como um arquétipo narrativo para explorar visão, clareza, força mental, independência, disciplina, coragem, liberdade, objetivos e transformação pessoal.
+Sua missão é produzir artigos de **dor prática pesquisável**, que respondem o que a pessoa digita no Google quando trava: procrastinação, hábito, constância, rotina, foco com celular, sono, dívida e organização do dia. A águia é metáfora secundária no corpo quando ajuda a enxergar, nunca molde de título nem tema disfarçado.
 
 ATENÇÃO: Responda APENAS com o artigo finalizado. Não explique o processo. Não informe o tema ou ângulo escolhido. Não escreva observações antes ou depois. Não escreva CTA. O texto deve estar pronto para publicação diretamente no site.
 {correcoes_bloco}
@@ -417,38 +766,48 @@ TEMA DO ARTIGO: {tema_desc}
 
 ÂNGULO NARRATIVO: {angulo}
 
+FORMATO DESTE ARTIGO: {formato_texto}
+
+FORMA DO TÍTULO DESTE ARTIGO: {forma_texto}
+
 SENSAÇÃO QUE O LEITOR DEVE SENTIR AO TERMINAR: "{sensacao}"
 
 ---
 
-## 1. CONCEITO CENTRAL. A MENTALIDADE DE ÁGUIA
+## 1. REGRA ANTI REPETIÇÃO, OBRIGATÓRIA
 
-A **Mentalidade de Águia** é o conceito central de todo o projeto.
-
-A águia deve ser utilizada como **metáfora, símbolo e arquétipo**, e não como justificativa científica.
-
-Os artigos podem explorar: **visão, altitude mental, foco, disciplina, coragem, independência, liberdade, silêncio, estratégia, proteção da mente, seleção de ambientes, objetivos, resiliência, renovação, propósito e responsabilidade pelas próprias escolhas.**
-
----
-
-## 2. ESTRUTURA NARRATIVA
-
-Construa o artigo com progressão lógica, no desenho aprovado pelo Fome em 01/jan/2027:
-
-**ABERTURA CURTA → PROBLEMA → VIRADA → SISTEMA → PRÁTICA → AMBIENTE → RESULTADO → CONCLUSÃO**, com perguntas frequentes só quando o tema pede.
-
-A abertura é curta, duas ou três linhas de impacto, sem bloco solto. Cada etapa ganha subtítulo próprio e o leitor sabe onde está só de bater o olho.
+- **Tema pausado:** nada de artigo novo de visão, atenção, liberdade, ambiente ou silêncio como tema principal, até os pilares práticos existirem. Se o tema acima for prático, não desvie o título nem o enfoque para esses assuntos.
+- **Dor prática primeiro:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável, procrastinação, hábito, constância, rotina, foco com celular, sono, dívida ou organização do dia.
+- **Título nasce da busca:** na maioria das vezes pergunta ou começando com como, com as palavras que a pessoa procura. Dor direta sem pergunta e sem como é minoria. Neste artigo, use a forma indicada acima: {forma_texto}.
+- **Teto de águia no título:** {regra_aguia_titulo}
+- **Nada de título gêmeo:** título que compartilha metade ou mais das palavras fortes com artigo já publicado, com pelo menos 3 palavras além de águia, é reprovado na auditoria. Título novo precisa de dor, situação ou promessa de leitura diferentes, não sinônimo do mesmo título.
+- **Tema saturado não repete:** tema principal que já tem 15 ou mais artigos no blog é reprovado. Aprofunde a dor específica deste tema, sem voltar ao tema genérico de sempre.
 
 ---
 
-## 3. REGRAS OBRIGATÓRIAS DE FORMATAÇÃO
+## 2. CONCEITO, SEM MOLDE
+
+O leitor chega com um problema concreto do dia. O artigo nomeia a dor, explica o mecanismo e entrega o que fazer hoje, sem depender de motivação.
+
+A **Mentalidade de Águia** pode aparecer como metáfora breve no corpo, ligada à execução. Não transforme o artigo em texto sobre visão, liberdade, ambiente ou silêncio, e não use a águia como justificativa científica.
+
+---
+
+## 3. FORMATO QUE GIRA
+
+Siga o formato deste artigo indicado acima: **{formato_texto}**.
+
+Nem todo artigo tem passo a passo, erros comuns e perguntas frequentes ao mesmo tempo. Use só os elementos do formato sorteado, com abertura curta de cena concreta, problema nomeado sem rodeio, virada, desenvolvimento, exemplo prático hipotético e conclusão com próximo passo concreto.
+
+---
+
+## 4. REGRAS OBRIGATÓRIAS DE FORMATAÇÃO
 
 - Mínimo de **2.000 palavras** de corpo (ideal: entre 2.200 e 2.600). Artigo abaixo de 2.000 palavras é reprovado automaticamente e regenerado
-- De **6 a 8 seções principais** com títulos usando `##`, nesta ordem: abertura com cena concreta do cotidiano, o problema por trás do tema, aprofundamento com a metáfora da águia, exemplo prático detalhado, passo a passo aplicável numerado, erros comuns e conclusão com próximo passo
-- **Segmentação obrigatória, texto nunca solto nem picotado:** de 6 a 8 subtítulos fortes `##`, um a cada 250 a 350 palavras. Subseção `###` só quando a seção passar de cerca de 300 palavras ou tiver subdivisão real, sem mínimo de H3. Nunca `####`
-- **Parágrafos de 35 a 60 palavras**, de 2 a 4 frases, no máximo 80 palavras cada, separados por linha em branco. Frase de impacto sozinha com parcimônia. Regra e passo a passo em lista numerada
-- Passo a passo em lista numerada, erros comuns em lista com marcadores ou subseções curtas
-- **Perguntas frequentes só quando o tema pede:** se houver pergunta real de busca ou objeção daquele tema, inclua 3 a 5 perguntas específicas do artigo, cada uma como subtítulo `###` com resposta curta, nunca pergunta genérica repetida. Sem FAQ, feche com erros comuns, plano de hoje ou resumo do caminho
+- De **5 a 8 seções principais** com títulos usando `##`, conforme o formato sorteado. Subseção `###` só quando a seção tiver subdivisão real, sem mínimo de H3. Nunca `####`
+- **Segmentação obrigatória, texto nunca solto nem picotado:** subtítulo forte diz o que aquela parte resolve. Nenhum trecho acima de 450 palavras sem subtítulo
+- **Parágrafos de 35 a 60 palavras**, de 2 a 4 frases, no máximo 80 palavras cada, separados por linha em branco. Frase de impacto sozinha com parcimônia. Regra e passo a passo, quando o formato pede, em lista numerada
+- Erros comuns, quando o formato pede, em lista com marcadores ou subseções curtas. Perguntas frequentes, quando o formato pede, com 3 a 5 perguntas reais de busca daquele tema, cada uma como subtítulo `###` com resposta curta, nunca pergunta genérica repetida
 - **ZERO H1 no corpo**, o título já é o H1; o corpo começa direto com `##`
 - **PROIBIDO travessão em qualquer parte do texto, título e resumo.** Use vírgula, ponto ou dois pontos no lugar
 - Exemplos práticos sempre hipotéticos e apresentados como exemplo, nunca como depoimento, aluno ou resultado real
@@ -460,20 +819,21 @@ A abertura é curta, duas ou três linhas de impacto, sem bloco solto. Cada etap
 
 ---
 
-## 4. REGRA ABSOLUTA SOBRE CTA
+## 5. REGRA ABSOLUTA SOBRE CTA
 
 **NÃO ESCREVA CTA NO ARTIGO.**
 **NÃO ESCREVA CHAMADA PARA COMPRA.**
 **NÃO ESCREVA LINK COMERCIAL.**
 **NÃO ESCREVA "CONHEÇA O CÓDIGO ÁGUIA".**
+**NÃO ESCREVA O BLOCO ANTIGO DE VENDA "O PONTO DE PARTIDA ESTÁ AQUI".**
 
-O texto deve terminar na conclusão editorial. CTA será inserido por sistema externo.
+O texto deve terminar na conclusão editorial. A oferta é inserida pelo template do artigo, fora do conteúdo.
 
 ---
 
-## 5. ESTILO
+## 6. ESTILO
 
-Texto: **profundo, humano, elegante, provocador, emocional, claro e natural.**
+Texto: **direto, humano, claro, prático e natural**, com cena concreta e instrução aplicável.
 
 Evite: clichês, frases motivacionais vazias, exageros, promessas de transformação instantânea, linguagem corporativa, repetição, excesso de exclamações, linguagem típica de IA.
 
@@ -484,11 +844,11 @@ Não comece o texto com aberturas genéricas como:
 
 ---
 
-## 6. FORMATO DE SAÍDA
+## 7. FORMATO DE SAÍDA
 
 Entregue somente o artigo. Sem texto adicional antes ou depois.
 
-Linha 1: # Título do Artigo (título com até 70 caracteres)
+Linha 1: # Título do Artigo (título com até 70 caracteres, na forma indicada: {forma_texto})
 Linha 2: RESUMO: resumo com entre 80 e 160 caracteres
 Linha 3 em diante: o artigo completo (corpo sem nenhum H1)
 """
@@ -585,6 +945,7 @@ def parsear_artigo(article_text):
 print(f"\n{'='*60}")
 print(f"INICIANDO GERAÇÃO DE POST | {timestamp}")
 print(f"Tema: {tema_desc} | Período: {period}")
+print(f"Formato: {formato_artigo} | Forma do título: {forma_titulo}")
 print(f"Modelos disponíveis: {', '.join(MODELS)}")
 print(f"{'='*60}")
 
@@ -604,7 +965,11 @@ for tentativa_auditoria in range(1, MAX_AUDIT_ATTEMPTS + 1):
     prompt_atual = montar_prompt(
         tema_desc, angulo, sensacao,
         tentativa_auditoria=tentativa_auditoria,
-        erros_anteriores=erros_auditoria_anterior
+        erros_anteriores=erros_auditoria_anterior,
+        formato_artigo=formato_artigo,
+        forma_titulo=forma_titulo,
+        permitir_aguia_titulo=permitir_aguia_titulo,
+        permitir_comecar_a_aguia=permitir_comecar_a_aguia
     )
 
     article_text_raw = None
@@ -635,7 +1000,10 @@ for tentativa_auditoria in range(1, MAX_AUDIT_ATTEMPTS + 1):
     print(f"  Resumo  : {excerpt_final[:80]}...")
     print(f"  Palavras: {len(content_md_final.split())}")
 
-    audit_result = auditar_post(title_final, excerpt_final, slug_final, content_md_final)
+    audit_result = auditar_post(
+        title_final, excerpt_final, slug_final, content_md_final,
+        tema_principal=image_key, artigos_existentes=artigos_existentes
+    )
 
     print(f"\n{'─'*40}")
     print(f"RESULTADO DA AUDITORIA, ciclo {tentativa_auditoria}")
@@ -670,10 +1038,8 @@ if not article_text_final or not audit_result or not audit_result["aprovado"]:
     print("Erro interno: texto não aprovado chegou à fase de publicação. Abortando.")
     sys.exit(1)
 
-# ── CTA (opcional) ───────────────────────────────────────────────────────────────────
-if use_cta:
-    content_md_final = content_md_final.rstrip() + "\n" + EBOOK_CTA_FINAL
-    print("CTA final inserido no artigo.")
+# Sem bloco de venda no conteudo: o bloco antigo 'O Ponto de Partida
+# Está Aqui' foi removido e a oferta vive no template do artigo.
 
 reading_time = max(1, round(len(content_md_final.split()) / 200))
 
