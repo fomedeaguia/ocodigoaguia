@@ -7789,15 +7789,15 @@ Hoje você faz três coisas curtas e datadas. Escreve o destino do ciclo em uma 
   {
     id: "o-territorio-decide-a-altitude-do-voo",
     slug: "o-territorio-decide-a-altitude-do-voo",
-    title: "O Território Decide a Altitude do Voo",
-    excerpt: "Seu ambiente molda sua visão de futuro. Escolha o território certo para voar alto e gerir seu tempo com propósito.",
+    title: "Rotina da noite em ambiente errado: como trocar",
+    excerpt: "Você volta para o mesmo lugar, ouve as mesmas conversas e a rotina encolhe de novo. Como mudar seu território quando o ambiente errado decide por você.",
     date: "2026-11-27",
     readingTime: 11,
     category: "Mentalidade de Águia",
     coverImage: "https://images.unsplash.com/photo-1714424674988-9d728af58653?w=1200&q=85&fit=crop&auto=format",
     tags: ["tempo", "visão de futuro", "disciplina"],
     featured: false,
-    content: `A águia não perde tempo negociando com o vento. Ela o utiliza. Quando a corrente térmica sobe, ela abre as asas e sobe com ela, sem bater uma única vez, ganhando altitude com uma economia de energia que parece desafiar a física. Mas há um detalhe que a maioria ignora: a águia não encontra essas correntes em qualquer lugar. Ela sabe exatamente onde elas se formam. Ela conhece a topografia das montanhas, a incidência do sol nas encostas, o momento exato em que o ar quente começa a subir. A visão de futuro da águia não nasce apenas dos seus olhos aguçados; nasce do território que ela escolhe habitar. A gestão do tempo, para ela, não é uma planilha de tarefas, mas a leitura precisa do ambiente que a sustenta.
+    content: `Você chega do trabalho, senta no mesmo sofá, abre o mesmo grupo de mensagens e, em vinte minutos, o plano que parecia claro de manhã já parece exagero. Ninguém proibiu nada. O lugar, as conversas e o cansaço fizeram o trabalho em silêncio, como fazem toda noite.
 
 Nós, humanos, insistimos em tratar a gestão do tempo como uma habilidade isolada, uma técnica de produtividade a ser aplicada sobre qualquer cenário. Tentamos voar alto em territórios que não geram correntes ascendentes. Tentamos construir visão de futuro sentados em vales frios, cercados por névoa densa e ruído constante, achando que basta bater as asas com mais força. O resultado é exaustão. A sensação de que o tempo escorre pelos dedos não vem da falta de disciplina, mas da inadequação do ambiente. Você não consegue enxergar o horizonte se o seu território te obriga a olhar para os próprios pés o tempo todo. O problema não é a sua capacidade de voo; é a geografia onde você pousou.
 
@@ -7846,18 +7846,17 @@ Olhe ao seu redor agora. Sinta o ar que entra pela janela. Escute os sons que pr
 
 ---
 
-## O Ponto de Partida Está Aqui
+Passo de hoje, sem comprar nada: escolha um canto da casa e uma conversa da noite para trocar por trinta minutos de silêncio com o plano aberto no papel, celular em outro cômodo. Território novo começa pequeno, com hora marcada e porta fechada, não com discurso sobre mudar de vida inteira de uma vez.
 
-Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade, não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
-
----`,
+Para sustentar essa troca quando a vontade falhar, continue por [disciplina vence motivação e constância ganha todo dia](/blog/disciplina-supera-motivacao), porque ambiente certo sem execução vira só cenário bonito.
+`,
   },
 
   {
     id: "a-aguia-e-a-atencao-onde-nasce-o-seu-proposito",
     slug: "a-aguia-e-a-atencao-onde-nasce-o-seu-proposito",
-    title: "A Águia e a Atenção: Onde Nasce o Seu Propósito",
-    excerpt: "Propósito não é apenas um destino: é a direção que sua atenção constrói todos os dias.",
+    title: "Foco roubado de manhã: como acordar no comando",
+    excerpt: "A mão procura o celular antes de os olhos abrirem e o dia já tem dono. Como acordar no comando e recuperar o foco antes da tela decidir.",
     date: "2026-11-26",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -7976,8 +7975,8 @@ Hoje você faz três movimentos curtos. Escreve o alvo do dia, marca um bloco pa
   {
     id: "a-visao-que-nao-pousa-por-que-sonhar-alto-exige-voar-baixo",
     slug: "a-visao-que-nao-pousa-por-que-sonhar-alto-exige-voar-baixo",
-    title: "A Visão Que Não Pousa: Por Que Sonhar Alto Exige Voar Baixo",
-    excerpt: "Visão sem disciplina é alucinação. A águia ensina que o horizonte se conquista no detalhe diário, não no salto mágico.",
+    title: "Metas no domingo, rotina na segunda: como manter",
+    excerpt: "Domingo à noite as metas parecem claras, segunda de manhã a rotina atropela tudo. Como manter o plano quando a primeira tarefa comum aparece.",
     date: "2026-11-26",
     readingTime: 11,
     category: "Prosperidade",
@@ -8352,8 +8351,8 @@ Hoje, feche a tela por quinze minutos e abra a conta. Liste o que entrou, o que 
   {
     id: "querer-uma-vida-diferente-nao-basta-torne-se-quem-a-constroi",
     slug: "querer-uma-vida-diferente-nao-basta-torne-se-quem-a-constroi",
-    title: "Querer uma vida diferente não basta",
-    excerpt: "Transformar desejos vagos em objetivos concretos exige mudança de identidade, não mais força de vontade. A águia ensina que altitude se constrói.",
+    title: "Adiar a mudança: como sair do um dia eu mudo",
+    excerpt: "Um dia eu mudo acalma no domingo e cobra na segunda, com a mesma agenda de sempre. Como sair do adiar e começar a mudança em gesto concreto.",
     date: "2026-11-25",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -8486,8 +8485,8 @@ Marque a revisão de sete dias no calendário, com hora definida. Nela, confira 
   {
     id: "o-terreno-onde-voce-pousa-define-sua-altitude",
     slug: "o-terreno-onde-voce-pousa-define-sua-altitude",
-    title: "O Terreno Onde Você Pousa Define Sua Altitude",
-    excerpt: "Seu ambiente molda sua identidade mais que sua vontade. A águia não nidifica no chão; ela escolhe a rocha. E você, onde tem pousado?",
+    title: "Ambiente de reclamação: como proteger sua rotina",
+    excerpt: "Você chega em casa, abre o grupo de mensagens e o plano da manhã encolhe. Como proteger sua rotina quando o ambiente de reclamação puxa para baixo.",
     date: "2026-11-24",
     readingTime: 12,
     category: "Liberdade e Identidade",
@@ -8625,8 +8624,8 @@ Hoje, escolha um único pouso para corrigir antes de dormir: a primeira hora de 
   {
     id: "a-aguia-nao-olha-para-as-outras-aves",
     slug: "a-aguia-nao-olha-para-as-outras-aves",
-    title: "A Águia Não Olha para as Outras Aves",
-    excerpt: "Como o ambiente e as pessoas moldam suas decisões em silêncio, e por que comparar trajetórias afasta você do próprio propósito.",
+    title: "Comparação ao acordar: como voltar ao seu plano",
+    excerpt: "Antes de lembrar o próprio plano, você já viu a viagem e a conquista de outra pessoa. Como lidar com a comparação ao acordar e voltar ao seu dia.",
     date: "2026-11-23",
     readingTime: 12,
     category: "Filosofia",
@@ -8907,8 +8906,8 @@ Hoje, escreva o que você não vai repetir e a primeira ação das próximas vin
   {
     id: "a-liberdade-de-nao-voar-no-ritmo-dos-outros",
     slug: "a-liberdade-de-nao-voar-no-ritmo-dos-outros",
-    title: "A liberdade de não voar no ritmo dos outros",
-    excerpt: "Comparar a própria trajetória com a dos outros rouba altitude. A liberdade começa quando você assume o rumo das próprias asas.",
+    title: "Comparação no trabalho: como sair da corrida alheia",
+    excerpt: "A promoção do colega aparece na tela e a tarde comum vira prova de atraso. Como sair da comparação no trabalho e da corrida que você nunca aceitou.",
     date: "2026-11-21",
     readingTime: 13,
     category: "Filosofia",
@@ -9165,8 +9164,8 @@ A águia não controla o vento. Ela sobe, enxerga o território e escolhe onde m
   {
     id: "voce-nao-gerencia-o-tempo-voce-o-escolhe",
     slug: "voce-nao-gerencia-o-tempo-voce-o-escolhe",
-    title: "Você Não Gerencia o Tempo. Você o Escolhe.",
-    excerpt: "O tempo não é um recurso a ser administrado, mas uma escolha a ser assumida. Entenda como a liberdade de decidir seu amanhã muda tudo.",
+    title: "Agenda cumprida, vida vazia: como retomar o tempo",
+    excerpt: "Tudo cumprido, ninguém sem resposta, e mesmo assim a sensação de vida vazia. Como retomar o tempo quando a agenda cheia não tem escolha sua.",
     date: "2026-11-21",
     readingTime: 13,
     category: "Prosperidade",
@@ -9295,8 +9294,8 @@ A próxima escolha não precisa mudar a sua vida inteira de uma vez, nem resolve
   {
     id: "a-liberdade-que-ninguem-pode-aprovar-por-voce",
     slug: "a-liberdade-que-ninguem-pode-aprovar-por-voce",
-    title: "A liberdade que ninguém pode aprovar por você",
-    excerpt: "Depender da validação alheia é trocar o próprio rumo pela aprovação dos outros. A verdadeira liberdade começa quando a escolha volta para você.",
+    title: "Medo de desagradar: como sustentar sua decisão",
+    excerpt: "Você escreve a decisão no grupo da família, relê três vezes e apaga tudo. Como sustentar sua decisão quando o medo de desagradar encolhe o plano.",
     date: "2026-11-20",
     readingTime: 13,
     category: "Filosofia",
@@ -9596,8 +9595,8 @@ A águia não decola quando todos concordam. Ela decola quando decide, com altit
   {
     id: "consciencia-de-abundancia-proteja-a-mente-como-a-aguia",
     slug: "consciencia-de-abundancia-proteja-a-mente-como-a-aguia",
-    title: "Consciência de Abundância: Proteja a Mente Como a Águia",
-    excerpt: "A abundância não começa no dinheiro, mas na mente protegida. Aprenda a blindar sua atenção e enxergar possibilidades onde outros veem escassez.",
+    title: "Cabeça cheia de manhã: como recuperar o foco",
+    excerpt: "Café frio, três notícias ruins e uma discussão que nem era sua antes do caderno abrir. Como recuperar o foco de manhã e pensar com a própria cabeça.",
     date: "2026-11-20",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -9723,8 +9722,8 @@ Comece amanhã pela primeira fronteira, a dos quarenta minutos sem celular, e re
   {
     id: "a-aguia-que-voce-admira-e-a-pessoa-que-voce-ainda-nao-e",
     slug: "a-aguia-que-voce-admira-e-a-pessoa-que-voce-ainda-nao-e",
-    title: "A águia que você admira é a pessoa que você ainda não é",
-    excerpt: "O símbolo da águia revela uma pergunta incômoda: você quer outra vida ou está se tornando alguém capaz de vivê-la?",
+    title: "Motivação no domingo: como agir na segunda-feira",
+    excerpt: "Papel de parede novo no domingo, pessoa antiga no comando na segunda. Como transformar motivação em ação quando o despertador toca e a rotina volta.",
     date: "2026-11-19",
     readingTime: 13,
     category: "Autoconhecimento",
@@ -9849,8 +9848,8 @@ A águia que você admira é, no fundo, um retrato da pessoa que você ainda nã
   {
     id: "enquanto-voce-se-compara-a-aguia-ganha-altitude",
     slug: "enquanto-voce-se-compara-a-aguia-ganha-altitude",
-    title: "Enquanto Você se Compara, a Águia Ganha Altitude",
-    excerpt: "Comparar sua trajetória com a dos outros rouba seu foco. A águia ensina a enxergar de longe e construir algo maior.",
+    title: "Comparação antes de dormir: como fechar o celular",
+    excerpt: "Onze da noite, três minutos de tela e a sensação de ter ficado para trás. Como fechar o celular e encerrar a comparação antes de dormir.",
     date: "2026-11-19",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -9971,8 +9970,8 @@ A águia não ganhou altitude porque voou mais rápido que os outros pássaros. 
   {
     id: "a-coragem-de-ser-quem-voce-e",
     slug: "a-coragem-de-ser-quem-voce-e",
-    title: "A Coragem de Ser Quem Você É",
-    excerpt: "A verdadeira identidade nasce quando paramos de performar expectativas e enfrentamos o vazio de não saber quem somos.",
+    title: "Medo de ser você: como parar de performar na mesa",
+    excerpt: "Rindo na hora certa e concordando com o que já não faz sentido por dentro. Como parar de performar na mesa e lidar com o medo de ser você.",
     date: "2026-11-18",
     readingTime: 12,
     category: "Autoconhecimento",
@@ -10481,8 +10480,8 @@ A águia não pede licença ao ninho para descobrir o céu que sempre esteve aci
   {
     id: "consciencia-de-abundancia-coragem-para-enxergar-alem",
     slug: "consciencia-de-abundancia-coragem-para-enxergar-alem",
-    title: "Consciência de Abundância: Coragem Para Enxergar Além",
-    excerpt: "A abundância nasce quando a coragem de agir apesar do medo abre espaço para uma visão maior de vida.",
+    title: "Medo de oportunidade: como decidir sem travar",
+    excerpt: "A oportunidade cabe numa conversa, mas a mente lista tudo que pode dar errado. Como decidir sem travar quando o medo de oportunidade aperta o peito.",
     date: "2026-11-17",
     readingTime: 12,
     category: "Prosperidade",
@@ -10587,8 +10586,8 @@ O medo pode continuar como passageiro por um bom tempo, e tudo bem. O que ele n�
   {
     id: "disciplina-o-voo-silencioso-que-antecipa-o-futuro",
     slug: "disciplina-o-voo-silencioso-que-antecipa-o-futuro",
-    title: "Disciplina: o Voo Silencioso que Antecipa o Futuro",
-    excerpt: "A disciplina não é punição, é visão. Como a águia enxerga de longe, suas escolhas de hoje desenham o amanhã que você ainda não consegue ver.",
+    title: "Disciplina ao acordar: como vencer os dez minutos",
+    excerpt: "Casa dormindo, chão frio e o pensamento negociando mais dez minutos na cama. Como manter disciplina ao acordar quando ninguém está vendo nem aplaudindo.",
     date: "2026-11-17",
     readingTime: 13,
     category: "Visão e Propósito",
@@ -10834,8 +10833,8 @@ Hoje, escreva num papel o que você vai deixar de fazer nesta semana para proteg
   {
     id: "a-aguia-e-a-arte-de-guardar-a-propria-atencao",
     slug: "a-aguia-e-a-arte-de-guardar-a-propria-atencao",
-    title: "A Águia e a Arte de Guardar a Própria Atenção",
-    excerpt: "Descubra como a atenção é o recurso mais valioso da sua vida e aprenda, com a sabedoria da águia, a recuperar o foco e reconstruir o seu propósito.",
+    title: "Celular na cabeceira: como guardar sua atenção",
+    excerpt: "O despertador nem terminou e a mão já procura o celular na cabeceira. Como guardar sua atenção de manhã e não entregar o dia para todo mundo.",
     date: "2026-11-16",
     readingTime: 12,
     category: "Mentalidade de Águia",
@@ -10956,8 +10955,8 @@ A vida que você quer construir não começa com uma grande virada anunciada par
   {
     id: "aguia-e-coragem-quando-o-voo-exige-mais-que-asas",
     slug: "aguia-e-coragem-quando-o-voo-exige-mais-que-asas",
-    title: "Águia e Coragem: Quando o Voo Exige Mais que Asas",
-    excerpt: "Uma reflexão sobre como o arquétipo da águia nos ensina que a coragem não é a ausência de medo, mas a decisão de agir com ele presente.",
+    title: "Medo de conversa difícil: como enviar a mensagem",
+    excerpt: "Três linhas escritas, duas palavras apagadas e o dedo travado sobre o botão. Como enviar a mensagem quando o medo de conversa difícil esfria o café.",
     date: "2026-11-15",
     readingTime: 12,
     category: "Autoconhecimento",
@@ -11094,8 +11093,8 @@ Asas importam, mas voo exige mais que asas quando o vento aperta de verdade. Exi
   {
     id: "a-coragem-de-mudar-de-nivel-antes-que-a-vida-exija",
     slug: "a-coragem-de-mudar-de-nivel-antes-que-a-vida-exija",
-    title: "A coragem de mudar de nível antes que a vida exija",
-    excerpt: "A transformação pessoal começa quando você age apesar do medo, e não quando ele desaparece.",
+    title: "Medo de mudar de nível: como agir antes da crise",
+    excerpt: "Nada desabou, ninguém exigiu, mas você já não cabe na vida que construiu. Como agir com medo de mudar de nível antes que a crise decida por você.",
     date: "2026-11-15",
     readingTime: 12,
     category: "Liderança",
@@ -11104,7 +11103,7 @@ Asas importam, mas voo exige mais que asas quando o vento aperta de verdade. Exi
     featured: false,
     content: `## O medo não é o sinal de parada
 
-Existe um instante silencioso em que você percebe que já não cabe na vida que construiu. Nada desabou. Ninguém exigiu que você mudasse. Ainda assim, algo dentro de você sabe que o próximo passo não pode ser adiado. Esse saber incomoda porque vem acompanhado de medo. E o medo, quase sempre, é interpretado como um aviso para recuar. Mas ele também pode ser o som de uma fronteira sendo cruzada.
+Você está no mesmo emprego, na mesma mesa, respondendo as mesmas mensagens, e percebe no meio de uma tarde comum que aquela vida ficou pequena. Nada quebrou. Ninguém mandou você mudar. Mesmo assim, o incômodo volta toda semana, e adiar começou a custar mais caro que agir.
 
 A mudança de nível não começa quando a segurança chega. Começa quando a consciência de que ficar onde está se torna mais dolorosa do que a incerteza de avançar. Você pode passar anos tentando eliminar o medo antes de agir, como se a coragem fosse um estado de tranquilidade absoluta. Não é. A coragem madura nasce no corpo tenso, na dúvida presente, na noite mal dormida. Ela não é a ausência do receio. É a decisão de não entregar a direção da sua vida a ele.
 
@@ -11182,14 +11181,19 @@ O que você não pode fazer é continuar esperando. A vida não vai mandar um co
 
 Existe um momento em que a coragem deixa de ser uma ideia e se torna uma necessidade. Você pode fingir que não vê. Pode se distrair por mais alguns meses. Pode continuar chamando de prudência aquilo que é medo. Mas a verdade não desaparece. Ela espera, paciente, até que você tenha coragem de olhar. E quando olhar, vai perceber que o único caminho para o próximo nível passa por uma decisão que só você pode tomar.
 
-A águia não espera o céu ficar seguro. Ela abre as asas e responde ao vento. Você também tem um vento chamando. Não é um vento que garante sucesso, mas um vento que exige movimento. A mudança de nível começa quando você para de negociar com o medo e começa a agir apesar dele. Não amanhã. Não quando tudo estiver pronto. Agora. Porque a vida que você quer não cabe na versão de você que continua esperando.`,
+A águia não espera o céu ficar seguro. Ela abre as asas e responde ao vento. Você também tem um vento chamando. Não é um vento que garante sucesso, mas um vento que exige movimento. A mudança de nível começa quando você para de negociar com o medo e começa a agir apesar dele. Não amanhã. Não quando tudo estiver pronto. Agora. Porque a vida que você quer não cabe na versão de você que continua esperando.
+
+Passo de hoje, sem comprar nada: escreva no papel a conversa, o curso ou a decisão que você vem adiando, marque data e hora nas próximas 48 horas e avise uma pessoa de confiança. Medo com data marcada vira tarefa. Medo sem data vira moradia, e é nela que a vida antiga continua cobrando aluguel todo mês.
+
+Para transformar esse passo em prática diária, siga por [disciplina vence motivação e constância ganha todo dia](/blog/disciplina-supera-motivacao), sem esperar a crise empurrar você.
+`,
   },
 
   {
     id: "pare-de-consumir-comece-a-mirar-a-visao-da-aguia",
     slug: "pare-de-consumir-comece-a-mirar-a-visao-da-aguia",
-    title: "Pare de consumir, comece a mirar: a visão da águia",
-    excerpt: "A informação em excesso turva a visão. A águia ensina a reduzir o ruído, escolher um único alvo e transformar desejos vagos em objetivos concretos.",
+    title: "Excesso de informação: como parar de só consumir",
+    excerpt: "Três vídeos salvos, podcast no dobro da velocidade e a agenda de amanhã igual. Como parar de só consumir quando o excesso de informação pesa na cabeça.",
     date: "2026-11-15",
     readingTime: 12,
     category: "Visão e Propósito",
@@ -11464,8 +11468,8 @@ Então feche este texto e faça a parte que ninguém pode fazer por você. Escre
   {
     id: "a-aguia-nao-olha-tudo-ela-escolhe-onde-olhar",
     slug: "a-aguia-nao-olha-tudo-ela-escolhe-onde-olhar",
-    title: "A águia não olha tudo: ela escolhe onde olhar",
-    excerpt: "A atenção é o recurso mais raro da sua vida. Liderar significa parar de reagir e começar a escolher, com consciência, onde pousar os olhos.",
+    title: "Celular no café: como escolher onde olhar cedo",
+    excerpt: "O café nem passou e o dedo já desliza pela tela sem perceber. Como escolher onde olhar cedo e não perder a manhã para crise e opinião alheia.",
     date: "2026-11-14",
     readingTime: 12,
     category: "Coragem e Ação",
@@ -11606,8 +11610,8 @@ A águia não espera o vento perfeito para abrir as asas, ela ajusta a direção
   {
     id: "disciplina-o-voo-que-cada-escolha-define",
     slug: "disciplina-o-voo-que-cada-escolha-define",
-    title: "Disciplina: O Voo que Cada Escolha Define",
-    excerpt: "RESUMO: Disciplina não é prisão, mas a asa que cada escolha constrói. Veja como pequenas decisões, vistas pela águia, guiam sua transformação.",
+    title: "Disciplina na soneca: como levantar sem negociar",
+    excerpt: "Cinco e quarenta, mão no botão de soneca e roupa de treino dobrada na cadeira. Como levantar sem negociar e começar o dia com disciplina de verdade.",
     date: "2026-11-14",
     readingTime: 12,
     category: "Prosperidade",
@@ -12180,8 +12184,8 @@ No fim do dia, releia as três linhas e marque onde a escolha respeitou o crité
   {
     id: "a-aguia-nao-negoceia-com-o-vento-a-escolha-que-quebra-a-casca",
     slug: "a-aguia-nao-negoceia-com-o-vento-a-escolha-que-quebra-a-casca",
-    title: "A águia não negoceia com o vento",
-    excerpt: "A renovação verdadeira exige abandonar versões antigas. Cada escolha é um voo: aproxima ou afasta da vida que você merece viver.",
+    title: "Acordar negociando: como parar de adiar o dia",
+    excerpt: "Só mais dez minutos, só hoje, amanhã eu começo direito. Como parar de adiar o dia quando acordar negociando virou o primeiro hábito da manhã.",
     date: "2026-11-10",
     readingTime: 13,
     category: "Transformação",
@@ -12306,8 +12310,8 @@ Repita por sete dias e revise o padrão, não o humor de uma manhã isolada. Aju
   {
     id: "coragem-de-voar-como-a-atencao-se-torna-uma-arma-do-aguia",
     slug: "coragem-de-voar-como-a-atencao-se-torna-uma-arma-do-aguia",
-    title: "Coragem de Voar: Como a Atenção se Torna uma Arma do Águia",
-    excerpt: "Quando o medo bloqueia nossa visão, a coragem de agir como uma águia transforma a atenção em poder.",
+    title: "Celular no trabalho: como voltar à tarefa importante",
+    excerpt: "Cinco minutos de tarefa, três aberturas do celular sem nenhuma emergência. Como voltar à tarefa importante e recuperar o foco no trabalho de verdade.",
     date: "2026-11-10",
     readingTime: 13,
     category: "Prosperidade",
@@ -12572,8 +12576,8 @@ A águia interior não desperta em um evento grandioso. Ela desperta cada vez qu
   {
     id: "disciplina-o-pilar-inabalavel-da-transformacao",
     slug: "disciplina-o-pilar-inabalavel-da-transformacao",
-    title: "Disciplina: O Pilar Inabalável da Transformação",
-    excerpt: "Descubra como a disciplina, aliada ao ambiente certo, molda decisões e liberta a mentalidade de águia para uma transformação duradoura.",
+    title: "Disciplina na segunda: como organizar ambiente e foco",
+    excerpt: "Segunda, cinco e meia, plano de treinar e organizar a semana. Às nove, mesa tomada e celular sem parar. Como organizar ambiente e foco com disciplina.",
     date: "2026-11-09",
     readingTime: 13,
     category: "Prosperidade",
@@ -12836,8 +12840,8 @@ Então responda com sinceridade, olhando para a sua semana real e não para a su
   {
     id: "a-aguia-e-a-identidade-do-desejo-a-construcao-do-proposito",
     slug: "a-aguia-e-a-identidade-do-desejo-a-construcao-do-proposito",
-    title: "A Águia e a Identidade: Do Desejo à Construção do Propósito",
-    excerpt: "Entenda como a identidade de águia transforma desejo vago em propósito concreto.",
+    title: "Desejo vago, rotina igual: como sair do atraso",
+    excerpt: "Frases de liberdade salvas no celular e o mesmo horário, a mesma desculpa de manhã. Como sair do atraso quando o desejo é grande e a rotina não muda.",
     date: "2026-11-08",
     readingTime: 13,
     category: "Prosperidade",
@@ -13073,8 +13077,8 @@ No fim, silêncio é uma decisão de governo pessoal. Você não controla tudo o
   {
     id: "o-ninho-que-te-impede-de-voar-ambiente-e-renovacao",
     slug: "o-ninho-que-te-impede-de-voar-ambiente-e-renovacao",
-    title: "Como mudar de ambiente quando sua rotina te prende no mesmo lugar",
-    excerpt: "Nem sempre falta força. Às vezes, o lugar, as pessoas e os hábitos ao redor empurram você de volta para a mesma vida. Esta história mostra como reconhecer o ninho que prende e começar a renovação com decisão prática.",
+    title: "Rotina que te prende: como mudar de ambiente",
+    excerpt: "Chave no mesmo canto, televisão ligada e o roteiro que você prometeu abandonar. Como mudar de ambiente quando a rotina que te prende repete a mesma noite.",
     date: "2026-11-07",
     readingTime: 12,
     category: "Transformação",
@@ -13290,8 +13294,8 @@ Para hoje, escolha uma única frente e escreva o que fica fora dela nesta semana
   {
     id: "a-aguia-e-o-caos-da-informacao-redescobrindo-o-proposito",
     slug: "a-aguia-e-o-caos-da-informacao-redescobrindo-o-proposito",
-    title: "Como parar de consumir informação e começar a agir",
-    excerpt: "Você salva vídeos, lê artigos e ouve conselhos o dia inteiro, mas nada muda na prática. Veja os sete erros que mantêm você preso no consumo e como trocar informação por ação concreta.",
+    title: "Consumo de conteúdo e foco: como começar a agir",
+    excerpt: "Vídeos, textos e opiniões o dia inteiro, e no fim você não sabe o que fez com tudo. Como recuperar o foco e começar a agir com o que já sabe.",
     date: "2026-11-06",
     readingTime: 11,
     category: "Mentalidade de Águia",
@@ -13965,8 +13969,8 @@ A vida, então, deixa de ser sobre esperar o medo passar para começar a viver. 
   {
     id: "a-altura-do-voo-exige-o-desapego-do-ninho",
     slug: "a-altura-do-voo-exige-o-desapego-do-ninho",
-    title: "Como sair da zona de conforto sem se sabotar",
-    excerpt: "Sair da zona de conforto falha menos por falta de coragem e mais por erros repetidos de método. Conheça os cinco erros que sabotam a mudança e o passo prático para corrigir cada um.",
+    title: "Autossabotagem no treino: como sair do sofá hoje",
+    excerpt: "Tênis ao lado da porta, celular na mão e só mais um vídeo antes de sair. Como vencer a autossabotagem no treino e sair do sofá ainda hoje.",
     date: "2026-11-03",
     readingTime: 12,
     category: "Visão e Propósito",
