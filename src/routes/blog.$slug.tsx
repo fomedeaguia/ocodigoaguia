@@ -128,7 +128,7 @@ function OfferBlock({ category, variant }: { category?: string; variant: "meio" 
         </ul>
         <Link
           to="/"
-          className="mt-6 inline-block rounded-full bg-gold px-8 py-3 text-sm font-semibold text-background hover:opacity-90 transition"
+          className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-full bg-gold px-8 py-3.5 text-base font-bold text-background no-underline hover:opacity-90 transition"
         >
           Quero o Código Águia por R$ 29,90
         </Link>
@@ -152,7 +152,7 @@ function OfferBlock({ category, variant }: { category?: string; variant: "meio" 
       </p>
       <Link
         to="/"
-        className="mt-6 inline-block rounded-full bg-gold px-8 py-3 text-sm font-semibold text-background hover:opacity-90 transition"
+        className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-full bg-gold px-8 py-3.5 text-base font-bold text-background no-underline hover:opacity-90 transition"
       >
         Quero o Código Águia por R$ 29,90
       </Link>
