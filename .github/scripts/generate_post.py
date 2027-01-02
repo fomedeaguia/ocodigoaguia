@@ -275,11 +275,19 @@ def auditar_post(title, excerpt, slug, content_md):
     if re.search(r'Mentalidade de Água|\bA Água\b|\bda Água\b', title + " " + content_md):
         erros.append("QUALIDADE: 'Água' no lugar de 'Águia' em contexto de marca, corrigir para Águia")
 
-    if re.search(r'^### ', content_md, re.MULTILINE):
-        erros.append("SEO: uso de H3 (###) não permitido neste blog; use somente H2 (##)")
+    # Segmentação pedida pelo Fome em 01/jan/2027: texto nunca solto,
+    # subtítulo a cada 150 a 250 palavras e FAQ com pergunta como subtítulo.
+    h3_count = len(re.findall(r'^### .+', content_md, re.MULTILINE))
+    if h3_count < 4:
+        erros.append(f"SEGMENTAÇÃO: poucas subseções H3 ({h3_count}; mínimo 4, incluindo as perguntas frequentes como subtítulo)")
 
     if re.search(r'^#### ', content_md, re.MULTILINE):
-        erros.append("SEO: uso de H4 (####) não permitido; use somente H2 (##)")
+        erros.append("SEO: uso de H4 (####) não permitido; use somente H2 (##) e H3 (###)")
+
+    chunks = re.split(r'\n#{2,3} ', content_md)
+    long_chunks = [c for c in chunks if len(c.split()) > 250]
+    if long_chunks:
+        erros.append(f"SEGMENTAÇÃO: {len(long_chunks)} trecho(s) com mais de 250 palavras sem subtítulo, insira subtítulo descritivo a cada 150 a 250 palavras")
 
     keyword_lower = title.lower()
     first_paragraph = " ".join(content_md.split("\n")[:8]).lower()
@@ -315,9 +323,13 @@ def auditar_post(title, excerpt, slug, content_md):
         erros.append("QUALIDADE: nenhuma seção com subtítulo H2 encontrada")
 
     paragraphs = [p.strip() for p in re.split(r'\n{2,}', content_md) if p.strip() and not p.strip().startswith('#')]
-    long_paragraphs = [p[:80] for p in paragraphs if len(p.split()) > 200]
+    text_paragraphs = [p for p in paragraphs if not re.match(r'(\d+\.|[-*])\s', p)]
+    long_paragraphs = [p[:80] for p in text_paragraphs if len(p.split()) > 110]
     if long_paragraphs:
-        erros.append(f"QUALIDADE: {len(long_paragraphs)} parágrafo(s) com mais de 200 palavras, quebre em blocos menores")
+        erros.append(f"SEGMENTAÇÃO: {len(long_paragraphs)} parágrafo(s) com mais de 110 palavras, parágrafos curtos de 2 a 4 frases")
+    many_sentences = [p[:80] for p in text_paragraphs if len(re.split(r'(?<=[.!?])\s+', p)) > 4]
+    if many_sentences:
+        erros.append(f"SEGMENTAÇÃO: {len(many_sentences)} parágrafo(s) com mais de 4 frases, quebre em parágrafos curtos")
 
     sentences = re.split(r'(?<=[.!?])\s+', content_md)
     sentence_texts = [s.strip().lower()[:80] for s in sentences if len(s.strip()) > 40]
@@ -416,9 +428,11 @@ Os artigos podem explorar: **visão, altitude mental, foco, disciplina, coragem,
 
 ## 2. ESTRUTURA NARRATIVA
 
-Construa o artigo com progressão lógica:
+Construa o artigo com progressão lógica, no desenho aprovado pelo Fome em 01/jan/2027:
 
-**GANCHO → PROBLEMA → IDENTIFICAÇÃO → METÁFORA DA ÁGUIA → APROFUNDAMENTO → NOVA PERSPECTIVA → APLICAÇÃO NA VIDA → TRANSFORMAÇÃO → CONCLUSÃO.**
+**ABERTURA CURTA → PROBLEMA → VIRADA → SISTEMA → PRÁTICA → AMBIENTE → RESULTADO → PERGUNTAS FREQUENTES → CONCLUSÃO.**
+
+A abertura é curta, duas ou três linhas de impacto, sem bloco solto. Cada etapa ganha subtítulo próprio e o leitor sabe onde está só de bater o olho.
 
 ---
 
@@ -426,10 +440,10 @@ Construa o artigo com progressão lógica:
 
 - Mínimo de **2.000 palavras** de corpo (ideal: entre 2.200 e 2.600). Artigo abaixo de 2.000 palavras é reprovado automaticamente e regenerado
 - Mínimo de **7 seções principais** com títulos usando `##`, nesta ordem: abertura com cena concreta do cotidiano, o problema por trás do tema, aprofundamento com a metáfora da águia, exemplo prático detalhado, passo a passo aplicável numerado, erros comuns, perguntas frequentes com respostas curtas e conclusão com próximo passo
-- **NUNCA use `###`, `####` ou qualquer heading abaixo de `##`**
-- Listas numeradas e com hífen são permitidas no passo a passo, nos erros comuns e nas perguntas frequentes. O resto em parágrafos corridos
+- **Segmentação obrigatória, texto nunca solto:** subtítulo descritivo `##` ou `###` a cada 150 a 250 palavras no máximo, o leitor bate o olho e sabe onde está. Seções principais com `##`, subseções com `###` onde o tema pede, mínimo de 4 subseções `###`. Nunca `####`
+- **Parágrafos curtos de 2 a 4 frases**, muitas vezes 1 ou 2 frases de impacto, no máximo 110 palavras cada, separados por linha em branco. Nenhum bloco de texto solto longo. Regra e passo a passo em lista numerada
+- Passo a passo em lista numerada, erros comuns em lista com marcadores ou subseções curtas, perguntas frequentes com **cada pergunta como subtítulo `###`** e resposta em parágrafo curto
 - **ZERO H1 no corpo**, o título já é o H1; o corpo começa direto com `##`
-- Parágrafos com no máximo 150 palavras cada
 - **PROIBIDO travessão em qualquer parte do texto, título e resumo.** Use vírgula, ponto ou dois pontos no lugar
 - Exemplos práticos sempre hipotéticos e apresentados como exemplo, nunca como depoimento, aluno ou resultado real
 - Nunca prometa resultado, renda ou prazo de transformação
