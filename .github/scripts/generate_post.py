@@ -268,7 +268,9 @@ def auditar_post(title, excerpt, slug, content_md):
         erros.append("QUALIDADE: travessão proibido pelo Fome, reescrever com vírgula, ponto ou dois pontos")
 
     lower_content = content_md.lower()
-    for secao in ["passo a passo", "erros comuns", "perguntas frequentes"]:
+    # FAQ não é obrigatória (decisão do Fome em 01/jan/2027): entra só
+    # quando o tema tem pergunta real de busca ou objeção.
+    for secao in ["passo a passo", "erros comuns"]:
         if secao not in lower_content:
             erros.append(f"ESTRUTURA: seção obrigatória ausente, {secao}")
 
@@ -279,7 +281,7 @@ def auditar_post(title, excerpt, slug, content_md):
     # subtítulo a cada 150 a 250 palavras e FAQ com pergunta como subtítulo.
     h3_count = len(re.findall(r'^### .+', content_md, re.MULTILINE))
     if h3_count < 4:
-        erros.append(f"SEGMENTAÇÃO: poucas subseções H3 ({h3_count}; mínimo 4, incluindo as perguntas frequentes como subtítulo)")
+        erros.append(f"SEGMENTAÇÃO: poucas subseções H3 ({h3_count}; mínimo 4 subseções descritivas)")
 
     if re.search(r'^#### ', content_md, re.MULTILINE):
         erros.append("SEO: uso de H4 (####) não permitido; use somente H2 (##) e H3 (###)")
@@ -430,7 +432,7 @@ Os artigos podem explorar: **visão, altitude mental, foco, disciplina, coragem,
 
 Construa o artigo com progressão lógica, no desenho aprovado pelo Fome em 01/jan/2027:
 
-**ABERTURA CURTA → PROBLEMA → VIRADA → SISTEMA → PRÁTICA → AMBIENTE → RESULTADO → PERGUNTAS FREQUENTES → CONCLUSÃO.**
+**ABERTURA CURTA → PROBLEMA → VIRADA → SISTEMA → PRÁTICA → AMBIENTE → RESULTADO → CONCLUSÃO**, com perguntas frequentes só quando o tema pede.
 
 A abertura é curta, duas ou três linhas de impacto, sem bloco solto. Cada etapa ganha subtítulo próprio e o leitor sabe onde está só de bater o olho.
 
@@ -439,10 +441,11 @@ A abertura é curta, duas ou três linhas de impacto, sem bloco solto. Cada etap
 ## 3. REGRAS OBRIGATÓRIAS DE FORMATAÇÃO
 
 - Mínimo de **2.000 palavras** de corpo (ideal: entre 2.200 e 2.600). Artigo abaixo de 2.000 palavras é reprovado automaticamente e regenerado
-- Mínimo de **7 seções principais** com títulos usando `##`, nesta ordem: abertura com cena concreta do cotidiano, o problema por trás do tema, aprofundamento com a metáfora da águia, exemplo prático detalhado, passo a passo aplicável numerado, erros comuns, perguntas frequentes com respostas curtas e conclusão com próximo passo
+- Mínimo de **7 seções principais** com títulos usando `##`, nesta ordem: abertura com cena concreta do cotidiano, o problema por trás do tema, aprofundamento com a metáfora da águia, exemplo prático detalhado, passo a passo aplicável numerado, erros comuns e conclusão com próximo passo
 - **Segmentação obrigatória, texto nunca solto:** subtítulo descritivo `##` ou `###` a cada 150 a 250 palavras no máximo, o leitor bate o olho e sabe onde está. Seções principais com `##`, subseções com `###` onde o tema pede, mínimo de 4 subseções `###`. Nunca `####`
 - **Parágrafos curtos de 2 a 4 frases**, muitas vezes 1 ou 2 frases de impacto, no máximo 110 palavras cada, separados por linha em branco. Nenhum bloco de texto solto longo. Regra e passo a passo em lista numerada
-- Passo a passo em lista numerada, erros comuns em lista com marcadores ou subseções curtas, perguntas frequentes com **cada pergunta como subtítulo `###`** e resposta em parágrafo curto
+- Passo a passo em lista numerada, erros comuns em lista com marcadores ou subseções curtas
+- **Perguntas frequentes só quando o tema pede:** se houver pergunta real de busca ou objeção daquele tema, inclua 3 a 5 perguntas específicas do artigo, cada uma como subtítulo `###` com resposta curta, nunca pergunta genérica repetida. Sem FAQ, feche com erros comuns, plano de hoje ou resumo do caminho
 - **ZERO H1 no corpo**, o título já é o H1; o corpo começa direto com `##`
 - **PROIBIDO travessão em qualquer parte do texto, título e resumo.** Use vírgula, ponto ou dois pontos no lugar
 - Exemplos práticos sempre hipotéticos e apresentados como exemplo, nunca como depoimento, aluno ou resultado real
