@@ -34,7 +34,7 @@ export const Route = createFileRoute("/blog/$slug")({
     return { post };
   },
   head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Artigo não encontrado — O Código Águia" }] };
+    if (!loaderData) return { meta: [{ title: "Artigo não encontrado | O Código Águia" }] };
     const { post } = loaderData;
     const canonicalUrl = postUrl(post.slug);
     const image = ogImage(post.coverImage);
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const organization = ORGANIZATION;
     return {
       meta: [
-        { title: `${post.title} — Blog O Código Águia` },
+        { title: `${post.title} | Blog O Código Águia` },
         { name: "description", content: post.excerpt },
         { name: "author", content: SITE_NAME },
         { property: "og:title", content: post.title },
@@ -103,12 +103,74 @@ export const Route = createFileRoute("/blog/$slug")({
   component: BlogPostPage,
 });
 
+function OfferBlock({ category, variant }: { category?: string; variant: "meio" | "final" }) {
+  const tema = category ? category.toLowerCase() : "disciplina e execução";
+  if (variant === "meio") {
+    return (
+      <aside className="not-prose my-12 rounded-2xl border border-gold/40 bg-card/60 p-8">
+        <p className="text-xs uppercase tracking-[0.35em] text-gold">O Código Águia</p>
+        <h2 className="mt-3 font-display text-2xl md:text-3xl text-foreground">
+          Ler sobre {tema} não muda o seu dia. Aplicar, sim.
+        </h2>
+        <p className="mt-3 text-muted-foreground">
+          Se você sabe o que precisa fazer, mas negocia consigo na hora de executar, o
+          problema não é falta de informação. É falta de método para o dia comum. O
+          Código Águia organiza isso em 153 páginas, em 12 capítulos sobre mente,
+          disciplina e riqueza no digital, com checklist do dia e plano se-então para
+          decidir antes do impulso.
+        </p>
+        <ul className="mt-5 space-y-2 text-sm text-foreground">
+          <li>153 páginas, leitura direta e aplicável</li>
+          <li>Checklist do dia para executar sem depender de motivação</li>
+          <li>Plano se-então para os dias em que a vontade falta</li>
+          <li>R$ 29,90, pagamento único no Pix, cartão ou boleto</li>
+          <li>Garantia de 7 dias</li>
+        </ul>
+        <Link
+          to="/"
+          className="mt-6 inline-block rounded-full bg-gold px-8 py-3 text-sm font-semibold text-background hover:opacity-90 transition"
+        >
+          Quero o Código Águia por R$ 29,90
+        </Link>
+      </aside>
+    );
+  }
+  return (
+    <div className="mt-16 rounded-2xl border border-gold/40 bg-card/60 p-8 text-center">
+      <p className="text-xs uppercase tracking-[0.35em] text-gold">O Código Águia</p>
+      <h2 className="mt-3 font-display text-3xl text-foreground">
+        Você já entendeu o tema. Agora precisa de um método para viver isso.
+      </h2>
+      <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+        Este artigo tratou de {tema}. O Código Águia aprofunda o caminho completo em
+        153 páginas e 12 capítulos, mente, disciplina e riqueza no digital, com
+        checklist do dia e plano se-então para transformar leitura em execução diária.
+        Sem promessa milagrosa: método, ordem e constância.
+      </p>
+      <p className="mt-4 text-foreground font-semibold">
+        R$ 29,90, pagamento único no Pix, cartão ou boleto. Garantia de 7 dias.
+      </p>
+      <Link
+        to="/"
+        className="mt-6 inline-block rounded-full bg-gold px-8 py-3 text-sm font-semibold text-background hover:opacity-90 transition"
+      >
+        Quero o Código Águia por R$ 29,90
+      </Link>
+      <p className="mt-4 text-xs text-muted-foreground">
+        Se não fizer sentido para você, a garantia de 7 dias cobre a decisão.
+      </p>
+    </div>
+  );
+}
+
 function BlogPostPage() {
   const { post } = Route.useLoaderData(); const related = getRelatedPosts(post, 4);
   const paragraphs = cleanArticleContent(post.content).split(/\n\s*\n/);
   const splitAt = Math.max(2, Math.floor(paragraphs.length / 3));
+  const offerAt = Math.max(splitAt + 1, Math.floor((paragraphs.length * 3) / 5));
   const firstPart = paragraphs.slice(0, splitAt).join("\n\n");
-  const restPart = paragraphs.slice(splitAt).join("\n\n");
+  const middlePart = paragraphs.slice(splitAt, offerAt).join("\n\n");
+  const restPart = paragraphs.slice(offerAt).join("\n\n");
   const contextual = related.slice(0, 3);
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -166,23 +228,11 @@ function BlogPostPage() {
               </ul>
             </aside>
           )}
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>{middlePart}</ReactMarkdown>
+          <OfferBlock category={post.category} variant="meio" />
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{restPart}</ReactMarkdown>
         </article>
-        <div className="mt-16 rounded-2xl border border-gold/40 bg-card/60 p-8 text-center">
-          <p className="text-xs uppercase tracking-[0.35em] text-gold">O Código Águia</p>
-          <h2 className="mt-3 font-display text-3xl text-foreground">
-            Pronto para aplicar isso na sua vida?
-          </h2>
-          <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-            O e-book completo com o método de mentalidade, disciplina e riqueza na era digital.
-          </p>
-          <Link
-            to="/"
-            className="mt-6 inline-block rounded-full bg-gold px-8 py-3 text-sm font-semibold text-background hover:opacity-90 transition"
-          >
-            Quero o Código Águia — R$ 29,90
-          </Link>
-        </div>
+        <OfferBlock category={post.category} variant="final" />
         {related.length > 0 && (
           <section className="mt-16" aria-label="Artigos relacionados">
             <h2 className="font-display text-3xl text-foreground">Artigos relacionados</h2>

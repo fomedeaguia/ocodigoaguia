@@ -25,8 +25,8 @@ BLOG_TS_PATH = "src/data/blog.ts"
 SITEMAP_PATH = "public/sitemap.xml"
 BASE_URL = "https://ocodigoaguia.com.br"
 
-MAX_GENERATION_ATTEMPTS = 15   # Loop 1 — falha na geração da API
-MAX_AUDIT_ATTEMPTS      = 15   # Loop 2 — reprovação na auditoria
+MAX_GENERATION_ATTEMPTS = 15   # Loop 1, falha na geração da API
+MAX_AUDIT_ATTEMPTS      = 15   # Loop 2, reprovação na auditoria
 
 # openrouter/free rotaciona automaticamente entre todos os modelos gratuitos
 # disponiveis no momento da chamada. IDs com :free confirmados em set/2026.
@@ -58,7 +58,7 @@ EBOOK_CTA_FINAL = """
 
 ## O Ponto de Partida Está Aqui
 
-Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade — não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
+Tudo que você leu é apenas o começo. **O Código Águia** aprofunda cada um desses princípios com clareza, exemplos reais e um roteiro prático para quem quer mudar de nível de verdade, não amanhã, mas agora. Se a águia está dentro de você, está na hora de libertá-la. [Acesse O Código Águia e comece hoje](https://ocodigoaguia.com.br).
 
 ---"""
 
@@ -113,7 +113,7 @@ def buscar_imagem_unsplash(image_key):
                     img_url = img_url + "?w=1200&q=85&fit=crop&auto=format"
                 photographer = data.get("user", {}).get("name", "Unsplash")
                 photo_id = data.get("id", "")
-                print(f"Unsplash OK [{query}]: {photographer} — {photo_id}")
+                print(f"Unsplash OK [{query}]: {photographer}, {photo_id}")
                 return img_url
         except Exception as e:
             print(f"Unsplash falhou [{query}]: {e}")
@@ -162,25 +162,25 @@ TEMAS_NOITE = [
 ]
 
 ANGULOS = [
-    "Águia como proteção da mente — mostrar como proteger atenção, pensamentos e objetivos contra influências externas.",
-    "Águia como visão de longo prazo — mostrar como decisões presentes constroem ou destroem o futuro.",
-    "Águia como liberdade — explorar a relação entre autonomia, responsabilidade e capacidade de escolher.",
-    "Águia contra o imediatismo — contrastar visão de longo prazo com a necessidade constante de recompensas rápidas.",
-    "Águia e disciplina — mostrar que visão sem ação não produz transformação.",
-    "Águia e silêncio — explorar como afastar-se temporariamente do ruído pode aumentar clareza.",
-    "Águia e ambiente — mostrar como aquilo que cerca uma pessoa influencia sua mentalidade e suas decisões.",
-    "Águia e identidade — explorar a diferença entre querer uma vida diferente e tornar-se alguém capaz de construí-la.",
-    "Águia e aprovação — mostrar como depender da validação externa impede decisões autênticas.",
-    "Águia e coragem — explorar o momento em que uma pessoa precisa agir apesar do medo.",
-    "Águia e objetivos — mostrar como liberdade sem direção pode se transformar em dispersão.",
-    "Águia e recomeço — explorar quando abandonar uma versão antiga de si é necessário para avançar.",
-    "Águia e adversidade — mostrar como dificuldades podem mudar a perspectiva e fortalecer decisões.",
-    "Águia e atenção — explorar a atenção como um dos recursos mais valiosos da vida.",
-    "Águia e escolhas — mostrar que cada escolha aproxima ou distancia da vida que se deseja construir.",
-    "Águia e tempo — explorar a diferença entre viver reagindo ao presente e construir pensando no futuro.",
-    "Águia e comparação — mostrar como comparar constantemente a própria trajetória com a dos outros destrói foco.",
-    "Águia e excesso de informação — explorar como consumir informação demais produz confusão em vez de conhecimento.",
-    "Águia e crescimento — mostrar que crescimento exige desconforto, mudança de comportamento e expansão de perspectiva.",
+    "Águia como proteção da mente, mostrar como proteger atenção, pensamentos e objetivos contra influências externas.",
+    "Águia como visão de longo prazo, mostrar como decisões presentes constroem ou destroem o futuro.",
+    "Águia como liberdade, explorar a relação entre autonomia, responsabilidade e capacidade de escolher.",
+    "Águia contra o imediatismo, contrastar visão de longo prazo com a necessidade constante de recompensas rápidas.",
+    "Águia e disciplina, mostrar que visão sem ação não produz transformação.",
+    "Águia e silêncio, explorar como afastar-se temporariamente do ruído pode aumentar clareza.",
+    "Águia e ambiente, mostrar como aquilo que cerca uma pessoa influencia sua mentalidade e suas decisões.",
+    "Águia e identidade, explorar a diferença entre querer uma vida diferente e tornar-se alguém capaz de construí-la.",
+    "Águia e aprovação, mostrar como depender da validação externa impede decisões autênticas.",
+    "Águia e coragem, explorar o momento em que uma pessoa precisa agir apesar do medo.",
+    "Águia e objetivos, mostrar como liberdade sem direção pode se transformar em dispersão.",
+    "Águia e recomeço, explorar quando abandonar uma versão antiga de si é necessário para avançar.",
+    "Águia e adversidade, mostrar como dificuldades podem mudar a perspectiva e fortalecer decisões.",
+    "Águia e atenção, explorar a atenção como um dos recursos mais valiosos da vida.",
+    "Águia e escolhas, mostrar que cada escolha aproxima ou distancia da vida que se deseja construir.",
+    "Águia e tempo, explorar a diferença entre viver reagindo ao presente e construir pensando no futuro.",
+    "Águia e comparação, mostrar como comparar constantemente a própria trajetória com a dos outros destrói foco.",
+    "Águia e excesso de informação, explorar como consumir informação demais produz confusão em vez de conhecimento.",
+    "Águia e crescimento, mostrar que crescimento exige desconforto, mudança de comportamento e expansão de perspectiva.",
 ]
 
 if hour < 12:
@@ -231,7 +231,7 @@ tags_map = {
 }
 tags = tags_map.get(image_key, ["mentalidade de águia", "transformação", "desenvolvimento pessoal"])
 
-use_cta = random.random() < 0.5
+use_cta = False  # venda fica no template do artigo, bloco no meio e bloco final
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -261,11 +261,19 @@ def auditar_post(title, excerpt, slug, content_md):
         erros.append(f"SEO: o corpo do artigo não deve conter H1 (encontrado {h1_count}); o título é o H1")
 
     h2_count = len(re.findall(r'^## .+', content_md, re.MULTILINE))
-    if h2_count < 4:
-        erros.append(f"SEO: poucos subtítulos H2 ({h2_count}; mínimo 4)")
+    if h2_count < 7:
+        erros.append(f"SEO: poucos subtítulos H2 ({h2_count}; mínimo 7)")
+
+    if "—" in (title + excerpt + content_md) or "–" in (title + excerpt + content_md):
+        erros.append("QUALIDADE: travessão proibido pelo Fome, reescrever com vírgula, ponto ou dois pontos")
+
+    lower_content = content_md.lower()
+    for secao in ["passo a passo", "erros comuns", "perguntas frequentes"]:
+        if secao not in lower_content:
+            erros.append(f"ESTRUTURA: seção obrigatória ausente, {secao}")
 
     if re.search(r'Mentalidade de Água|\bA Água\b|\bda Água\b', title + " " + content_md):
-        erros.append("QUALIDADE: 'Água' no lugar de 'Águia' em contexto de marca — corrigir para Águia")
+        erros.append("QUALIDADE: 'Água' no lugar de 'Águia' em contexto de marca, corrigir para Águia")
 
     if re.search(r'^### ', content_md, re.MULTILINE):
         erros.append("SEO: uso de H3 (###) não permitido neste blog; use somente H2 (##)")
@@ -279,8 +287,8 @@ def auditar_post(title, excerpt, slug, content_md):
         avisos.append("SEO: tema principal não detectado nos primeiros parágrafos")
 
     word_count = len(content_md.split())
-    if word_count < 1000:
-        erros.append(f"QUALIDADE: artigo muito curto ({word_count} palavras; mínimo 1.300)")
+    if word_count < 2000:
+        erros.append(f"QUALIDADE: artigo muito curto ({word_count} palavras; mínimo 2.000)")
 
     if re.search(r'\[INSERIR\]|\[TODO\]|\[texto aqui\]|\[PLACEHOLDER\]', content_md, re.IGNORECASE):
         erros.append("QUALIDADE: texto contém placeholders não substituídos")
@@ -300,7 +308,7 @@ def auditar_post(title, excerpt, slug, content_md):
     ]
     for pat in leak_patterns:
         if re.search(pat, content_md, re.IGNORECASE):
-            erros.append(f"QUALIDADE: vazamento de prompt no artigo ('{pat}') — reescrever sem meta texto")
+            erros.append(f"QUALIDADE: vazamento de prompt no artigo ('{pat}'), reescrever sem meta texto")
             break
 
     if not re.search(r'^## ', content_md, re.MULTILINE):
@@ -309,7 +317,7 @@ def auditar_post(title, excerpt, slug, content_md):
     paragraphs = [p.strip() for p in re.split(r'\n{2,}', content_md) if p.strip() and not p.strip().startswith('#')]
     long_paragraphs = [p[:80] for p in paragraphs if len(p.split()) > 200]
     if long_paragraphs:
-        erros.append(f"QUALIDADE: {len(long_paragraphs)} parágrafo(s) com mais de 200 palavras — quebre em blocos menores")
+        erros.append(f"QUALIDADE: {len(long_paragraphs)} parágrafo(s) com mais de 200 palavras, quebre em blocos menores")
 
     sentences = re.split(r'(?<=[.!?])\s+', content_md)
     sentence_texts = [s.strip().lower()[:80] for s in sentences if len(s.strip()) > 40]
@@ -322,12 +330,10 @@ def auditar_post(title, excerpt, slug, content_md):
     ]
     for pat in cta_patterns:
         if re.search(pat, content_md, re.IGNORECASE):
-            erros.append(f"QUALIDADE: CTA comercial no corpo do artigo ('{pat}') — não permitido")
+            erros.append(f"QUALIDADE: CTA comercial no corpo do artigo ('{pat}'), não permitido")
             break
 
     bullet_count = len(re.findall(r'^[\*\-] .+', content_md, re.MULTILINE))
-    if bullet_count > 0:
-        erros.append(f"FORMATAÇÃO: uso de bullet points ({bullet_count} encontrados) — não permitido neste blog")
 
     empty_heading = re.search(r'^## .+\n+(## |\Z)', content_md, re.MULTILINE)
     if empty_heading:
@@ -342,7 +348,7 @@ def auditar_post(title, excerpt, slug, content_md):
                 break
 
     if re.search(r'\*\*\*|___', content_md):
-        avisos.append("FORMATAÇÃO: uso de negrito+itálico combinado (***) — prefira apenas **negrito**")
+        avisos.append("FORMATAÇÃO: uso de negrito+itálico combinado (***), prefira apenas **negrito**")
 
     aprovado = len(erros) == 0
     score = max(0, 100 - len(erros) * 12 - len(avisos) * 3)
@@ -368,7 +374,7 @@ def montar_prompt(tema_desc, angulo, sensacao, tentativa_auditoria=1, erros_ante
         correcoes_bloco = f"""
 ---
 
-## ATENÇÃO — CORREÇÕES OBRIGATÓRIAS (tentativa {tentativa_auditoria}/15)
+## ATENÇÃO. CORREÇÕES OBRIGATÓRIAS (tentativa {tentativa_auditoria}/15)
 
 O texto anterior foi REPROVADO na auditoria automática pelos seguintes motivos:
 
@@ -380,7 +386,7 @@ Não repita os erros anteriores. Reescreva o artigo do zero com essas correçõe
 ---
 """
 
-    return f"""# Prompt Mestre — Gerador de Artigos | O Código Águia
+    return f"""# Prompt Mestre. Gerador de Artigos | O Código Águia
 
 Você é um **redator especializado em desenvolvimento pessoal, mentalidade, comportamento, disciplina, liberdade, propósito e transformação pessoal**, escrevendo EXCLUSIVAMENTE em português do Brasil.
 
@@ -398,7 +404,7 @@ SENSAÇÃO QUE O LEITOR DEVE SENTIR AO TERMINAR: "{sensacao}"
 
 ---
 
-## 1. CONCEITO CENTRAL — A MENTALIDADE DE ÁGUIA
+## 1. CONCEITO CENTRAL. A MENTALIDADE DE ÁGUIA
 
 A **Mentalidade de Águia** é o conceito central de todo o projeto.
 
@@ -418,12 +424,15 @@ Construa o artigo com progressão lógica:
 
 ## 3. REGRAS OBRIGATÓRIAS DE FORMATAÇÃO
 
-- Mínimo de **1.300 palavras** (ideal: 1.400+)
-- Mínimo de **4 seções principais** com títulos usando `##`
+- Mínimo de **2.000 palavras** de corpo (ideal: entre 2.200 e 2.600). Artigo abaixo de 2.000 palavras é reprovado automaticamente e regenerado
+- Mínimo de **7 seções principais** com títulos usando `##`, nesta ordem: abertura com cena concreta do cotidiano, o problema por trás do tema, aprofundamento com a metáfora da águia, exemplo prático detalhado, passo a passo aplicável numerado, erros comuns, perguntas frequentes com respostas curtas e conclusão com próximo passo
 - **NUNCA use `###`, `####` ou qualquer heading abaixo de `##`**
-- **ZERO bullet points** — use parágrafos corridos
-- **ZERO H1 no corpo** — o título já é o H1; o corpo começa direto com `##`
+- Listas numeradas e com hífen são permitidas no passo a passo, nos erros comuns e nas perguntas frequentes. O resto em parágrafos corridos
+- **ZERO H1 no corpo**, o título já é o H1; o corpo começa direto com `##`
 - Parágrafos com no máximo 150 palavras cada
+- **PROIBIDO travessão em qualquer parte do texto, título e resumo.** Use vírgula, ponto ou dois pontos no lugar
+- Exemplos práticos sempre hipotéticos e apresentados como exemplo, nunca como depoimento, aluno ou resultado real
+- Nunca prometa resultado, renda ou prazo de transformação
 - Uso estratégico de **negrito**
 - Introdução forte no início
 - Conclusão memorável no final
@@ -479,7 +488,7 @@ def chamar_api(prompt_text, tentativa_geracao):
         "model": model,
         "messages": [{"role": "user", "content": prompt_text}],
         "temperature": 0.8,
-        "max_tokens": 6000
+        "max_tokens": 9000
     }).encode()
 
     req = urllib.request.Request(
@@ -537,7 +546,7 @@ def parsear_artigo(article_text):
                 title = line.strip()[3:].strip()
                 break
     if not title:
-        title = f"A Mentalidade de Águia — {today}"
+        title = f"A Mentalidade de Águia, {today}"
 
     if not excerpt:
         for line in content_lines:
@@ -609,7 +618,7 @@ for tentativa_auditoria in range(1, MAX_AUDIT_ATTEMPTS + 1):
     audit_result = auditar_post(title_final, excerpt_final, slug_final, content_md_final)
 
     print(f"\n{'─'*40}")
-    print(f"RESULTADO DA AUDITORIA — ciclo {tentativa_auditoria}")
+    print(f"RESULTADO DA AUDITORIA, ciclo {tentativa_auditoria}")
     print(f"  Score   : {audit_result['score']}/100")
     print(f"  Palavras: {audit_result['palavras']}")
     print(f"  H2      : {audit_result['h2_count']}")
@@ -649,7 +658,7 @@ if use_cta:
 reading_time = max(1, round(len(content_md_final.split()) / 200))
 
 print(f"\n{'='*60}")
-print(f"POST APROVADO — Publicando...")
+print(f"POST APROVADO. Publicando...")
 print(f"  Título  : {title_final}")
 print(f"  Slug    : {slug_final}")
 print(f"  Leitura : {reading_time} min")
