@@ -81,29 +81,53 @@ STOPWORDS_TITULO = {
 # Tema novo destes assuntos esta pausado ate os pilares praticos existirem.
 TEMAS_PAUSADOS = {"visao", "atencao", "liberdade", "ambiente", "silencio"}
 
-# Dor pratica pesquisavel: pelo menos 6 de cada 10 artigos novos.
+# Dor pratica pesquisavel, focado na dor sempre, ordem do Fome em
+# 02/jan/2027: pelo menos 6 de cada 10 artigos novos de dor pratica,
+# mirando 10 de 10 enquanto houver tema livre no banco de temas de dor.
+# Tema novo fora desta lista nao entra na selecao do gerador.
 TEMAS_PRATICOS = {
-    "procrastinacao", "habito", "constancia", "rotina", "celular",
-    "sono", "divida", "organizacao",
+    "procrastinacao", "constancia", "habito", "rotina_manha",
+    "rotina_noite", "rotina", "celular", "sono", "divida",
+    "foco_trabalho", "foco_estudos", "treino", "preguica",
+    "autossabotagem", "comparacao", "organizacao", "recomeco",
+    "limites", "solidao", "ansiedade", "renda_digital",
 }
 
 ALIASES_TEMA = {
     "foco_celular": "celular",
     "organizacao_dia": "organizacao",
-    "aguia_liberdade": "liberdade",
+    "organizacao_semana": "organizacao",
     "divida_dinheiro": "divida",
+    "aguia_liberdade": "liberdade",
 }
 
 # Ordem importa: tema especifico e pratico antes de tema generico.
 # Termos normalizados, sem acento, casados como palavra ou frase inteira.
 PALAVRAS_TEMA = {
-    "celular": ["celular", "notificacao", "notificacoes", "redes sociais"],
+    # Dor especifica primeiro: tema pratico novo antes de tema generico
+    # e antes de tema pausado vizinho. Solidao e silencio produtivo nao
+    # caem no cluster antigo de silencio pausado, e comparacao nas redes
+    # nao vira tema celular so por citar redes sociais.
+    "comparacao": ["comparacao", "comparar", "comparando", "vida dos outros", "sucesso dos outros"],
+    "autossabotagem": ["autossabotagem", "auto sabotagem", "se sabotar", "sabotar a si"],
+    "preguica": ["preguica", "preguicoso", "falta de vontade", "sem vontade", "sem animo"],
+    "ansiedade": ["ansiedade", "ansioso", "mente acelerada", "preocupacao constante", "inquietacao"],
+    "limites": ["dizer nao", "aprender a dizer nao", "agradar todo mundo", "agradar os outros", "limites pessoais"],
+    "solidao": ["solidao", "silencio produtivo", "ficar sozinho", "tempo sozinho", "sozinho"],
+    "renda_digital": ["renda no digital", "renda extra online", "renda extra", "dinheiro online", "trabalhar online", "habilidade digital", "vender online", "negocio online"],
+    "treino": ["treino", "treinar", "academia", "musculacao", "exercicio fisico"],
+    "foco_estudos": ["foco nos estudos", "estudar", "estudos", "estudo", "prova", "concurso"],
+    "foco_trabalho": ["foco no trabalho", "concentracao no trabalho", "produtividade no trabalho", "trabalho profundo"],
+    "celular": ["celular", "notificacao", "notificacoes", "redes sociais", "vicio em celular", "tela do celular"],
     "procrastinacao": ["procrastinacao", "procrastinar", "adiando", "adiar", "deixar para depois"],
-    "divida": ["divida", "dividas", "endividado", "endividada", "cartao de credito", "contas atrasadas"],
-    "sono": ["sono", "dormir", "acordar", "insonia", "despertador"],
-    "organizacao": ["organizacao do dia", "organizar o dia", "organizar seu dia", "planejar o dia", "agenda do dia", "lista de tarefas", "organizacao pessoal", "organizar a rotina"],
+    "divida": ["divida", "dividas", "endividado", "endividada", "cartao de credito", "contas atrasadas", "organizacao financeira", "financas pessoais", "orcamento pessoal", "controlar gastos", "gastar menos"],
+    "rotina_manha": ["rotina da manha", "rotina matinal", "manha produtiva"],
+    "rotina_noite": ["rotina da noite", "rotina noturna", "antes de dormir"],
+    "sono": ["sono", "dormir", "acordar cedo", "acordar", "insonia", "despertador", "dormir cedo"],
+    "organizacao": ["organizacao do dia", "organizar o dia", "organizar seu dia", "planejar o dia", "agenda do dia", "lista de tarefas", "organizacao pessoal", "organizar a rotina", "organizacao da semana", "organizar a semana", "planejamento semanal", "organizar a vida"],
     "habito": ["habito", "habitos"],
     "constancia": ["constancia", "consistencia", "consistente"],
+    "recomeco": ["recomeco", "comecar do zero", "recomecar", "voltar a comecar"],
     "rotina": ["rotina"],
     "visao": ["visao", "visao de longo prazo", "enxergar longe"],
     "atencao": ["atencao"],
@@ -122,7 +146,7 @@ PALAVRAS_TEMA = {
     "objetivos": ["objetivo", "objetivos", "metas", "meta"],
     "prosperidade": ["prosperidade", "abundancia"],
     "lideranca": ["lideranca"],
-    "renovacao": ["renovacao", "recomeco"],
+    "renovacao": ["renovacao"],
     "aprovacao": ["aprovacao social", "aprovacao"],
     "fracasso": ["fracasso"],
 }
@@ -488,6 +512,21 @@ UNSPLASH_QUERIES = {
     "sono":             ["sleep night calm bedroom", "alarm clock morning light", "restful sleep dark"],
     "divida":           ["bills calculator desk", "budget planning notebook", "credit card debt stress"],
     "organizacao_dia":  ["planner agenda organized desk", "daily task list notebook", "calendar planning morning"],
+    "rotina_manha":     ["morning routine sunrise notebook", "man waking up early light"],
+    "rotina_noite":     ["night routine journal lamp", "evening planning notebook calm"],
+    "celular":          ["phone notifications distraction", "person putting phone away"],
+    "foco_trabalho":    ["focused work desk laptop", "deep work office concentration"],
+    "foco_estudos":     ["studying desk books focus", "student notebook concentration"],
+    "treino":           ["gym training discipline man", "early morning workout"],
+    "preguica":         ["tired man couch morning", "man starting task desk"],
+    "autossabotagem":   ["man thinking window decision", "person hesitating crossroads"],
+    "comparacao":       ["man looking phone social media", "person comparing phone night"],
+    "organizacao":      ["weekly planner organized desk", "calendar planning week"],
+    "recomeco":         ["new beginning sunrise road", "man starting over dawn"],
+    "limites":          ["man saying no boundary", "person closing door calm"],
+    "solidao":          ["man alone quiet morning coffee", "solitude window light"],
+    "ansiedade":        ["man stressed desk breathing", "calm breathing morning light"],
+    "renda_digital":    ["man working laptop home skill", "online work notebook focus"],
 }
 DEFAULT_UNSPLASH_QUERIES = ["eagle sky freedom", "eagle soaring", "mountain eagle sunrise"]
 
@@ -534,47 +573,128 @@ def buscar_imagem_unsplash(image_key):
 # ──────────────────────────────────────────────────────────────────────────────
 
 # Nova regra de 02/jan/2027: tema novo de visao, atencao, liberdade,
-# ambiente e silencio pausado ate os pilares praticos existirem. Cada
-# periodo tem 7 temas de dor pratica em 10, e a selecao abaixo forca dor
-# pratica quando a janela dos 9 recentes ainda nao sustenta 6 em 10.
-TEMAS_MANHA = [
-    ("organizacao_dia", "como organizar o dia em 10 minutos sem lista infinita"),
-    ("rotina",          "rotina da manhã simples para começar o dia sem correria"),
-    ("habito",          "como criar um hábito pequeno e manter nos dias ruins"),
-    ("procrastinacao",  "como parar de procrastinar mesmo sabendo o que fazer"),
-    ("foco_celular",    "como focar no trabalho sem pegar o celular toda hora"),
-    ("sono",            "como acordar no horário sem depender de 5 alarmes"),
-    ("constancia",      "como manter constância quando a motivação some"),
-    ("disciplina",      "disciplina prática para cumprir o que você prometeu"),
-    ("objetivos",       "transformar desejo vago em meta com prazo e próximo passo"),
-    ("tempo",           "como usar melhor o tempo sem agenda lotada"),
-]
+# ambiente e silencio pausado ate os pilares praticos existirem.
+# Banco de temas de dor incluido por ordem do Fome em 02/jan/2027:
+# incluir novos temas no gerador e focar sempre na dor. Cada tema traz
+# as buscas provaveis em portugues que o homem digita no Google, para o
+# titulo nascer da busca, e descricoes de dor dentro do territorio do
+# produto, mente, disciplina e riqueza no digital, sem promessa de
+# resultado, dinheiro, cura ou diagnostico. Ansiedade aqui e so
+# comportamento e rotina do dia a dia, sem diagnostico nem tratamento.
+# Renda no digital e habilidade, constancia e execucao com pe no chao,
+# sem promessa de ganho. Tema do banco que ja estiver saturado no blog
+# continua no banco, mas a trava de 15 ou mais artigos segura a selecao
+# ate fazer sentido. Selecao mira 10 de 10 de dor pratica enquanto
+# houver tema livre, com piso de 6 de cada 10 na auditoria.
+BANCO_TEMAS_DOR = {
+    "procrastinacao": {
+        "buscas": ["como parar de procrastinar", "por que eu procrastino tanto", "como parar de deixar tudo para depois", "procrastinacao como vencer"],
+        "descricoes": ["como parar de procrastinar mesmo sabendo o que fazer", "por que você adia a tarefa importante e faz o resto", "deixar para amanhã: o custo de adiar de novo"],
+    },
+    "constancia": {
+        "buscas": ["como ter constancia", "como ser constante", "como manter constancia sem motivacao", "constancia como desenvolver"],
+        "descricoes": ["como manter constância quando a motivação some", "constância depois de falhar um dia, como voltar sem zerar", "constância silenciosa: pouco todo dia vence muito uma vez"],
+    },
+    "habito": {
+        "buscas": ["como criar um habito", "como manter um habito", "quanto tempo para criar um habito", "como mudar habitos ruins"],
+        "descricoes": ["como criar um hábito pequeno e manter nos dias ruins", "hábito que dura: gatilho, ação mínima e recompensa simples", "como não quebrar o hábito no fim de semana"],
+    },
+    "rotina_manha": {
+        "buscas": ["rotina da manha produtiva", "como montar rotina da manha", "o que fazer ao acordar", "rotina matinal simples"],
+        "descricoes": ["rotina da manhã simples para começar o dia sem correria", "primeira hora do dia sem celular: o que fazer ao acordar"],
+    },
+    "rotina_noite": {
+        "buscas": ["rotina da noite produtiva", "o que fazer antes de dormir", "como montar rotina noturna", "como fechar o dia bem"],
+        "descricoes": ["rotina da noite para fechar o dia e preparar amanhã", "antes de dormir: revisar o dia e deixar amanhã pronto em 10 minutos"],
+    },
+    "celular": {
+        "buscas": ["como largar o celular", "como parar de mexer no celular", "vicio em celular como sair", "como diminuir tempo de tela", "celular roubando meu foco"],
+        "descricoes": ["como focar sem pegar o celular toda hora", "celular e notificações quebrando seu foco no meio do dia", "redes sociais roubando a noite: como recuperar o tempo de tela"],
+    },
+    "sono": {
+        "buscas": ["como acordar cedo", "como dormir melhor", "como acordar no horario", "insonia o que fazer para dormir", "como ter sono de qualidade"],
+        "descricoes": ["como acordar no horário sem depender de 5 alarmes", "como dormir melhor sem tela até a hora de deitar", "acordar cansado todo dia: o que ajustar na rotina do sono"],
+    },
+    "divida": {
+        "buscas": ["como sair da divida", "como sair do endividamento", "como organizar as financas", "como controlar gastos", "salario acaba antes do mes o que fazer"],
+        "descricoes": ["como sair da dívida do cartão sem ganhar mais por enquanto", "dívida tirando o sono: por onde começar a pagar", "como organizar o dinheiro do mês com pouco salário, sem promessa de renda"],
+    },
+    "foco_trabalho": {
+        "buscas": ["como ter foco no trabalho", "como se concentrar no trabalho", "como ser mais produtivo no trabalho", "falta de foco no trabalho o que fazer"],
+        "descricoes": ["como manter foco no trabalho com interrupção toda hora", "blocos de trabalho profundo em dia comum de escritório e casa"],
+    },
+    "foco_estudos": {
+        "buscas": ["como ter foco nos estudos", "como estudar sem distracao", "como manter constancia nos estudos", "como estudar todo dia"],
+        "descricoes": ["como estudar sem pegar o celular a cada 10 minutos", "constância nos estudos para quem trabalha o dia todo"],
+    },
+    "treino": {
+        "buscas": ["como manter disciplina no treino", "como nao faltar na academia", "como criar constancia no treino", "falta de vontade de treinar o que fazer"],
+        "descricoes": ["como manter disciplina no treino nos dias sem vontade", "faltar na academia toda semana: sistema para voltar sem culpa"],
+    },
+    "preguica": {
+        "buscas": ["como vencer a preguica", "falta de vontade de fazer as coisas", "sem animo para nada o que fazer", "como sair da preguica"],
+        "descricoes": ["preguiça e falta de vontade: começar pelo passo de 2 minutos", "sem ânimo para começar: o que fazer antes da vontade aparecer"],
+    },
+    "autossabotagem": {
+        "buscas": ["o que e autossabotagem", "como parar de se sabotar", "por que eu me saboto", "autossabotagem como vencer"],
+        "descricoes": ["autossabotagem: quando você estraga o que estava dando certo", "como parar de se sabotar na véspera do resultado"],
+    },
+    "comparacao": {
+        "buscas": ["como parar de se comparar", "comparacao nas redes sociais", "por que me comparo com os outros", "como parar de olhar a vida dos outros"],
+        "descricoes": ["comparação nas redes sociais roubando seu dia: como sair do ciclo", "todo mundo avançando menos você: o que a comparação esconde"],
+    },
+    "organizacao": {
+        "buscas": ["como organizar o dia", "como organizar a semana", "como organizar a vida", "como planejar o dia", "como fazer lista de tarefas que funciona"],
+        "descricoes": ["como organizar o dia em 10 minutos sem lista infinita", "como organizar a semana no domingo em 30 minutos", "como reorganizar o dia quando tudo sai do plano"],
+    },
+    "recomeco": {
+        "buscas": ["como comecar do zero", "como recomecar a vida", "como voltar a comecar depois de parar", "recomeco por onde comecar"],
+        "descricoes": ["começar do zero depois dos 30: primeiro passo prático, sem romantizar", "recomeço prático: voltar a treinar, estudar e organizar o dinheiro um de cada vez"],
+    },
+    "limites": {
+        "buscas": ["como aprender a dizer nao", "como dizer nao sem culpa", "como parar de agradar todo mundo", "como colocar limites nas pessoas"],
+        "descricoes": ["como dizer não sem culpa e sem brigar com todo mundo", "agradar todo mundo e ficar sem tempo para você: limites na prática"],
+    },
+    "solidao": {
+        "buscas": ["como lidar com a solidao", "solidao o que fazer", "como aproveitar ficar sozinho", "silencio produtivo como usar"],
+        "descricoes": ["solidão e silêncio produtivo: usar o tempo sozinho para construir, sem repetir o discurso antigo", "ficar sozinho sem se isolar: rotina de quem está construindo em silêncio"],
+    },
+    "ansiedade": {
+        "buscas": ["ansiedade no dia a dia o que fazer", "mente acelerada como acalmar", "como diminuir a preocupacao constante", "inquietacao e falta de foco"],
+        "descricoes": ["mente acelerada no dia a dia: rotina e comportamento para baixar o ruído, sem diagnóstico", "preocupação constante roubando o foco: o que organizar primeiro"],
+    },
+    "renda_digital": {
+        "buscas": ["como comecar a renda extra online", "habilidade digital para comecar do zero", "como trabalhar online com constancia", "renda no digital por onde comecar"],
+        "descricoes": ["renda no digital com pé no chão: habilidade, constância e execução, sem promessa de ganho", "começar uma habilidade digital do zero e manter 1 hora por dia"],
+    },
+}
 
-TEMAS_TARDE = [
-    ("procrastinacao",  "por que você adia a tarefa importante e faz o resto"),
-    ("foco_celular",    "celular e notificações quebrando seu foco no meio do dia"),
-    ("constancia",      "constância depois de falhar um dia, como voltar sem zerar"),
-    ("rotina",          "rotina de trabalho com blocos de foco e pausas reais"),
-    ("habito",          "hábito que dura: ambiente, gatilho e recompensa simples"),
-    ("organizacao_dia", "como reorganizar o dia quando tudo sai do plano"),
-    ("divida",          "como sair da dívida do cartão sem ganhar mais por enquanto"),
-    ("decisoes",        "tomada de decisão com clareza e prazo para decidir"),
-    ("coragem",         "coragem para agir apesar do medo, em passo pequeno"),
-    ("disciplina",      "disciplina quando a motivação desaparece no meio da semana"),
-]
 
-TEMAS_NOITE = [
-    ("sono",            "como dormir melhor sem tela até a hora de deitar"),
-    ("divida",          "dívida tirando o sono: por onde começar a pagar"),
-    ("rotina",          "rotina da noite para fechar o dia e preparar amanhã"),
-    ("habito",          "como não quebrar o hábito no fim de semana"),
-    ("procrastinacao",  "deixar para amanhã: o custo de adiar de novo"),
-    ("organizacao_dia", "planejar amanhã em 5 minutos antes de dormir"),
-    ("constancia",      "constância silenciosa: pouco todo dia vence muito uma vez"),
-    ("identidade",      "tornar-se alguém capaz de sustentar uma nova realidade"),
-    ("transformacao",   "transformação pessoal com mudança de comportamento diária"),
-    ("decisoes",        "escolhas de hoje que cobram preço amanhã"),
-]
+def _pool_do_banco(chaves):
+    pool = []
+    for chave in chaves:
+        for descricao in BANCO_TEMAS_DOR[chave]["descricoes"]:
+            pool.append((chave, descricao))
+    return pool
+
+
+# Pools por periodo so com dor pratica do banco: mirando 10 de 10
+# enquanto houver tema livre, piso de 6 de cada 10 na auditoria.
+TEMAS_MANHA = _pool_do_banco([
+    "organizacao", "rotina_manha", "habito", "procrastinacao",
+    "celular", "sono", "constancia", "preguica", "foco_trabalho",
+    "treino",
+])
+TEMAS_TARDE = _pool_do_banco([
+    "procrastinacao", "celular", "constancia", "foco_trabalho",
+    "foco_estudos", "organizacao", "divida", "autossabotagem",
+    "comparacao", "renda_digital",
+])
+TEMAS_NOITE = _pool_do_banco([
+    "sono", "divida", "rotina_noite", "habito", "procrastinacao",
+    "organizacao", "constancia", "recomeco", "limites", "solidao",
+    "ansiedade",
+])
 
 # Angulos de dor pratica e busca, sem exigir aguia no titulo. A metafora
 # da aguia pode aparecer no corpo quando ajuda, nunca como molde.
@@ -616,7 +736,8 @@ else:
     sensacao = "Amanhã eu começo diferente, com plano concreto."
 
 # Selecao ja respeita a trava: fora tema pausado, fora tema com 15 ou
-# mais artigos, e dor pratica forcada enquanto a cota de 6 em 10 pede.
+# mais artigos. Pool so tem dor pratica do banco, mirando 10 de 10
+# enquanto houver tema livre, com piso de 6 de cada 10 na auditoria.
 artigos_existentes = ler_artigos_existentes(_blog_ts)
 contagem_temas = {}
 for _artigo in artigos_existentes:
@@ -635,16 +756,7 @@ pool_filtrado = [
     and (not precisa_pratico or tema_canonico(chave) in TEMAS_PRATICOS)
 ]
 if not pool_filtrado:
-    _fallback_pratico = [
-        ("procrastinacao", "como parar de procrastinar mesmo sabendo o que fazer"),
-        ("habito", "como criar um hábito pequeno e manter nos dias ruins"),
-        ("constancia", "como manter constância quando a motivação some"),
-        ("rotina", "rotina simples para organizar o dia sem correria"),
-        ("foco_celular", "como focar sem pegar o celular toda hora"),
-        ("sono", "como dormir melhor e acordar no horário"),
-        ("divida", "como começar a sair da dívida com pouco dinheiro"),
-        ("organizacao_dia", "como organizar o dia em 10 minutos"),
-    ]
+    _fallback_pratico = _pool_do_banco(list(BANCO_TEMAS_DOR.keys()))
     # Fallback tambem passa pela trava: tema pausado ou saturado nao
     # entra nem como reserva. Sem tema livre, nao publica naquele dia.
     pool_filtrado = sorted(
@@ -654,7 +766,7 @@ if not pool_filtrado:
             and contagem_temas.get(tema_canonico(item[0]), 0) < 15
         ],
         key=lambda item: contagem_temas.get(tema_canonico(item[0]), 0),
-    )[:3]
+    )[:10]
     if not pool_filtrado:
         print("ANTI REPETIÇÃO: nenhum tema livre sem saturação. Abortando sem publicar.")
         sys.exit(1)
@@ -715,6 +827,21 @@ tags_map = {
     "sono":             ["sono", "rotina", "energia"],
     "divida":           ["dívida", "dinheiro", "organização financeira"],
     "organizacao_dia":  ["organização do dia", "rotina", "planejamento"],
+    "rotina_manha":     ["rotina da manhã", "hábito", "acordar cedo"],
+    "rotina_noite":     ["rotina da noite", "sono", "planejamento"],
+    "celular":          ["celular", "foco", "redes sociais"],
+    "foco_trabalho":    ["foco no trabalho", "produtividade", "execução"],
+    "foco_estudos":     ["foco nos estudos", "constância", "aprendizado"],
+    "treino":           ["treino", "disciplina", "constância"],
+    "preguica":         ["preguiça", "falta de vontade", "execução"],
+    "autossabotagem":   ["autossabotagem", "comportamento", "execução"],
+    "comparacao":       ["comparação", "redes sociais", "foco"],
+    "organizacao":      ["organização do dia", "organização da semana", "planejamento"],
+    "recomeco":         ["recomeço", "começar do zero", "constância"],
+    "limites":          ["dizer não", "limites", "tempo"],
+    "solidao":          ["solidão", "silêncio produtivo", "foco"],
+    "ansiedade":        ["ansiedade no dia a dia", "rotina", "foco"],
+    "renda_digital":    ["renda no digital", "habilidade", "constância"],
     "objetivos":        ["objetivos", "metas", "planejamento"],
 }
 tags = tags_map.get(image_key, ["disciplina", "hábito", "execução"])
@@ -910,7 +1037,7 @@ def auditar_post(title, excerpt, slug, content_md, tema_principal=None,
 # PROMPT MESTRE
 # ──────────────────────────────────────────────────────────────────────────────
 
-def montar_prompt(tema_desc, angulo, sensacao, tentativa_auditoria=1,
+def montar_prompt(tema_desc, angulo, sensacao, tema_chave=None, tentativa_auditoria=1,
                   erros_anteriores=None, formato_artigo=None, forma_titulo=None,
                   permitir_aguia_titulo=False, permitir_comecar_a_aguia=False):
     correcoes_bloco = ""
@@ -953,6 +1080,8 @@ e o enfoque, não só palavras soltas.
             "e no máximo 1 começando com A Águia."
         )
 
+    _banco = BANCO_TEMAS_DOR.get(tema_canonico(tema_chave or ""), {})
+    buscas_texto = ", ".join(f'"{b}"' for b in _banco.get("buscas", [])) or "busca de dor pratica do tema"
     formato_texto = formato_artigo or (
         "história e sistema: cena concreta, problema, virada, sistema "
         "explicado, exemplo prático, plano de hoje e conclusão"
@@ -963,13 +1092,15 @@ e o enfoque, não só palavras soltas.
 
 Você é um **redator especializado em comportamento, hábitos, disciplina prática e execução**, escrevendo EXCLUSIVAMENTE em português do Brasil.
 
-Sua missão é produzir artigos de **dor prática pesquisável**, que respondem o que a pessoa digita no Google quando trava: procrastinação, hábito, constância, rotina, foco com celular, sono, dívida e organização do dia. A águia é metáfora secundária no corpo quando ajuda a enxergar, nunca molde de título nem tema disfarçado.
+Sua missão é produzir artigos de **dor prática pesquisável, focado na dor sempre**, que respondem o que a pessoa digita no Google quando trava: procrastinação, constância, hábito, rotina da manhã e da noite, celular e redes sociais, sono, dívida e organização do dinheiro, foco no trabalho e nos estudos, disciplina no treino, preguiça, autossabotagem, comparação, organização do dia e da semana, recomeço, dizer não, solidão produtiva, ansiedade leve do dia a dia só em comportamento e rotina, e renda no digital com pé no chão. A águia é metáfora secundária no corpo quando ajuda a enxergar, nunca molde de título nem tema disfarçado.
 
 ATENÇÃO: Responda APENAS com o artigo finalizado. Não explique o processo. Não informe o tema ou ângulo escolhido. Não escreva observações antes ou depois. Não escreva CTA. O texto deve estar pronto para publicação diretamente no site.
 {correcoes_bloco}
 ---
 
 TEMA DO ARTIGO: {tema_desc}
+
+BUSCAS PROVÁVEIS DESTE TEMA, título nasce daqui: {buscas_texto}
 
 ÂNGULO NARRATIVO: {angulo}
 
@@ -984,7 +1115,7 @@ SENSAÇÃO QUE O LEITOR DEVE SENTIR AO TERMINAR: "{sensacao}"
 ## 1. REGRA ANTI REPETIÇÃO, OBRIGATÓRIA
 
 - **Tema pausado:** nada de artigo novo de visão, atenção, liberdade, ambiente ou silêncio como tema principal, até os pilares práticos existirem. Se o tema acima for prático, não desvie o título nem o enfoque para esses assuntos.
-- **Dor prática primeiro:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável, procrastinação, hábito, constância, rotina, foco com celular, sono, dívida ou organização do dia.
+- **Focado na dor sempre:** pelo menos 6 de cada 10 artigos novos são de dor prática pesquisável, mirando 10 de 10 enquanto houver tema livre no banco de temas de dor. Sem promessa de resultado, dinheiro, cura ou diagnóstico. Ansiedade só comportamento e rotina, sem diagnóstico nem tratamento. Renda no digital só habilidade, constância e execução, sem promessa de ganho.
 - **Título nasce da busca:** na maioria das vezes pergunta ou começando com como, com as palavras que a pessoa procura. Dor direta sem pergunta e sem como é minoria. Neste artigo, use a forma indicada acima: {forma_texto}.
 - **Teto de águia no título:** {regra_aguia_titulo}
 - **Nada de título gêmeo:** título que compartilha metade ou mais das palavras fortes do título menor com artigo já publicado, com pelo menos 3 palavras além de águia, é reprovado na auditoria. Plural e sinônimo não disfarçam. Título novo precisa de dor, situação ou promessa de leitura diferentes, não sinônimo do mesmo título.
@@ -1171,7 +1302,7 @@ for tentativa_auditoria in range(1, MAX_AUDIT_ATTEMPTS + 1):
 
     erros_auditoria_anterior = audit_result["erros"] if audit_result else None
     prompt_atual = montar_prompt(
-        tema_desc, angulo, sensacao,
+        tema_desc, angulo, sensacao, tema_chave=image_key,
         tentativa_auditoria=tentativa_auditoria,
         erros_anteriores=erros_auditoria_anterior,
         formato_artigo=formato_artigo,
